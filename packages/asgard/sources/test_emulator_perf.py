@@ -6,7 +6,8 @@ the Thor stay in place. Whether a game runs faster or draws less is measured on 
 - No recipe appends a compiler flag with no space: Azahar's `CXXFLAGS+=-fpch-preprocess` turned the toolchain's last
   flag into `-DNDEBUG-fpch-preprocess`, so dynarmic and the other bundled libraries were built with asserts on.
 - Azahar uses no geometry shaders on Turnip, as on Android (each lit draw had one; they're slow on a tiler).
-- Eden's thread priorities become nice values on Linux (SCHED_OTHER's only priority is 0, so they did nothing).
+- Eden's thread priorities are nice values on Linux (SCHED_OTHER's only priority is 0, so they did nothing): upstream
+  since #4254/#4548, so the pin must be past v0.2.1.
 - Eden and Eden Duo count a lone handheld pad as one player when a game's controller applet closes (it got 0, and
   Echoes of Wisdom asked again until Eden ran out of kernel events and crashed), and Eden's dialog for it accepts at
   once when the handheld P1 alone meets the game's parameters (it disconnected P1 and left OK greyed out).
@@ -46,15 +47,19 @@ assert "vk_instance.h" in azahar and "UseGeometryShaders" not in added(azahar), 
 assert re.search(r"return features\.geometryShader && driver_id != vk::DriverIdKHR::eMesaTurnip;", added(azahar)), \
     "Azahar still uses geometry shaders on Turnip"
 
-eden = read(STANDALONE, "eden-sa", "patches", "0004-common-thread-priorities-as-nice-values.patch")
-body = added(eden)
-assert "src/common/thread.cpp" in eden
-assert re.search(r"setpriority\(PRIO_PROCESS, 0, nice_value\)", body), "Eden's thread priorities aren't set as nice values"
-assert "#elif defined(__linux__) && !defined(__ANDROID__)" in body, "the Linux branch must come before the SCHED_OTHER one"
-for level, nice in (("Critical", "NICE_AUDIO"), ("VeryHigh", "NICE_URGENT_DISPLAY"), ("High", "NICE_DISPLAY"),
-                    ("Low", "NICE_BACKGROUND")):
-    assert f"case Common::ThreadPriority::{level}: return {nice};" in body, f"{level} isn't mapped"
-assert "RLIMIT_NICE" in body, "a nice value below what RLIMIT_NICE allows would just fail"
+# Eden's thread priorities: upstream since #4254/#4548 (Asgard's 0004 backported them onto v0.2.1). With the patch gone the
+# pin must be past them: not v0.2.1, and where the unpacked source is at hand, its thread.cpp sets nice values.
+V021 = "58c1e20ee58efa3900ba616207d460886214480b"
+eden_patch = os.path.join(STANDALONE, "eden-sa", "patches", "0004-common-thread-priorities-as-nice-values.patch")
+eden_ver = re.search(r'^PKG_VERSION="([^"]*)"', read(STANDALONE, "eden-sa", "package.mk"), re.M).group(1)
+assert not os.path.exists(eden_patch), "0004 is upstream now: it would apply off target"
+assert eden_ver != V021, "Eden v0.2.1 without 0004: its thread priorities do nothing on Linux"
+thread_cpp = os.path.join(ROOT, "build", "AsgardOS-SM8550.aarch64", "build", f"eden-sa-{eden_ver}", "src", "common",
+                          "thread.cpp")
+if os.path.exists(thread_cpp):
+    src = read(thread_cpp)
+    assert re.search(r"setpriority\(PRIO_PROCESS, 0, nice_value\)", src) and "RLIMIT_NICE" in src, \
+        "the pinned Eden doesn't set thread priorities as nice values"
 
 for pkg, patch in (("eden-sa", "0005"), ("eden-duo-sa", "0006")):
     applet = read(STANDALONE, pkg, "patches", f"{patch}-am-controller-applet-counts-handheld.patch")

@@ -2,7 +2,7 @@
 # Copyright (C) 2026-present Asgard OS
 
 PKG_NAME="eden-sa"
-PKG_VERSION="58c1e20ee58efa3900ba616207d460886214480b" # tag v0.2.1
+PKG_VERSION="1cd2ecd562c5679c3220129259b64d3f38b862cf" # nightly v1795656132.1cd2ecd562 (2026-11-26, Eden Duo 1.4.1's base)
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://git.eden-emu.dev/eden-emu/eden"
 PKG_URL="${PKG_SITE}.git"
