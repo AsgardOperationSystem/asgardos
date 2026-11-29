@@ -70,6 +70,7 @@ CSHADERS=$(get_setting cache_shaders "${PLATFORM}" "${GAME}")
 HSHADERS=$(get_setting hardware_shaders "${PLATFORM}" "${GAME}")
 ACCURATE_HW_SHADERS=$(get_setting accurate_hardware_shaders "${PLATFORM}" "${GAME}")
 ASYNC_SHADER_COMPILATION=$(get_setting async_shader_compilation "${PLATFORM}" "${GAME}")
+SHADER_JIT=$(get_setting shader_jit "${PLATFORM}" "${GAME}")
 DISABLE_RIGHT_EYE_RENDER=$(get_setting disable_right_eye_render "${PLATFORM}" "${GAME}")
 SIMULATE_3DS_GPU_TIMINGS=$(get_setting simulate_3ds_gpu_timings "${PLATFORM}" "${GAME}")
 SIMULATE_HEADPHONES_PLUGGED=$(get_setting simulate_headphones_plugged "${PLATFORM}" "${GAME}")
@@ -254,9 +255,13 @@ if [ "${SCANOUT_LAYOUT}" = "4" ] && [ "${DEVICE_HAS_DUAL_SCREEN}" = "true" ]; th
   scanout_render_size "${SCANOUT_H2}" "${SCANOUT_SCALE}" "${SCANOUT_W2}:${SCANOUT_H2}" second
 fi
 
-# Force Disable Shader JIT
-sed -i '/^use_shader_jit=/c\use_shader_jit=false' ${CONF_FILE}
+# Shader JIT (the CPU's vertex shaders, for draws that don't run on the GPU) - default to false, as ROCKNIX shipped it
 sed -i '/^use_shader_jit\\default=/c\use_shader_jit\\default=false' ${CONF_FILE}
+
+case "${SHADER_JIT}" in
+  1) sed -i '/^use_shader_jit=/c\use_shader_jit=true' ${CONF_FILE};;
+  *) sed -i '/^use_shader_jit=/c\use_shader_jit=false' ${CONF_FILE};;
+esac
 
 # Video Backend - default to Vulkan
 sed -i '/^graphics_api\\default=/c\graphics_api\\default=false' ${CONF_FILE}
