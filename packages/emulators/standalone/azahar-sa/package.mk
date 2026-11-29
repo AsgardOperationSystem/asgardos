@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="azahar-sa"
-PKG_VERSION="219d743a1e698101fe1ab8bef43e6563126c3c27" # tag 2126.2 (local bump for azahar#2407)
-PKG_LICENSE="GPL-2.0-or-later"
+PKG_VERSION="b354888d38e94d3d0df487ffa8be5759b1741ff4" # tag 2127.1
+PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/azahar-emu/azahar"
 PKG_URL="${PKG_SITE}.git"
 PKG_DEPENDS_TARGET="toolchain ffmpeg mesa SDL2 boost zlib libusb zstd control-gen spirv-tools qt6"

@@ -24,8 +24,8 @@ def pkg_version(pkg):
 every = run()
 assert every, "no emulators listed"
 assert all(v for v in every.values()), every
-# a sha with "# tag v0.2.1": the tag; with "#v148": v148
-assert every["Eden"] == "v0.2.1" and every["ares"] == "v148", every
+# a sha with "# tag v0.2.1" or "# tag 2127.1": the tag; with "#v148": v148
+assert every["Azahar"] == "2127.1" and every["Eden"] == "v0.2.1" and every["ares"] == "v148", every
 # a plain version stays as it is; a bare sha is shortened
 assert every["ScummVM"] == pkg_version("scummvm-sa"), every
 assert every["Vita3K"] == "commit " + pkg_version("vita3k-sa")[:7], every

@@ -19,7 +19,7 @@ Exceptions:
 
 | Emulator | Package | Ours | Latest upstream | Gap |
 |---|---|---|---|---|
-| Azahar | `azahar-sa` | 2126.2 (with a local bump for azahar#2407) | 2126.2 (2026-10-08) | ✅ current |
+| Azahar | `azahar-sa` | 2127.1 (built, not yet checked on a Thor) | 2127.1 (2026-11-29) | ✅ current |
 | Eden | `eden-sa` | v0.2.1 | v0.2.1 (2026-06-01) | ✅ latest release; master has moved on |
 | Eden Duo | `eden-duo-sa` | 1.3.2.2 | v1.3.2.2 (2026-10-24) | ✅ |
 | Dolphin | `dolphin-sa` | 2609 (2026-09-23) | 2609a | ⚠️ point release behind |
