@@ -2,7 +2,7 @@
 # Copyright (C) 2026-present Asgard OS
 
 PKG_NAME="eden-duo-sa"
-PKG_VERSION="5fa93ed4de1a3f0838f01ef999eaa4a6582055ef" # Eden Duo 1.3.2.2
+PKG_VERSION="c5c066e56965fa2ba7fee8894dc12aa9e3bf63d1" # Eden Duo 1.4.1
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/igawa6/eden-duo"
 PKG_URL="${PKG_SITE}.git"

@@ -21,7 +21,7 @@ Exceptions:
 |---|---|---|---|---|
 | Azahar | `azahar-sa` | 2127.1 (built, not yet checked on a Thor) | 2127.1 (2026-11-29) | ✅ current |
 | Eden | `eden-sa` | nightly v1795656132.1cd2ecd562 (2026-11-26; built, not yet checked on a Thor) | v0.2.1 (2026-06-01) is still the latest release | ✅ newer than the release; Eden Duo 1.4.1's base |
-| Eden Duo | `eden-duo-sa` | 1.3.2.2 | v1.3.2.2 (2026-10-24) | ✅ |
+| Eden Duo | `eden-duo-sa` | 1.4.1 (built, not yet checked on a Thor) | v1.4.1 (2026-11-27) | ✅ |
 | Dolphin | `dolphin-sa` | 2609 (2026-09-23) | 2609a | ⚠️ point release behind |
 | PPSSPP | `ppsspp-sa` | v1.20.2 | v1.20.4 (2026-05) | ⚠️ 2 patch releases behind |
 | ARMSX2 | `armsx2-sa` | 2.8.4 | 2.9.1 (2026-10-28) | ⚠️ minor release behind |
