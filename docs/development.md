@@ -40,8 +40,10 @@ A release is the image step's output plus a signature, published by hand (DEV-22
 1. Raise `OS_VERSION` in `distribution/version`, build, and check the image on a Thor.
 2. `scripts/release` (default `build/target`): checks each `.tar` against its `.sha256` and signs that file into
    `<name>.tar.sig` with the release key, then checks the signature with the key the image ships.
-3. `gh release create vX.Y.Z` with the `.img.gz`, the `.tar` and their `.sha256`, and the `.tar.sig`. Thors offer a
-   release only when its tag is `vX.Y.Z` and the `.tar`, `.sha256` and `.sig` are all there.
+3. Push `main`, then `gh release create vX.Y.Z --prerelease --target "$(git rev-parse HEAD)"` with the `.img.gz`, the
+   `.tar` and their `.sha256`, and the `.tar.sig`. `--target` takes the full 40-character sha: GitHub refuses a short
+   one (`HTTP 422: Release.target_commitish is invalid`) and creates nothing, so the command can simply be run again.
+   Thors offer a release only when its tag is `vX.Y.Z` and the `.tar`, `.sha256` and `.sig` are all there.
 4. Point the "latest image" links at the new `.img.gz` and its `.sha256`: `README.md` (Get it) and the wiki's
    `Install.md` (What you need). Releases are pre-releases with versioned names, so GitHub's `releases/latest` can't
    stand in for them.
