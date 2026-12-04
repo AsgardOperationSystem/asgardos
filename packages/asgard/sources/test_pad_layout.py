@@ -200,6 +200,15 @@ def dolphin_wii():
     classic = section(read("dolphin-sa", "config", "controllers", "WiiControllerProfiles", "classic.ini"), "Wiimote1")
     for button, side in (("A", "E"), ("B", "S"), ("X", "N"), ("Y", "W")):
         expect(f"Dolphin Wii Classic {button}", classic[f"Classic/Buttons/{button}"], f"`Button {side}`")
+    # The remote's A and B are lettered too, so they take the Thor's printed A and B; held sideways the remote's 1 sits
+    # left of 2, so 1 is B (south) and 2 is A (east), the same order.
+    for name, binds in (("vremote", (("A", "E"), ("B", "S"))), ("nunchuck", (("A", "E"), ("B", "S"))),
+                        ("hremote", (("1", "S"), ("2", "E")))):
+        profile = section(read("dolphin-sa", "config", "controllers", "WiiControllerProfiles", f"{name}.ini"), "Wiimote1")
+        for button, side in binds:
+            expect(f"Dolphin Wii {name} {button}", profile[f"Buttons/{button}"], f"`Button {side}`")
+    default = re.search(r"^  else\n(?:\s*#.*\n)*\s*cp -r \S*/WiiControllerProfiles/(\w+)\.ini \S*/WiimoteNew\.ini", launcher, re.M)
+    expect("Dolphin Wii launcher's default profile", default and default.group(1), "vremote")
     for name in ("classic", "hremote", "nunchuck", "vremote"):
         profile = section(read("dolphin-sa", "config", "controllers", "WiiControllerProfiles", f"{name}.ini"), "Wiimote1")
         for group, controls, source in (

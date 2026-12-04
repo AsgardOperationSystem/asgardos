@@ -303,8 +303,11 @@ fi
     cp -r ${CONF_DIR}/WiiControllerProfiles/nunchuck.ini ${CONF_DIR}/WiimoteNew.ini
   elif [ "$CON" = "custom" ]; then
     cp -r ${CONF_DIR}/WiiControllerProfiles/custom.ini ${CONF_DIR}/WiimoteNew.ini
-  else
+  elif [ "$CON" = "hremote" ]; then
     cp -r ${CONF_DIR}/WiiControllerProfiles/hremote.ini ${CONF_DIR}/WiimoteNew.ini
+  else
+    # Asgard: unset is the upright remote, the one pointer games are held as (was the sideways remote)
+    cp -r ${CONF_DIR}/WiiControllerProfiles/vremote.ini ${CONF_DIR}/WiimoteNew.ini
   fi
 
   # Wii Controller Rumble

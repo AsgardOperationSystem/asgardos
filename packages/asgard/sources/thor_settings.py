@@ -156,6 +156,8 @@ def default_label(name):
         return "Off"
     if name == "gl driver":
         return "Zink"
+    if name == "wii controller profile":   # start_dolphin_wii.sh: unset = the upright remote
+        return "Wiimote - vertical"
     if name == "gpu driver":
         try:
             return open("/usr/share/mesa/version").read().strip()

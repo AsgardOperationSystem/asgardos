@@ -45,8 +45,13 @@ CONVERTED = {
         "[Wiimote1]\nIMU = x\nClassic/Buttons/A = `Button S`\nClassic/Buttons/B = `Button E`\nClassic/Buttons/X = `Button E`\n",
         "[Wiimote1]\nIMU = x\nClassic/Buttons/A = `Button E`\nClassic/Buttons/B = `Button S`\nClassic/Buttons/X = `Button E`\n"),
     ".config/dolphin-emu/WiiControllerProfiles/hremote.ini": (
-        "[Wiimote1]\nDevice = SDL/0/mine\nButtons/A = `b`\nButtons/Home = `Guide`\n",
-        "[Wiimote1]\nDevice = SDL/0/mine\nIMUGyroscope/Yaw Left = `g`\nButtons/A = `b`\nButtons/Home = `Guide` & `Back`\n"),
+        "[Wiimote1]\nDevice = SDL/0/mine\nButtons/A = `b`\nButtons/1 = `Button E`\nButtons/2 = `Button S`\n"
+        "Buttons/Home = `Guide`\n",
+        "[Wiimote1]\nDevice = SDL/0/mine\nIMUGyroscope/Yaw Left = `g`\nButtons/A = `b`\nButtons/1 = `Button S`\n"
+        "Buttons/2 = `Button E`\nButtons/Home = `Guide` & `Back`\n"),
+    ".config/dolphin-emu/WiiControllerProfiles/vremote.ini": (
+        "[Wiimote1]\nButtons/A = `Button S`\nButtons/B = `Button E`\nButtons/1 = `Button N`\n",
+        "[Wiimote1]\nButtons/A = `Button E`\nButtons/B = `Button S`\nButtons/1 = `Button N`\n"),
     ".config/azahar/qt-config.ini": (
         '[Controls]\nprofiles\\1\\button_home="button:10,engine:sdl,guid:0300fd574c050000e60c000011810000,port:0"\n'
         'profiles\\1\\button_home\\default=false\n',

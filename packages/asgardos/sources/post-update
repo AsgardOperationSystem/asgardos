@@ -175,6 +175,21 @@ for c in A:S:E B:E:S X:W:N Y:N:W; do
     "\`Button ${new}\`"
 done
 
+# Dolphin's upright Wii remote and Nunchuk profiles had A on the Thor's B: now the printed letters (GAME-11). The
+# sideways remote's 1 and 2 were in reverse of the real remote's (1 left of 2): now 1 is B (south), 2 is A (east).
+for profile in vremote nunchuck; do
+  for c in A:S:E B:E:S; do
+    IFS=: read -r button old new <<<"${c}"
+    convert_value "/storage/.config/dolphin-emu/WiiControllerProfiles/${profile}.ini" "Buttons/${button}" \
+      "\`Button ${old}\`" "\`Button ${new}\`"
+  done
+done
+for c in 1:E:S 2:S:E; do
+  IFS=: read -r button old new <<<"${c}"
+  convert_value /storage/.config/dolphin-emu/WiiControllerProfiles/hremote.ini "Buttons/${button}" "\`Button ${old}\`" \
+    "\`Button ${new}\`"
+done
+
 # Flycast put the Dreamcast's A on the Thor's B and Y on X: now the printed letters (GAME-11). Only the [digital] binds
 # hold these values, so the other sections' bindN keys are left alone.
 for pad in "DualSense Wireless Controller" "DualSense Edge Wireless Controller"; do
