@@ -122,6 +122,7 @@ GRENDERER=$(get_setting graphics_backend "${PLATFORM}" "${GAME}")
 IRES=$(get_setting internal_resolution "${PLATFORM}" "${GAME}")
 FPS=$(get_setting show_fps "${PLATFORM}" "${GAME}")
 CON=$(get_setting wii_controller_profile "${PLATFORM}" "${GAME}")
+WII_POINTER=$(get_setting wii_pointer "${PLATFORM}" "${GAME}")
 HKEY=$(get_setting hotkey_enable_button "${PLATFORM}" "${GAME}")
 SHADERM=$(get_setting shader_mode "${PLATFORM}" "${GAME}")
 SHADERP=$(get_setting shader_precompile "${PLATFORM}" "${GAME}")
@@ -313,6 +314,16 @@ fi
   # Wii Controller Rumble
   if [ "$RUMBLE" = "false" ]; then
     sed -i '/^Rumble/d' ${CONF_DIR}/WiimoteNew.ini
+  fi
+
+  # Wii pointer (the remote's IR) on the right stick. Unset or "relative": the stick moves the pointer and it stays
+  # where it was let go, the stick's click recentres it (Dolphin's Relative Input). "absolute": the pointer follows
+  # the stick's position and springs back to the middle, as ROCKNIX shipped it. A custom profile keeps its own.
+  if [ "$CON" != "custom" ]; then
+    sed -i -e '/^IR\/Relative Input =/d' -e '/^IR\/Recenter =/d' ${CONF_DIR}/WiimoteNew.ini
+    if [ "$WII_POINTER" != "absolute" ]; then
+      sed -i '/^IR\/Right = /a IR/Relative Input = True\nIR/Recenter = `Thumb R`' ${CONF_DIR}/WiimoteNew.ini
+    fi
   fi
 
   # Wii Controller Hotkey Enable
