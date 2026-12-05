@@ -21,6 +21,7 @@ Item {
     readonly property bool steam: game.indexOf("steam") >= 0
     readonly property bool wwhd: game.indexOf("wwhd") >= 0
     readonly property bool gbaDs: game.indexOf("gba-ds") >= 0
+    readonly property bool pocketNative: game.indexOf("pocket-native") >= 0   // a 3DS game recompiled (a user port, COMP-4)
 
     property real openedAt: 0
     onOpenChanged: {
@@ -200,6 +201,12 @@ Item {
         { icon: "list", title: "GBA DS menu", sub: "Opens on the bottom screen", run: () => resume(["F1"]) },
         { icon: "save", title: "Quick save", sub: "Save state to the quick slot", run: () => resume(["F1+S"]) },
         { icon: "load", title: "Quick load", sub: "Load the quick slot", run: () => resume(["F1+A"]) }
+    ], null, quitGame) : pocketNative ? withExit([
+        // Pocket Native's own menu (layouts, frame cap, controls, per-game options): SIGUSR1 opens it, as the pad's
+        // Home no longer does under Asgard (ZAKURO_MENU_BUTTONS=0 in its launcher, MENU-1).
+        { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
+        { icon: "list", title: "Pocket Native menu", sub: "Opens on the top screen",
+          run: () => { resume(); backend.shell("kill -USR1 $(pidof pocket-native)") } }
     ], null, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }
     ], null, quitGame)

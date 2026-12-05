@@ -18,11 +18,12 @@ resume = "\n".join(re.search(r"^    function " + f + r"\(.*?^    }", menu, re.M 
 SCRIPT = """
 const sent = []
 const log = name => (...args) => { sent.push([name, ...args]) }
-const backend = { retroarch: log("ra"), gameKeys: log("key"), padChord: log("chord"), quitGame: log("quit"),
+const backend = { retroarch: log("ra"), gameKeys: log("key"), padChord: log("chord"), quitGame: log("quit"), shell: log("shell"),
                   toBackground: log("background"), set gameMenu(v) { sent.push(["menu", v]) } }
 function menuFor(game, launched) {
     const azahar = game.includes("azahar"), eden = game.includes("eden"), edenDuo = game.includes("eden-duo-cli"), retroarch = game.includes("retroarch"),
-          steam = game.includes("steam"), wwhd = game.includes("wwhd"), gbaDs = game.includes("gba-ds")
+          steam = game.includes("steam"), wwhd = game.includes("wwhd"), gbaDs = game.includes("gba-ds"),
+          pocketNative = game.includes("pocket-native")
     const hasPerf = () => false
     const networkTile = () => ({ title: "Wi-Fi and Bluetooth", items: [{ title: "Wi-Fi" }, { title: "Bluetooth" }] })  // MENU-6
     const settings = {}, soundTile = { title: "Sound", page: () => [] }  // SND-7: its page is test_game_menu_sound.py
@@ -37,7 +38,7 @@ function menuFor(game, launched) {
     return show(items)
 }
 const out = {}
-for (const g of ["azahar", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "melonds"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
+for (const g of ["azahar", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "melonds"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
 out.tool = menuFor([], {})
 console.log(JSON.stringify(out))
 """ % (resume, list_src)
@@ -64,7 +65,8 @@ OWN = {"retroarch": {"RetroArch menu", "Quick save", "Quick load", "Screenshot",
        "eden": {"Docked mode", "Speed limit", "Performance overlay", "Screenshot", "Restart"},
        "steam": {"Steam overlay", "Quick Access"},
        "wwhd": {"Wind Waker HD settings"},
-       "gba-ds": {"GBA DS menu", "Quick save", "Quick load"}}
+       "gba-ds": {"GBA DS menu", "Quick save", "Quick load"},
+       "pocket-native": {"Pocket Native menu"}}
 for name, items in OWN.items():
     assert items <= titles(name), (name, items - titles(name))
 assert not any(items <= titles("melonds") for items in OWN.values())
@@ -98,6 +100,7 @@ sends("wwhd", "Wind Waker HD settings", ["key", "F1"])
 sends("gba-ds", "GBA DS menu", ["key", "F1"])                       # its Home, as a key (patch 0001)
 sends("gba-ds", "Quick save", ["key", "F1+S"])                      # Home+R
 sends("gba-ds", "Quick load", ["key", "F1+A"])                      # Home+L
+sends("pocket-native", "Pocket Native menu", ["shell", "kill -USR1 $(pidof pocket-native)"], ["menu", False])   # by signal
 assert re.search(r'\{"A", KEY_A\}', open(os.path.join(HERE, "../../asgard-home/src/backend.cpp")).read())   # gameKeys knows A
 
 # GAME-5: every game Resume and Quit; with kill data also Back to Home and Quit and save log. Resume unpauses what can pause.

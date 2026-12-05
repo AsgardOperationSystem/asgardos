@@ -87,6 +87,14 @@ grep -q '^# thor-gba-ds' "$C" || printf '%s\n' '# thor-gba-ds' \
   'for_window [title="^GBA DS map$"] fullscreen enable, output DSI-1 power on, focus output DSI-2' \
   'for_window [title="^GBA DS map$"] exec swaymsg input "0:0:bottom_touchscreen" events enabled' \
   'for_window [title="^GBA DS map$"] exec /usr/share/asgard/thor-bottom-rotate.sh 1.5' >> "$C"
+# Pocket Native (3DS games recompiled, a user port in PC Games) draws the 3DS's bottom screen in its own Wayland window,
+# "Pocket Native Bottom" (its launcher sets ZAKURO_WAYLAND_BOTTOM=1): on the bottom screen like GBA DS's map, touch on,
+# focus back to the game window ("Pocket Native", full screen on top by thor-fullscreen) (2026-12-05).
+grep -q '^# thor-pocket-native' "$C" || printf '%s\n' '# thor-pocket-native' \
+  'assign [title="^Pocket Native Bottom$"] output DSI-1' \
+  'for_window [title="^Pocket Native Bottom$"] fullscreen enable, output DSI-1 power on, focus output DSI-2' \
+  'for_window [title="^Pocket Native Bottom$"] exec swaymsg input "0:0:bottom_touchscreen" events enabled' \
+  'for_window [title="^Pocket Native Bottom$"] exec /usr/share/asgard/thor-bottom-rotate.sh 1.5' >> "$C"
 # Wind Waker HD (ZeldaWWHDRecomp): ROCKNIX's "GamePad" rules put its "GamePad — Vulkan" window on the bottom screen; fill
 # it and hand focus back to the TV window (2026-10-17).
 grep -q '^# thor-wwhd' "$C" || printf '%s\n' '# thor-wwhd' \
