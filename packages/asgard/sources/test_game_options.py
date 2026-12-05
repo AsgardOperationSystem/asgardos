@@ -180,6 +180,24 @@ assert "Render resolution=Emulator settings (1080p)" in out["v"], out
 out, cfg, _ = node({}, port, {"v": "optionRow(%s, 'steam[\"P4G.desktop\"]', 'steam').step(1)" % json.dumps(row)})
 assert cfg == {'steam["P4G.desktop"].render_resolution': "720"}, cfg
 
+# OVR-5, PORT-2: a Pocket Native game (X-Asgard-Emulator=pocket-native) gets its Advanced settings as rows under a Pocket Native
+# submenu, in Pocket Native's sections and names; unset follows its own menu, and a step writes the game's pn_<name> key, which
+# its launcher hands to the runtime. Every catalogue entry has its label and section (none falls out of the submenu).
+pn = [f for f in features("pocket-native", "pocket-native") if f["key"].startswith("pn_")]
+assert len(pn) == sum(len(rows) for rows in ts.PN_OPTIONS.values()) and all(f["group"].startswith("Pocket Native/") for f in pn), pn
+eye = next(f for f in pn if f["key"] == "pn_skip_right_eye")
+assert eye["label"] == "Skip the right eye" and eye["choices"] == [["On", "1"], ["Off", "0"]], eye
+assert eye["group"] == "Pocket Native/Screens" and eye["default"] == "Pocket Native menu", eye
+shaders = next(f for f in pn if f["key"] == "pn_background_shaders")
+assert shaders["choices"] == [["Background", "1"], ["When needed", "0"]] and shaders["group"] == "Pocket Native/Graphics", shaders
+OOT = 'steam["Ocarina of Time 3D (Pocket Native).desktop"]'
+page = "optionsPage('%s', 'pocket-native', 'pocket-native', 'steam')" % OOT.replace("'", "\\'")
+out, _, _ = node({}, pn, {"top": f"{page}[0].map(r => r.title)", "rows": f"walk({page}).map(r => r.title + '=' + r.value)"})
+assert out["top"] == ["Pocket Native"], out
+assert "Skip the right eye=OS (Pocket Native menu)" in out["rows"] and "Shader compiling=OS (Pocket Native menu)" in out["rows"], out
+out, cfg, _ = node({}, pn, {"v": "optionRow(%s, '%s', 'steam').step(1)" % (json.dumps(eye), OOT.replace("'", "\\'"))})
+assert cfg == {f"{OOT}.pn_skip_right_eye": "1"}, cfg
+
 # OVR-3: a game's Emulator row picks the next one and that emulator's first core, for this game only; its Core row steps; going back
 # to the system's clears both; Delete shader cache runs the script on this game. The same at the system's level.
 EMUS = [{"name": "retroarch", "cores": ["mgba", "gambatte"]}, {"name": "alt", "cores": ["alt-gba"]}]

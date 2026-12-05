@@ -160,6 +160,8 @@ def default_label(name):
         return "Stays put"
     if name == "wii controller profile":   # start_dolphin_wii.sh: unset = the upright remote
         return "Wiimote - vertical"
+    if name.startswith("pn "):   # Pocket Native's launcher: unset = what its own menu has for the game
+        return "Pocket Native menu"
     if name == "render resolution":   # a Switch port's launcher: unset = handheld 720p
         return "720p"
     if name == "gpu driver":
@@ -237,10 +239,32 @@ PERF_FEATURES = [("cpu cap little", CPU), ("cpu cap mid", CPU), ("cpu cap prime"
 # SM8550 quirk. freedreno is Mesa's native driver; Zink is here so a game can go back to it from a system's freedreno.
 GL_DRIVER = ("gl driver", [("freedreno (native OpenGL)", "freedreno"), ("Zink (OpenGL on Vulkan)", "zink")])
 HW = "Hardware overrides"
+# Pocket Native's Advanced settings (es_features.cfg "pocket-native"): its menu's names, in its menu's sections.
+PN = "Pocket Native"
+PN_OPTIONS = {
+    "Screens": [("skip bottom", "Bottom screen skipping"), ("skip right eye", "Skip the right eye"),
+                ("shown only", "Draw only shown frames")],
+    "Speed hacks": [("fast", "Speed hacks (all below)"), ("quick checks", "Quick surface checks"),
+                    ("half precision", "Half-precision color"), ("plain math", "Fast vertex math"),
+                    ("tile copies", "Depth tiles on the GPU"), ("gpu clears", "Clears on the GPU"),
+                    ("gpu arrays", "Vertex arrays on the GPU"), ("trust meshes", "Trust cached meshes"),
+                    ("trust textures", "Trust cached textures"), ("small cache", "Small texture cache"),
+                    ("cull", "Hide scenery out of view")],
+    "Graphics": [("gpu vertices", "Vertex shading"), ("gpu transfers", "Display transfers"),
+                 ("gpu texture copies", "Drawn texture copies"), ("in place", "Drawn textures in place"),
+                 ("past drawing", "Textures past a drawing"), ("etc1", "Compressed textures"),
+                 ("etc1a4", "Compressed alpha textures"), ("generic shaders", "Generic shaders"),
+                 ("generic lighting", "Generic lighting"), ("draw ranges", "Vertex ranges"),
+                 ("background shaders", "Shader compiling"), ("stand ins", "While shaders build")],
+    "CPU": [("gpu thread", "GPU thread"), ("realtime gpu", "Real-time GPU"), ("exact events", "Exact event timing"),
+            ("new3ds", "New 3DS mode"), ("third core", "New 3DS third core"), ("second core", "3DS second core")],
+    "Loading": [("prewarm", "Shader prewarm"), ("read ahead", "ROM read-ahead")],
+}
 GROUPS = {"cpu cap little": HW, "cpu cap mid": HW, "cpu cap prime": HW, "gpu cap": HW, "fan mode": HW, "motion": HW, "eq speaker": HW + "/Sound EQ", "eq headphones": HW + "/Sound EQ",
           "sleep mode": HW + "/Sleep", "sleep wifi": HW + "/Sleep", "sleep bt": HW + "/Sleep",
           **{f"top {n}": HW + "/Top screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast", "ultra black")},
-          **{f"bottom {n}": HW + "/Bottom screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast")}}
+          **{f"bottom {n}": HW + "/Bottom screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast")},
+          **{"pn " + n: PN + "/" + section for section, rows in PN_OPTIONS.items() for n, _ in rows}}
 
 
 def _standard(attr):
@@ -313,7 +337,8 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
           "sleep bt": "Bluetooth while screens off",
           **{f"{s} {n}": label for s in ("top", "bottom") for n, label in
              (("refresh", "Refresh rate"), ("brightness", "Brightness"), ("warmth", "Warmth"), ("tint", "Tint"), ("contrast", "Contrast"))},
-          "top ultra black": "OLED Ultra Black"}
+          "top ultra black": "OLED Ultra Black",
+          **{"pn " + n: label for rows in PN_OPTIONS.values() for n, label in rows}}
 
 
 def pretty(name):
