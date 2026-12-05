@@ -106,20 +106,44 @@ def flycast():
 
 
 def eden():
-    """Eden (SDL2, by GUID and button number): the Switch's A on the Thor's A, and its motion from asgard-motiond's DSU
-    server (INP-1) for player 1 and the handheld; Eden's default leaves motion on the keys 7 and 8. Eden Duo's config
-    is seeded from this one."""
+    """Eden (SDL3 since the 2026-11-26 nightly, by GUID and button number): the Switch's A on the Thor's A, and its
+    motion from asgard-motiond's DSU server (INP-1) for player 1 and the handheld; Eden's default leaves motion on the
+    keys 7 and 8. Eden Duo's config is seeded from this one. SDL3 gives the pad another GUID than SDL2 and numbers it
+    in HIDAPI order, so a config left in SDL2's matched no pad: no button worked (Link's Awakening, 2026-12-05).
+    start_eden.sh rewrites the handheld's bindings on every start, so an install's older config gets the same ones."""
+    S_SOUTH, S_EAST, S_WEST, S_NORTH, S_BACK, S_GUIDE, S_START, S_L3, S_R3, S_L1, S_R1 = range(11)
+    sdl3 = {"a": f"button:{S_EAST}", "b": f"button:{S_SOUTH}", "x": f"button:{S_NORTH}", "y": f"button:{S_WEST}",
+            "l": f"button:{S_L1}", "r": f"button:{S_R1}", "minus": f"button:{S_BACK}", "plus": f"button:{S_START}",
+            "lstick": f"button:{S_L3}", "rstick": f"button:{S_R3}", "zl": "axis:4", "zr": "axis:5"}
+    guid = "guid:030000004c050000e60c000000006800"
+    mk = read("eden-sa", "package.mk")
+    if not re.search(r'PKG_DEPENDS_TARGET="[^"]*\bSDL3\b', mk):
+        failures.append("Eden: package.mk doesn't build against SDL3, the SDL its config is numbered for")
     cfg = section(read("eden-sa", "config", "qt-config.ini"), "Controls")
+    launcher = read("eden-sa", "scripts", "start_eden.sh")
     motiond = read("..", "..", "asgard", "sources", "asgard-motiond.py")
     port = re.search(r"^PORT\s*=\s*(\d+)", motiond, re.M)
     for player in (0, 8):
-        for button, want in (("a", THOR_A), ("b", THOR_B), ("x", THOR_X), ("y", THOR_Y)):
-            m = re.search(r"button:(\d+)", cfg[f"player_{player}_button_{button}"])
-            expect(f"Eden player {player} {button.upper()}", m and int(m.group(1)), want)
+        for button, want in sdl3.items():
+            value = cfg[f"player_{player}_button_{button}"]
+            if guid not in value:
+                failures.append(f"Eden player {player} {button}: {value!r} isn't SDL3's GUID for the pad")
+            m = re.search(r",((?:button|axis):\d+)", value)
+            expect(f"Eden player {player} {button.upper()}", m and m.group(1), want)
+        expect(f"Eden player {player} right stick", re.search(r"axis_x:\d+,axis_y:\d+", cfg[f"player_{player}_rstick"])
+               .group(0), "axis_x:2,axis_y:3")
         for side in ("left", "right"):
             motion = cfg.get(f"player_{player}_motion{side}", "")
             if "engine:cemuhookudp" not in motion or not port or f"port:{port.group(1)}" not in motion:
                 failures.append(f"Eden player {player} motion{side}: {motion!r} isn't asgard-motiond's DSU server")
+    pad = re.search(r'^PAD="([^"]+)"', launcher, re.M)
+    if not pad or guid not in pad.group(1):
+        failures.append("Eden: start_eden.sh doesn't rebind the handheld to SDL3's GUID")
+    for button, want in sdl3.items():
+        if not re.search(rf"\b{button}:{re.escape(want)}\b", launcher):
+            failures.append(f"Eden: start_eden.sh doesn't set the handheld's {button} to {want}")
+    if "player_8_rstick" not in launcher or "axis_x:2,axis_y:3" not in launcher:
+        failures.append("Eden: start_eden.sh doesn't set the handheld's right stick to SDL3's axes")
 
 
 def retroarch_n64():

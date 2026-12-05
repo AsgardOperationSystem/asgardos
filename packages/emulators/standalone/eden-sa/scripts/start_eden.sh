@@ -12,6 +12,21 @@ BIOS_DIR="/storage/roms/bios/NSO"   # prod.keys, title.keys, Firmware.<version>.
 [ ! -d "${CONF_DIR}" ] && cp -r /usr/config/eden /storage/.config
 mkdir -p "${DATA_DIR}/keys"
 
+# Eden links SDL3 since the 2026-11-26 nightly. SDL3 gives the Thor's pad (InputPlumber's DualSense) another GUID than
+# SDL2 did and numbers it in its own order (HIDAPI: south east west north back guide start lstick rstick l r; axes
+# lx ly rx ry l2 r2), so an install's bindings from the SDL2 days matched no pad and no button worked in a game
+# (Link's Awakening, 2026-12-05). The handheld slot (player 8, the only connected pad) is set on every start, as
+# start_eden-duo.sh does for its player 1.
+PAD="engine:sdl,port:0,guid:030000004c050000e60c000000006800"
+sed -i -e "s/guid:030000004c050000e60c000011810000/guid:030000004c050000e60c000000006800/g" "${CONF_DIR}/qt-config.ini"
+for b in a:button:1 b:button:0 x:button:3 y:button:2 l:button:9 r:button:10 minus:button:4 plus:button:6 \
+         lstick:button:7 rstick:button:8 zl:axis:4,threshold:0.5,invert:+ zr:axis:5,threshold:0.5,invert:+; do
+  sed -i -e "s|^player_8_button_${b%%:*}=.*|player_8_button_${b%%:*}=\"${PAD},${b#*:}\"|" \
+         -e "s|^player_8_button_${b%%:*}\\\\default=.*|player_8_button_${b%%:*}\\\\default=false|" "${CONF_DIR}/qt-config.ini"
+done
+sed -i -e "s|^player_8_rstick=.*|player_8_rstick=\"${PAD},axis_x:2,axis_y:3,offset_x:0,offset_y:0,invert_x:+,invert_y:+,deadzone:0.1,range:1\"|" \
+    "${CONF_DIR}/qt-config.ini"
+
 # Keys: refreshed from the card on every start, so a new dump only needs copying there.
 for k in prod.keys title.keys; do
   [ -f "${BIOS_DIR}/${k}" ] && ! cmp -s "${BIOS_DIR}/${k}" "${DATA_DIR}/keys/${k}" && cp "${BIOS_DIR}/${k}" "${DATA_DIR}/keys/"

@@ -6,7 +6,7 @@ PKG_VERSION="1cd2ecd562c5679c3220129259b64d3f38b862cf" # nightly v1795656132.1cd
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://git.eden-emu.dev/eden-emu/eden"
 PKG_URL="${PKG_SITE}.git"
-PKG_DEPENDS_TARGET="toolchain glslang:host ffmpeg SDL2 boost zlib libusb zstd lz4 openssl opus libfmt nlohmann-json \
+PKG_DEPENDS_TARGET="toolchain glslang:host ffmpeg SDL3 boost zlib libusb zstd lz4 openssl opus libfmt nlohmann-json \
                     spirv-tools spirv-headers vulkan-headers enet libzip qt6 ${VULKAN}"
 PKG_LONGDESC="Eden - Nintendo Switch emulator (yuzu fork); NCE runs game code natively on arm64"
 
@@ -22,7 +22,7 @@ PKG_CMAKE_OPTS_TARGET="-DCMAKE_BUILD_TYPE=Release \
                        -DYUZU_USE_QT_WEB_ENGINE=OFF \
                        -DYUZU_USE_QT_MULTIMEDIA=OFF \
                        -DYUZU_USE_BUNDLED_QT=OFF \
-                       -DYUZU_USE_BUNDLED_SDL2=OFF \
+                       -DYUZU_USE_BUNDLED_SDL3=OFF \
                        -DYUZU_USE_BUNDLED_FFMPEG=OFF \
                        -DYUZU_CMD=OFF \
                        -DYUZU_ROOM=OFF \
