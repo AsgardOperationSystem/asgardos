@@ -873,16 +873,21 @@ Item {
         const file = g.path.split("/").pop()
         const k = key => g.sys + '["' + file + '"].' + key
         const emus = backend.emulators(g.sys)
-        const sysEmu = get(g.sys + ".emulator", g.emulator), sysCore = get(g.sys + ".core", g.core)
-        const emu = get(k("emulator"), sysEmu)
+        // An app that names its options' emulator (.desktop X-Asgard-Emulator) keeps it: no system or game choice.
+        const fixed = !!g.fixedEmulator
+        const sysEmu = fixed ? g.emulator : get(g.sys + ".emulator", g.emulator)
+        const sysCore = fixed ? g.core : get(g.sys + ".core", g.core)
+        const emu = fixed ? g.emulator : get(k("emulator"), sysEmu)
+        const core = fixed ? g.core : get(k("core"), sysCore)
         const cur = emus.find(e => e.name === emu) || emus[0]
-        const own = get(k("emulator")) !== "" || get(k("core")) !== ""
-        const rows = [{ kind: "choice", icon: "gamepad", title: "Emulator", sub: own ? "This game only" : "Same as " + g.sysName,
+        const own = !fixed && (get(k("emulator")) !== "" || get(k("core")) !== "")
+        const rows = [fixed ? info("gamepad", "Emulator", emu + " · set by the app")
+                            : { kind: "choice", icon: "gamepad", title: "Emulator", sub: own ? "This game only" : "Same as " + g.sysName,
                         value: emu,
                         step: d => { const i = Math.max(0, emus.findIndex(e => e.name === emu))
                                      const e = emus[(i + d + emus.length) % emus.length]
                                      set(k("emulator"), e.name); set(k("core"), e.cores[0] || "") } }]
-        if (cur && cur.cores.length > 1)
+        if (!fixed && cur && cur.cores.length > 1)
             rows.push({ kind: "choice", icon: "chip", title: "Core", sub: "RetroArch core", value: get(k("core"), sysCore),
                         step: d => { const c = get(k("core"), sysCore); const i = Math.max(0, cur.cores.indexOf(c))
                                      set(k("emulator"), emu); set(k("core"), cur.cores[(i + d + cur.cores.length) % cur.cores.length]) } })
@@ -894,7 +899,7 @@ Item {
         const cacheKey = "shaderCache:" + g.path   // asgard-shader-cache.sh's answer: what it deleted, or why not
         return [rows, [info("info", "Played", st.playtime ? Math.round(st.playtime / 60) + " min" : "Never"),
                        link("chip", "Emulator options", "This game only; unset ones follow " + g.sysName,
-                            () => optionsPage(g.sys + '["' + file + '"]', emu, get(k("core"), sysCore), g.sys)),
+                            () => optionsPage(g.sys + '["' + file + '"]', emu, core, g.sys)),
                        action("broom", "Delete shader cache", live[cacheKey] || "Rebuilt on the next launch; fixes a black screen at start",
                               () => sh(cacheKey, "/usr/share/asgard/asgard-shader-cache.sh " + q(g.sys) + " " + q(g.path) + " 2>&1"))]]
     }

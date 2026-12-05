@@ -330,7 +330,7 @@ Makes the Thor useful beyond emulators: music, files, a browser, a terminal, gam
 
 - **TOOL-1** Asgard Music (playlists, screens-off playback), Asgard Files (copy, move, rename, delete across internal storage, ROMs and SD), Firefox, Terminal and Moonlight open from Home, full screen on the right screens. Firefox and Terminal have Asgard Keyboard on the bottom screen.
 - **PORT-1** PortMaster is the Ports system's launcher.
-- **PORT-2** A `.desktop` file in the PC system runs its own `Exec=` command. `X-Asgard-Kill=` names the process Quit stops, if it isn't the command's own name.
+- **PORT-2** A `.desktop` file in the PC system runs its own `Exec=` command. `X-Asgard-Kill=` names the process Quit stops, if it isn't the command's own name. `X-Asgard-Emulator=` names the `es_features.cfg` emulator whose options the app's settings page shows (OVR-5), fixed for that app; its launcher gets `ASGARD_SYSTEM`, `ASGARD_GAME` and `ASGARD_EMULATOR` and reads its values with `get_setting`. Native Switch ports use `switch-port`, whose Render resolution is 720p unless set to 1080p.
 - **PORT-3** LÖVE ports run outside PortMaster, such as Gen1 Recomp, find the `libtheoradec` they need. Gen1 Recomp runs under XWayland, because it gets no input on native Wayland.
 
 ### Library Manager

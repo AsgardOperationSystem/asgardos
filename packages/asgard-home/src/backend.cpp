@@ -129,6 +129,19 @@ static QString media(const QString &dir, const QString &stem)
     return {};
 }
 
+// A .desktop file's `key=` value (its first one), empty when absent.
+static QString desktopKey(const QString &file, const QString &key)
+{
+    QFile f(file);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    const QString prefix = key + "=";
+    for (const QString &line : QString::fromUtf8(f.readAll()).split('\n'))
+        if (line.startsWith(prefix))
+            return line.mid(prefix.size()).trimmed();
+    return {};
+}
+
 void Backend::rescan()
 {
     m_systems.clear();
@@ -240,6 +253,16 @@ void Backend::scan()
                 g["marquee"] = mediaOf("marquees", stem);
                 g["core"] = sys["core"];
                 g["emulator"] = sys["emulator"];
+                // A PC app's .desktop can name the es_features.cfg emulator (and core) whose options it takes (OVR-5):
+                // X-Asgard-Emulator=switch-port gives a native Switch port its Resolution row instead of Steam's.
+                if (fi.suffix().compare("desktop", Qt::CaseInsensitive) == 0) {
+                    const QString emu = desktopKey(file, "X-Asgard-Emulator"), core = desktopKey(file, "X-Asgard-Core");
+                    if (!emu.isEmpty()) {
+                        g["emulator"] = emu;
+                        g["core"] = core.isEmpty() ? emu : core;
+                        g["fixedEmulator"] = true;   // the app's own: no system or game choice replaces it
+                    }
+                }
                 games << g;
                 m_byPath[g["path"].toString()] = g;
             }
@@ -414,8 +437,10 @@ void Backend::launch(const QVariantMap &game)
     const QString rom = game["path"].toString(), sys = game["sys"].toString();
     // The emulator/core chosen for this game, else for its system, else ROCKNIX's default (what ROCKNIX ES did).
     const QString file = QFileInfo(rom).fileName();
-    const QString emulator = setting(sys, file, "emulator", game["emulator"].toString());
-    const QString core = setting(sys, file, "core", game["core"].toString());
+    // An app that names its options' emulator (X-Asgard-Emulator) keeps it: there is nothing else it could run on.
+    const bool fixed = game["fixedEmulator"].toBool();
+    const QString emulator = fixed ? game["emulator"].toString() : setting(sys, file, "emulator", game["emulator"].toString());
+    const QString core = fixed ? game["core"].toString() : setting(sys, file, "core", game["core"].toString());
     const QString runemu = qEnvironmentVariable("ASGARD_RUNEMU", "/usr/bin/runemu.sh");
     if (!QFile::exists(runemu)) {  // desktop
         qInfo("launch %s (%s) with %s/%s", qPrintable(rom), qPrintable(sys), qPrintable(emulator), qPrintable(core));
@@ -439,13 +464,16 @@ void Backend::launch(const QVariantMap &game)
             // Its output goes to exec.log, as runemu.sh's launches do, and a failed run (or Quit and save log) keeps
             // it in /storage like theirs: 137/143 are Home's quit. The game's per-game/per-system profile (cores, caps,
             // fan, EQ, sleep mode) around it, as runemu.sh does for emulators: else the menu's profile stays on.
-            run(". /etc/profile; set_kill set \"$3\"; python3 /usr/share/asgard/playlog.py start \"$1\" \"$2\" 2>/dev/null; " SNAP_JOURNAL
+            // ASGARD_SYSTEM, ASGARD_GAME and ASGARD_EMULATOR: the app's launcher reads its per-game options with ROCKNIX's
+            // get_setting <key> "$ASGARD_SYSTEM" "$ASGARD_GAME" (OVR-5, X-Asgard-Emulator).
+            run(". /etc/profile; export ASGARD_SYSTEM=\"$2\" ASGARD_GAME=\"${1##*/}\" ASGARD_EMULATOR=\"$4\"; "
+                "set_kill set \"$3\"; python3 /usr/share/asgard/playlog.py start \"$1\" \"$2\" 2>/dev/null; " SNAP_JOURNAL
                 "/usr/share/asgard/asgard-perf-profile.sh apply \"$2\" \"${1##*/}\" >/dev/null 2>&1; "
                 "L=${EXEC_LOG:-/var/log/exec.log}; echo \"Run log - $(date): $1\" >\"$L\"; { " + exec + "; } >>\"$L\" 2>&1; rc=$?; "
                 "/usr/share/asgard/asgard-perf-profile.sh restore >/dev/null 2>&1; "
                 "set_kill stop; python3 /usr/share/asgard/playlog.py stop 2>/dev/null; " SNAP_JOURNAL "case $rc in 0|137|143) [ -e /tmp/asgard-save-log ] || exit $rc ;; esac; "
                 "/usr/share/asgard/asgard-crashlog.sh \"$1\" \"$2\" $rc; exit $rc",
-                {rom, sys, kill},
+                {rom, sys, kill, emulator},
                 m_gameEnv);
             return;
         }

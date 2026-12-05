@@ -1,10 +1,11 @@
-# spec: GAME-1 GAME-2 GAME-4 GAME-5 GAME-6 GAME-7 GAME-10 MENU-6 OVR-3 PORT-2 XFER-3
+# spec: GAME-1 GAME-2 GAME-4 GAME-5 GAME-6 GAME-7 GAME-10 MENU-6 OVR-3 OVR-5 PORT-2 XFER-3
 # requires: file:build/AsgardOS-SM8550.aarch64/toolchain/usr/local/qt6/lib/libQt6Quick.so cmd:cmake
 """The fake emulator (docs/testing.md, TEST-8): Asgard Home offscreen starting a script that follows the launcher contract and
 exits with any code, crashes or hangs. Home's half of each rule: GAME-1 the command line and what it does for .desktop apps;
 GAME-2 Quit's signal and names from the kill data; GAME-4 playlog around the launcher (test_playlog.py: the file); GAME-6 and 7
 Home's side of Back to Home and sleep (test_asgard_background.py: the freezing; audio, input and real timing: human checks);
-GAME-10 the focus on the top screen; OVR-3 the chosen emulator and core reach the launcher; PORT-2 Exec= and X-Asgard-Kill=;
+GAME-10 the focus on the top screen; OVR-3 the chosen emulator and core reach the launcher; PORT-2 Exec=, X-Asgard-Kill= and
+X-Asgard-Emulator= (OVR-5: an app's own options);
 XFER-3 the game waiting through a standby (asgard-transfers.py: when it's sent)."""
 import os
 import socket
@@ -272,6 +273,21 @@ for extra, kill in (("", "my-port"), ("X-Asgard-Kill=real-process\n", "real-proc
         assert ["set_kill", "stop"] in trace, trace
         assert [t[0:3] for t in trace if t[0] == "python3" and "playlog.py" in t[1]][0][2] == "start", trace
         assert "port ran with --flag" in r.read(".fake/exec.log")
+
+# OVR-5, PORT-2: an app that names its options' emulator (X-Asgard-Emulator) keeps it whatever the system or game chose, and its
+# launcher gets the system, its .desktop file and that emulator, to read its per-game options with get_setting.
+with Root() as r:
+    fake = Rig(r)
+    r.write("usr/config/emulationstation/es_systems.cfg", PC)
+    r.write("storage/.config/system/configs/system.cfg",
+            'pc.emulator=other\npc["Port.desktop"].emulator=another\n')
+    port = f"{r.path}/my-port"
+    with open(port, "w") as f:
+        f.write('#!/bin/sh\necho "options of $ASGARD_SYSTEM/$ASGARD_GAME/$ASGARD_EMULATOR"\n')
+    os.chmod(port, 0o755)
+    r.write("storage/roms/pc/Port.desktop", f"[Desktop Entry]\nName=Port\nExec={port}\nX-Asgard-Emulator=switch-port\n")
+    fake.run(OPEN_GAME)
+    assert "options of pc/Port.desktop/switch-port" in r.read(".fake/exec.log"), r.read(".fake/exec.log")
 
 # A Steam link isn't a PC app: it goes through the launcher.
 with Root() as r:

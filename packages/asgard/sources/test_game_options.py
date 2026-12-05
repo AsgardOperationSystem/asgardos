@@ -162,6 +162,24 @@ real = {f["key"] for f in features("azahar", "azahar-sa")}
 assert {"screen_layout"} <= real and any("resolution" in k for k in real), sorted(real)
 assert "shaderset" in {f["key"] for f in features("retroarch", "mgba")} and "ratio" in {f["key"] for f in features("retroarch", "mgba")}
 
+# OVR-5: a native Switch port (a .desktop app with X-Asgard-Emulator=switch-port) gets its Render resolution row, unset = 720p, and
+# its page keeps the app's emulator: no Emulator choice, and its options are switch-port's even when the system chose another.
+port = features("switch-port", "switch-port")
+row = next(f for f in port if f["key"] == "render_resolution")
+assert row["choices"] == [["720p", "720"], ["1080p", "1080"]] and row["default"] == "720p", row
+PG = '{path: "/storage/.local/share/applications/P4G.desktop", sys: "steam", sysName: "PC", emulator: "switch-port", core: "switch-port", fixedEmulator: true}'
+out, _, _ = node({"steam.emulator": "steam"}, port, {"emu": f"gamePage({PG})[0][0]", "opts": f"gamePage({PG})[1][1].page ? 1 : 0",
+                                                       "rows": f"gamePage({PG})[0].map(r => r.title)"})
+assert out["emu"]["kind"] == "info" and out["emu"]["sub"] == "switch-port · set by the app", out
+assert "Core" not in out["rows"] and not any(t.startswith("Use ") for t in out["rows"]), out
+rows = "optionsPage('steam[\"P4G.desktop\"]', 'switch-port', 'switch-port', 'steam').flat().map(r => r.title + '=' + r.value)"
+out, _, _ = node({}, port, {"v": rows})
+assert "Render resolution=OS (720p)" in out["v"], out
+out, _, _ = node({"steam.render_resolution": "1080"}, port, {"v": rows})
+assert "Render resolution=Emulator settings (1080p)" in out["v"], out
+out, cfg, _ = node({}, port, {"v": "optionRow(%s, 'steam[\"P4G.desktop\"]', 'steam').step(1)" % json.dumps(row)})
+assert cfg == {'steam["P4G.desktop"].render_resolution': "720"}, cfg
+
 # OVR-3: a game's Emulator row picks the next one and that emulator's first core, for this game only; its Core row steps; going back
 # to the system's clears both; Delete shader cache runs the script on this game. The same at the system's level.
 EMUS = [{"name": "retroarch", "cores": ["mgba", "gambatte"]}, {"name": "alt", "cores": ["alt-gba"]}]

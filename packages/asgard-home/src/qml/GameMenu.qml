@@ -39,7 +39,10 @@ Item {
     function hasPerf() { return game.length > 0 && !!launched.path }
     function perfFile() { return launched.path.split("/").pop() }
     function perfPrefix() { return launched.sys + '["' + perfFile() + '"]' }
-    function perfEmu() { return settings.get(perfPrefix() + ".emulator", settings.get(launched.sys + ".emulator", launched.emulator)) }
+    function perfEmu() {   // an app's own (X-Asgard-Emulator) is fixed; else the game's choice, the system's, the default
+        return launched.fixedEmulator ? launched.emulator
+                                      : settings.get(perfPrefix() + ".emulator", settings.get(launched.sys + ".emulator", launched.emulator))
+    }
     function perfCore() { return settings.get(perfPrefix() + ".core", settings.get(launched.sys + ".core", launched.core)) }
     function perfPage() {
         settings.rev                         // re-evaluate after changes

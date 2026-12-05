@@ -160,6 +160,8 @@ def default_label(name):
         return "Stays put"
     if name == "wii controller profile":   # start_dolphin_wii.sh: unset = the upright remote
         return "Wiimote - vertical"
+    if name == "render resolution":   # a Switch port's launcher: unset = handheld 720p
+        return "720p"
     if name == "gpu driver":
         try:
             return open("/usr/share/mesa/version").read().strip()
@@ -302,6 +304,7 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
           "autosave": "Auto save/load state", "shaderset": "Shader set",
           "gpu accuracy": "GPU accuracy", "shader jit": "Shader JIT (CPU vertex shaders)", "astc decoding": "ASTC texture decoding",
           "wii pointer": "Wii pointer (right stick)",
+          "render resolution": "Render resolution",
           "async gpu emulation": "Asynchronous GPU emulation", "flush gpu caches": "Flush GPU caches (stray pixels)",
           "force 60 hz": "Force 60 Hz (top screen)", "gpu driver": "GPU driver (Vulkan)", "gl driver": "OpenGL driver",
           "cpu cap little": "Little core (A510)", "cpu cap mid": "Big cores (A715/A710)",
