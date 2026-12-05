@@ -198,6 +198,24 @@ assert "Skip the right eye=OS (Pocket Native menu)" in out["rows"] and "Shader c
 out, cfg, _ = node({}, pn, {"v": "optionRow(%s, '%s', 'steam').step(1)" % (json.dumps(eye), OOT.replace("'", "\\'"))})
 assert cfg == {f"{OOT}.pn_skip_right_eye": "1"}, cfg
 
+# OVR-5, PORT-2: a Peanuts Native game (X-Asgard-Emulator=peanuts) gets its settings under a Peanuts Native submenu, in its
+# Android launcher's names; unset reads the launcher's own default, and a step writes the game's peanuts_<name> key, which
+# peanuts.sh exports as DM_<NAME>. Every catalogue entry has its label (none falls out of the submenu).
+pea = [f for f in features("peanuts", "peanuts") if f["key"].startswith("peanuts_")]
+assert [f["key"] for f in pea] == ["peanuts_" + n.replace(" ", "_") for n, _, _ in ts.PEANUTS_OPTIONS], pea
+assert all(f["group"] == "Peanuts Native" for f in pea) and [f["label"] for f in pea] == [l for _, l, _ in ts.PEANUTS_OPTIONS], pea
+mode = next(f for f in pea if f["key"] == "peanuts_opmode")
+assert mode["label"] == "Console mode" and mode["choices"] == [["Handheld", "0"], ["Docked", "1"]] and mode["default"] == "Handheld", mode
+cap = next(f for f in pea if f["key"] == "peanuts_fps_target")
+assert ["The game's own", "0"] in cap["choices"] and cap["default"] == "The game's own", cap
+TOTK = 'steam["Tears of the Kingdom.desktop"]'
+page = "optionsPage('%s', 'peanuts', 'peanuts', 'steam')" % TOTK
+out, _, _ = node({}, pea, {"top": f"{page}[0].map(r => r.title)", "rows": f"walk({page}).map(r => r.title + '=' + r.value)"})
+assert out["top"] == ["Peanuts Native"], out
+assert "Console mode=OS (Handheld)" in out["rows"] and "Frame rate cap=OS (The game's own)" in out["rows"], out
+out, cfg, _ = node({}, pea, {"v": "optionRow(%s, '%s', 'steam').step(1)" % (json.dumps(mode), TOTK)})
+assert cfg == {f"{TOTK}.peanuts_opmode": "0"}, cfg
+
 # OVR-3: a game's Emulator row picks the next one and that emulator's first core, for this game only; its Core row steps; going back
 # to the system's clears both; Delete shader cache runs the script on this game. The same at the system's level.
 EMUS = [{"name": "retroarch", "cores": ["mgba", "gambatte"]}, {"name": "alt", "cores": ["alt-gba"]}]

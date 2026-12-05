@@ -162,6 +162,8 @@ def default_label(name):
         return "Wiimote - vertical"
     if name.startswith("pn "):   # Pocket Native's launcher: unset = what its own menu has for the game
         return "Pocket Native menu"
+    if name in PEANUTS_DEFAULTS:   # Peanuts Native's launcher (peanuts.sh): unset = its own default
+        return PEANUTS_DEFAULTS[name]
     if name == "render resolution":   # a Switch port's launcher: unset = handheld 720p
         return "720p"
     if name == "gpu driver":
@@ -260,11 +262,19 @@ PN_OPTIONS = {
             ("new3ds", "New 3DS mode"), ("third core", "New 3DS third core"), ("second core", "3DS second core")],
     "Loading": [("prewarm", "Shader prewarm"), ("read ahead", "ROM read-ahead")],
 }
+# Peanuts Native's settings (es_features.cfg "peanuts"): "peanuts <name>" is the variable DM_<NAME> its launcher exports,
+# named as its Android launcher names them; the unset values are peanuts.sh's defaults (fps target: the game profile's).
+PEANUTS = "Peanuts Native"
+PEANUTS_OPTIONS = [("opmode", "Console mode", "Handheld"), ("fps target", "Frame rate cap", "The game's own"),
+                   ("vk stretch", "Display", "Fit (keep aspect)"), ("vk fsr", "FSR sharpening", "Off"),
+                   ("vk pso async", "Background pipelines", "Background (2 threads)"), ("rumble", "Game rumble", "On")]
+PEANUTS_DEFAULTS = {"peanuts " + n: unset for n, _, unset in PEANUTS_OPTIONS}
 GROUPS = {"cpu cap little": HW, "cpu cap mid": HW, "cpu cap prime": HW, "gpu cap": HW, "fan mode": HW, "motion": HW, "eq speaker": HW + "/Sound EQ", "eq headphones": HW + "/Sound EQ",
           "sleep mode": HW + "/Sleep", "sleep wifi": HW + "/Sleep", "sleep bt": HW + "/Sleep",
           **{f"top {n}": HW + "/Top screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast", "ultra black")},
           **{f"bottom {n}": HW + "/Bottom screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast")},
-          **{"pn " + n: PN + "/" + section for section, rows in PN_OPTIONS.items() for n, _ in rows}}
+          **{"pn " + n: PN + "/" + section for section, rows in PN_OPTIONS.items() for n, _ in rows},
+          **{"peanuts " + n: PEANUTS for n, _, _ in PEANUTS_OPTIONS}}
 
 
 def _standard(attr):
@@ -338,7 +348,8 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
           **{f"{s} {n}": label for s in ("top", "bottom") for n, label in
              (("refresh", "Refresh rate"), ("brightness", "Brightness"), ("warmth", "Warmth"), ("tint", "Tint"), ("contrast", "Contrast"))},
           "top ultra black": "OLED Ultra Black",
-          **{"pn " + n: label for rows in PN_OPTIONS.values() for n, label in rows}}
+          **{"pn " + n: label for rows in PN_OPTIONS.values() for n, label in rows},
+          **{"peanuts " + n: label for n, label, _ in PEANUTS_OPTIONS}}
 
 
 def pretty(name):
