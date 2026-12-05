@@ -131,6 +131,8 @@ with tempfile.TemporaryDirectory() as d:
 
 # Skyscraper, signed in: its output for this game only is copied over; the login never reaches its command line
 FAKE_SKY = r"""#!/bin/sh
+[ -n "$HOME" ] || exit 1   # the real one quits at once without $HOME (its cache lives there)
+echo "HOME=$HOME" >> "$SKY_LOG"
 echo "$@" >> "$SKY_LOG"
 cp "$2" "$SKY_LOG.cfg"
 case " $* " in *" -f esde "*) ;; *) exit 0 ;; esac
@@ -182,6 +184,15 @@ with tempfile.TemporaryDirectory() as d:
     os.makedirs(f"{d}/roms/switch/Pokemon Violet")
     r = sc.main(["x", "switch", f"{d}/roms/switch/Pokemon Violet", "Pokemon Violet"])
     assert r["source"] == "ScreenScraper" and "desc" in r["details"], r
+    # run from asgard-transfers.service, which has no $HOME: Skyscraper still gets root's, /storage
+    home = os.environ.pop("HOME", None)
+    try:
+        r = sc.main(["x", "switch", f"{d}/roms/switch/Pokemon Violet", "Pokemon Violet"])
+    finally:
+        if home is not None:
+            os.environ["HOME"] = home
+    assert r["source"] == "ScreenScraper", r
+    assert open(f"{d}/sky.log").read().splitlines()[-2] == "HOME=/storage"
 
 with tempfile.TemporaryDirectory() as d:
     sc.ROOT = d

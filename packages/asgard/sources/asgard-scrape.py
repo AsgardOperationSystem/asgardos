@@ -366,7 +366,10 @@ def skyscraper(system, rom, stem, media):
         cfg = f"{tmp}/config.ini"   # the login goes in a private file, not on a command line others can read
         with open(os.open(cfg, os.O_WRONLY | os.O_CREAT, 0o600), "w") as f:
             f.write(f'[main]\nunattend="true"\nverbosity="0"\n[screenscraper]\nuserCreds="{user}:{password}"\n')
-        run = lambda *args: subprocess.run([SKYSCRAPER, "-c", cfg, "-p", platform, "-i", romdir, *args, rom],
+        # Skyscraper keeps its cache under $HOME and quits at once without one: asgard-transfers.service, which runs
+        # every scrape, has none, so every signed-in scrape found nothing. Root's home on the Thor is /storage.
+        env = dict(os.environ, HOME=os.environ.get("HOME") or "/storage")
+        run = lambda *args: subprocess.run([SKYSCRAPER, "-c", cfg, "-p", platform, "-i", romdir, *args, rom], env=env,
                                            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600)
         try:
             run("-s", "screenscraper")
