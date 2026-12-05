@@ -91,6 +91,10 @@ grep -q '^# thor-gba-ds' "$C" || printf '%s\n' '# thor-gba-ds' \
 # it and hand focus back to the TV window (2026-10-17).
 grep -q '^# thor-wwhd' "$C" || printf '%s\n' '# thor-wwhd' \
   'for_window [title="^GamePad — "] fullscreen enable, focus output DSI-2' >> "$C"
+# Baba Is You run without Steam (its x86 build under FEX, an XWayland window): XWayland windows have no app_id, so
+# thor-fullscreen's rule never matches them; fill the top screen by its class (2026-12-05).
+grep -q '^# thor-baba' "$C" || printf '%s\n' '# thor-baba' \
+  'for_window [class="^Baba Is You$"] fullscreen enable' >> "$C"
 # Top panel Ultra Black (asgard.ultra_black, Settings > Display, 9061): read at every panel init, so set it before
 # sway's first modeset re-inits the panel.
 [ "$(sed -n 's/^asgard\.ultra_black=//p' /storage/.config/system/configs/system.cfg | tail -1)" = 0 ] && UB=N || UB=Y

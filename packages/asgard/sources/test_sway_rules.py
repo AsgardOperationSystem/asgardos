@@ -125,6 +125,8 @@ cmds = applied("Mozilla Firefox", "lumidex")                         # Lumi-Dex,
 assert "assign: output DSI-1" in cmds and "output DSI-1 power on, focus output DSI-2" in cmds and 'events enabled' in cmds, cmds
 assert "/storage/.config/thor/lumi-dex.sh" in applied("Pokemon Brilliant Diamond", "eden")
 assert "lumi-dex.sh" not in applied("Metroid", "eden")
+cmds = applied("Baba Is You", cls="Baba Is You")                   # Baba Is You without Steam, under XWayland
+assert "fullscreen enable" in cmds and not to_bottom(cmds) and not powers_on(cmds), cmds
 
 
 def with_swaymsg(answer):
