@@ -14,6 +14,7 @@ Item {
     property var launched: ({})              // the running game (backend.launchedGame), read when the menu opens
     property bool screenChanged: false       // a screen row changed: applied the same way
     property bool perfChanged: false         // a Performance row changed: apply it on leaving the page or the menu
+    property bool peanutsChanged: false      // a Peanuts Native row changed: handed to the running game the same way
     readonly property bool azahar: game.indexOf("azahar") >= 0
     readonly property bool eden: game.indexOf("eden") >= 0
     readonly property bool edenDuo: game.indexOf("eden-duo-cli") >= 0   // pause (F4) only: eden-cli has none of Eden's other keys
@@ -22,6 +23,7 @@ Item {
     readonly property bool wwhd: game.indexOf("wwhd") >= 0
     readonly property bool gbaDs: game.indexOf("gba-ds") >= 0
     readonly property bool pocketNative: game.indexOf("pocket-native") >= 0   // a 3DS game recompiled (a user port, COMP-4)
+    readonly property bool peanuts: game.indexOf("peanuts-linux") >= 0       // a Switch game recompiled (Peanuts Native, a user port)
 
     property real openedAt: 0
     onOpenChanged: {
@@ -68,6 +70,19 @@ Item {
         return { icon: "display", title: "Colour", sub: "Warmth, tint and contrast",
                  page: () => screenPage([screen + "_warmth", screen + "_tint", screen + "_contrast"]) }
     }
+    // Peanuts Native's page: the game's own per-game rows (es_features.cfg "peanuts") that its host takes while the game runs. Saved to
+    // the game's keys like any row; on the way out its launcher (PEANUTS_LIVE in the game's environment) writes them into the game's
+    // control file (peanuts.sh --live).
+    readonly property var peanutsKeys: ["peanuts_fps_target", "peanuts_opmode", "peanuts_vk_stretch", "peanuts_vk_fsr"]
+    function peanutsPage() {
+        settings.rev
+        const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, peanutsKeys)
+        if (!rows) return [{ icon: "refresh", title: "Loading…", sub: "", run: () => {} }]
+        return rows.map(r => {
+            const step = d => { r.step(d); peanutsChanged = true }
+            return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
+        })
+    }
     function topScreenPage() { return screenPage(["top_refresh", "top_brightness", "top_ultra_black"]).concat([colourTile("top")]) }
     function bottomScreenPage() { return screenPage(["bottom_refresh", "bottom_brightness"]).concat([colourTile("bottom")]) }
     function perfTiles() {
@@ -87,6 +102,11 @@ Item {
         if (screenChanged) {
             screenChanged = false
             backend.shell("[ -f /run/asgard-perf.saved ] && /usr/share/asgard/asgard-perf-profile.sh screens " + args)
+        }
+        if (peanutsChanged) {
+            peanutsChanged = false
+            backend.shell("p=$(pidof -s peanuts-linux) && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^PEANUTS_LIVE=//p') && "
+                          + "[ -x \"$L\" ] && \"$L\" --live $p")
         }
     }
 
@@ -207,6 +227,10 @@ Item {
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
         { icon: "list", title: "Pocket Native menu", sub: "Opens on the top screen",
           run: () => { resume(); backend.shell("kill -USR1 $(pidof pocket-native)") } }
+    ], null, quitGame) : peanuts ? withExit([
+        { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
+        { icon: "gear", title: "Peanuts Native", sub: "Frame rate, console mode, display", page: peanutsPage,
+          note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }
     ], null, quitGame)
