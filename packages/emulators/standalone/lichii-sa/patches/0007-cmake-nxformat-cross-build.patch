@@ -1,0 +1,21 @@
+Subject: [PATCH] cmake: find the downloaded nxformat in a cross build
+
+A cross toolchain file sets CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY, so find_package re-roots the
+downloaded release's path under the sysroot and configure stops: "Could not find a package
+configuration file provided by nxformat". The release is the target's (linux-arm64), only its
+location is outside the sysroot.
+---
+diff --git a/CMakeModules/NxFormat.cmake b/CMakeModules/NxFormat.cmake
+index aa8794665d..5075951b49 100644
+--- a/CMakeModules/NxFormat.cmake
++++ b/CMakeModules/NxFormat.cmake
+@@ -80,7 +80,8 @@ function(lichii_find_nxformat)
+         endif()
+     endif()
+ 
+-    find_package(nxformat ${version} REQUIRED CONFIG PATHS "${root}/lib/cmake/nxformat" NO_DEFAULT_PATH)
++    # NO_CMAKE_FIND_ROOT_PATH: a cross build (CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY) would look for it under the sysroot
++    find_package(nxformat ${version} REQUIRED CONFIG PATHS "${root}/lib/cmake/nxformat" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+     add_library(lichii_nxformat INTERFACE)
+     if (MINGW)
+         target_include_directories(lichii_nxformat INTERFACE "${root}/include")

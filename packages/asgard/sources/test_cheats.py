@@ -263,6 +263,7 @@ with tempfile.TemporaryDirectory() as tmp:
 with tempfile.TemporaryDirectory() as tmp:
     env = setup(tmp)
     env["ASGARD_CHEATS_EDEN_LOAD"] = f"{tmp}/load"
+    env["ASGARD_CHEATS_LICHII_LOAD"] = f"{tmp}/lichii-load"
     os.makedirs(f"{tmp}/asgard-db/switch")
     json.dump({"09A15C8259828A41": {"[max rupee]": "[max rupee]\n04000000 0173D27C B91B990A\n",
                                     "[max hp]": "[max hp]\n04000000 01111111 00000014\nnot a code line\n",
@@ -290,6 +291,12 @@ with tempfile.TemporaryDirectory() as tmp:
     open(f"{tmp}/Echoes.nsp", "wb").write(nsp)
     assert run(env, "list", "switch", f"{tmp}/Echoes.nsp", "eden-duo", "eden-duo-sa")["source"] == "01008CF01BAAC000.json"
     assert run(env, "list", "switch", "/r/Echoes [01008CF01BAAC800].nsp", "eden", "eden-sa")["source"] == "01008CF01BAAC000.json"
+    # Lichii (an Eden fork): the same cheats, written into its own profile's load/, not Eden's
+    li = ("switch", "/r/Zelda Echoes of Wisdom [01008CF01BAAC000][EUR].nsp", "lichii", "lichii-sa")
+    run(env, "set", *li, "max hp", "on")
+    run(env, "apply", *li)
+    assert os.listdir(f"{tmp}/lichii-load/01008CF01BAAC000/Asgard Cheats/cheats") == ["09A15C8259828A41.txt"]
+    assert not os.path.exists(f"{tmp}/load/01008CF01BAAC000/Asgard Cheats")
 
 # ---- Dolphin: the game ID from the disc, the image's GameSettings codes, only [*_Enabled] lines changed in the user's ini
 GM4 = """# GM4E01 - Mario Kart: Double Dash!!

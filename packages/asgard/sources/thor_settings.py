@@ -134,6 +134,7 @@ OS_KEYS = {"sleep wifi": ("asgard.sleep_wifi", "on"), "sleep bt": ("asgard.sleep
 NEAREST, BILINEAR = ("Nearest neighbour (sharp, uneven)", "nearest"), ("Bilinear (smooth)", "bilinear")
 SHARP, FSR = ("Sharp bilinear", "sharp"), ("FSR (sharpened upscale)", "fsr")
 SCREEN_FILTERS = {"eden": [NEAREST, BILINEAR, FSR], "eden-duo": [NEAREST, BILINEAR, FSR],
+                  "lichii": [NEAREST, BILINEAR, FSR],
                   "armsx2": [NEAREST, BILINEAR, SHARP], "aethersx2": [NEAREST, BILINEAR],
                   "flycast": [NEAREST, BILINEAR], "dolphin": [BILINEAR, SHARP],   # Dolphin has no nearest
                   "azahar": [NEAREST, BILINEAR], "rpcs3": [NEAREST, BILINEAR, FSR], "xemu": [NEAREST, BILINEAR],

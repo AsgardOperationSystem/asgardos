@@ -16,7 +16,8 @@ Item {
     property bool perfChanged: false         // a Performance row changed: apply it on leaving the page or the menu
     property bool peanutsChanged: false      // a Peanuts Native row changed: handed to the running game the same way
     readonly property bool azahar: game.indexOf("azahar") >= 0
-    readonly property bool eden: game.indexOf("eden") >= 0
+    readonly property bool lichii: game.indexOf("lichii") >= 0   // an Eden fork: Eden's hotkeys, so Eden's items
+    readonly property bool eden: game.indexOf("eden") >= 0 || lichii
     readonly property bool edenDuo: game.indexOf("eden-duo-cli") >= 0   // pause (F4) only: eden-cli has none of Eden's other keys
     readonly property bool retroarch: game.indexOf("retroarch") >= 0
     readonly property bool steam: game.indexOf("steam") >= 0
@@ -209,7 +210,7 @@ Item {
         { icon: "display", title: "Docked mode", sub: "Docked (sharper) / handheld (faster)", run: () => resume(["F10"]) },
         { icon: "gauge", title: "Speed limit", sub: "Unlock / restore the frame limit", run: () => resume(["Ctrl+U"]) },
         { icon: "chip", title: "Performance overlay", sub: "FPS and frame times", run: () => resume(["Ctrl+V"]) },
-        { icon: "sparkle", title: "Screenshot", sub: "Saved by Eden", run: () => resume(["Ctrl+P"]) }
+        { icon: "sparkle", title: "Screenshot", sub: lichii ? "Saved by Lichii" : "Saved by Eden", run: () => resume(["Ctrl+P"]) }
     ], restartKey, quitGame) : wwhd ? withExit([
         // Wind Waker HD's settings overlay (F1 in its TV window: graphics, display, GamePad screen, save states).
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },

@@ -41,11 +41,12 @@ with tempfile.TemporaryDirectory() as root:
         got = run(root, cfg, "get", "switch", GAME)
         assert got == want, (cfg, got, want)
 
-    # Eden and Eden Duo: [Renderer] scaling_filter, with \default=false, added to a config that has no [Renderer] yet
-    eden = f"{root}/storage/.config/eden"
-    os.makedirs(eden)
-    for emu, ini in (("eden", "qt-config.ini"), ("eden-duo", "sdl2-config.ini")):
-        path = f"{eden}/{ini}"
+    # Eden, Eden Duo and Lichii (an Eden fork, its own profile): [Renderer] scaling_filter, with \default=false, added
+    # to a config that has no [Renderer] yet
+    for d in ("eden", "lichii"):
+        os.makedirs(f"{root}/storage/.config/{d}")
+    for emu, ini in (("eden", "eden/qt-config.ini"), ("eden-duo", "eden/sdl2-config.ini"), ("lichii", "lichii/qt-config.ini")):
+        path = f"{root}/storage/.config/{ini}"
         with open(path, "w") as f:
             f.write("[UI]\ntheme=dark\n")
         for choice, n in (("nearest", "0"), ("bilinear", "1"), ("fsr", "6"), ("sharp", "1"), ("", "1")):
@@ -116,6 +117,7 @@ known = set()
 for pattern in re.findall(r"^    ([a-z0-9|-]+)\)", body, re.M):
     known.update(pattern.split("|"))
 STARTS = {"eden": ["eden-sa/scripts/start_eden.sh"], "eden-duo": ["eden-duo-sa/scripts/start_eden-duo.sh"],
+          "lichii": ["lichii-sa/scripts/start_lichii.sh"],
           "armsx2": ["armsx2-sa/scripts/start_armsx2.sh"], "aethersx2": ["aethersx2-sa/scripts/start_aethersx2.sh"],
           "flycast": ["flycast-sa/scripts/start_flycast.sh"],
           "dolphin": ["dolphin-sa/scripts/start_dolphin_gc.sh", "dolphin-sa/scripts/start_dolphin_wii.sh"],

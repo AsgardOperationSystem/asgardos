@@ -89,6 +89,7 @@ NO_CHEATS = {
     "hypseus-singe": "Hypseus Singe has no cheat engine", "touchhle": "touchHLE has no cheat engine",
 }
 EDEN_LOAD = os.environ.get("ASGARD_CHEATS_EDEN_LOAD", "/storage/.local/share/eden/load")   # Eden and Eden Duo
+LICHII_LOAD = os.environ.get("ASGARD_CHEATS_LICHII_LOAD", "/storage/.local/share/lichii/load")   # Lichii: its own profile
 EDEN_MOD = "Asgard Cheats"    # our mod folder: everything in it is ours
 DOLPHIN_DB = os.environ.get("ASGARD_CHEATS_DOLPHIN_DB", "/usr/config/dolphin-emu/GameSettings")    # the image's copy
 DOLPHIN_OUT = os.environ.get("ASGARD_CHEATS_DOLPHIN_OUT", "/storage/.config/dolphin-emu/GameSettings")
@@ -611,6 +612,9 @@ def atmo_cheats(code):
 
 
 class Eden:
+    def __init__(self, load=EDEN_LOAD):
+        self.load = load   # the emulator's load/ folder (Lichii has its own)
+
     def source(self, system, rom):
         tid = title_id_switch(rom)
         path = os.path.join(DB, "switch", tid + ".json") if tid else None
@@ -633,7 +637,7 @@ class Eden:
         tid = title_id_switch(rom)
         if not tid:
             return
-        mod = os.path.join(EDEN_LOAD, tid, EDEN_MOD)
+        mod = os.path.join(self.load, tid, EDEN_MOD)
         shutil.rmtree(mod, ignore_errors=True)
         if not src or not on:
             return
@@ -1354,7 +1358,7 @@ MEDNAFEN_MARK = "Asgard cheats: written at launch from the game's Cheats list"
 
 
 BACKENDS = {"retroarch": RetroArch(), "azahar": Azahar(), "ppsspp": PPSSPP(), "melonds": MelonDS(),
-            "eden": Eden(), "eden-duo": Eden(), "dolphin": Dolphin(), "armsx2": ARMSX2(), "aethersx2": AetherSX2(),
+            "eden": Eden(), "eden-duo": Eden(), "lichii": Eden(LICHII_LOAD), "dolphin": Dolphin(), "armsx2": ARMSX2(), "aethersx2": AetherSX2(),
             "mednafen": Mednafen(), "flycast": Flycast(),
             "mupen64plus": Mupen64Plus(), "drastic": DraStic(),
             "skyemu": SkyEmu(), "duckstation": DuckStation()}

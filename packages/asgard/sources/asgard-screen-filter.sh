@@ -76,13 +76,14 @@ apply() {   # apply <emulator> <system> <game>
   local f
   f=$(get "$2" "$3")
   case "$1" in
-    eden|eden-duo)   # frontend_common ini, [Renderer]: 0 nearest, 1 bilinear, 6 FSR; \default=false or Eden ignores it
-      local ini=qt-config.ini
+    eden|eden-duo|lichii)   # frontend_common ini, [Renderer]: 0 nearest, 1 bilinear, 6 FSR; \default=false or Eden ignores it
+      local dir=eden ini=qt-config.ini
       [ "$1" = eden-duo ] && ini=sdl2-config.ini
+      [ "$1" = lichii ] && dir=lichii   # an Eden fork, its own profile
       local n=1
       case "$f" in nearest) n=0 ;; fsr) n=6 ;; esac
-      ini_set "${ROOT}/storage/.config/eden/${ini}" Renderer 'scaling_filter\default' false
-      ini_set "${ROOT}/storage/.config/eden/${ini}" Renderer scaling_filter "$n"
+      ini_set "${ROOT}/storage/.config/${dir}/${ini}" Renderer 'scaling_filter\default' false
+      ini_set "${ROOT}/storage/.config/${dir}/${ini}" Renderer scaling_filter "$n"
       ;;
     armsx2)   # PCSX2 fork: present filter 0 off (nearest), 1 bilinear smooth, 2 bilinear sharp. Not "filter =": textures
       local n=1
