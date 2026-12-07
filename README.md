@@ -44,6 +44,13 @@ screenshots, troubleshooting.
 
 What works today, feature by feature: **[features](docs/features.md)** and **[emulators](docs/emulators.md)**.
 
+## Planned
+
+- **Qualcomm NPU support**, to offload neural rendering and frame generation from the GPU to the SM8550's NPU.
+  Not started: [docs/plans/npu.md](docs/plans/npu.md).
+
+Everything else that's planned: [docs/plans/](docs/plans/).
+
 ## Get it
 
 1. Download the latest image, **[AsgardOS-SM8550.aarch64-0.0.12.img.gz](https://github.com/AsgardOperationSystem/asgardos/releases/download/v0.0.12/AsgardOS-SM8550.aarch64-0.0.12.img.gz)** ([.sha256](https://github.com/AsgardOperationSystem/asgardos/releases/download/v0.0.12/AsgardOS-SM8550.aarch64-0.0.12.img.gz.sha256)); older
