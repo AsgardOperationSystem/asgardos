@@ -216,6 +216,23 @@ assert "Console mode=OS (Handheld)" in out["rows"] and "Frame rate cap=OS (The g
 out, cfg, _ = node({}, pea, {"v": "optionRow(%s, '%s', 'steam').step(1)" % (json.dumps(mode), TOTK)})
 assert cfg == {f"{TOTK}.peanuts_opmode": "0"}, cfg
 
+# OVR-5, PORT-2: a Banana Native game (X-Asgard-Emulator=banana) the same way, under a Banana Native submenu; a step writes the
+# game's banana_<name> key, which banana.sh exports as DM_<NAME>. Values with a point (FSR sharpness 0.25) are kept as they are.
+ban = [f for f in features("banana", "banana") if f["key"].startswith("banana_")]
+assert [f["key"] for f in ban] == ["banana_" + n.replace(" ", "_") for n, _, _ in ts.BANANA_OPTIONS], ban
+assert all(f["group"] == "Banana Native" for f in ban) and [f["label"] for f in ban] == [l for _, l, _ in ts.BANANA_OPTIONS], ban
+sharp = next(f for f in ban if f["key"] == "banana_vk_fsr_sharp")
+assert ["Sharp", "0.25"] in sharp["choices"] and sharp["default"] == "Sharp", sharp
+fg = next(f for f in ban if f["key"] == "banana_lsfg")
+assert fg["label"] == "Frame generation" and fg["default"] == "Off", fg
+MK = 'steam["Banana Game.desktop"]'
+page = "optionsPage('%s', 'banana', 'banana', 'steam')" % MK
+out, _, _ = node({}, ban, {"top": f"{page}[0].map(r => r.title)", "rows": f"walk({page}).map(r => r.title + '=' + r.value)"})
+assert out["top"] == ["Banana Native"], out
+assert "Frame generation=OS (Off)" in out["rows"] and "FSR sharpness=OS (Sharp)" in out["rows"], out
+out, cfg, _ = node({}, ban, {"v": "optionRow(%s, '%s', 'steam').step(1)" % (json.dumps(sharp), MK)})
+assert cfg == {f"{MK}.banana_vk_fsr_sharp": "0"}, cfg
+
 # OVR-3: a game's Emulator row picks the next one and that emulator's first core, for this game only; its Core row steps; going back
 # to the system's clears both; Delete shader cache runs the script on this game. The same at the system's level.
 EMUS = [{"name": "retroarch", "cores": ["mgba", "gambatte"]}, {"name": "alt", "cores": ["alt-gba"]}]

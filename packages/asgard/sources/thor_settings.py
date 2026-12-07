@@ -165,6 +165,8 @@ def default_label(name):
         return "Pocket Native menu"
     if name in PEANUTS_DEFAULTS:   # Peanuts Native's launcher (peanuts.sh): unset = its own default
         return PEANUTS_DEFAULTS[name]
+    if name in BANANA_DEFAULTS:   # Banana Native's launcher (banana.sh): unset = its host's default
+        return BANANA_DEFAULTS[name]
     if name == "render resolution":   # a Switch port's launcher: unset = handheld 720p
         return "720p"
     if name == "gpu driver":
@@ -270,12 +272,22 @@ PEANUTS_OPTIONS = [("opmode", "Console mode", "Handheld"), ("fps target", "Frame
                    ("vk stretch", "Display", "Fit (keep aspect)"), ("vk fsr", "FSR sharpening", "Off"),
                    ("vk pso async", "Background pipelines", "Background (2 threads)"), ("rumble", "Game rumble", "On")]
 PEANUTS_DEFAULTS = {"peanuts " + n: unset for n, _, unset in PEANUTS_OPTIONS}
+# Banana Native's settings (es_features.cfg "banana"), the same way: "banana <name>" is DM_<NAME>, named as its Android launcher
+# names them; the unset values are its host's defaults (fps target: the game profile's).
+BANANA = "Banana Native"
+BANANA_OPTIONS = [("opmode", "Console mode", "Handheld"), ("fps target", "Frame rate cap", "The game's own"),
+                  ("vk fsr", "FSR upscaling", "Off"), ("vk fsr sharp", "FSR sharpness", "Sharp"),
+                  ("lsfg", "Frame generation", "Off"), ("lsfg mult", "Frame generation multiplier", "2x"),
+                  ("lsfg target", "Frame generation target", "Fixed multiplier"), ("lsfg flow", "Frame generation flow scale", "75%"),
+                  ("vk pso async", "Background pipelines", "Background (2 threads)"), ("rumble", "Game rumble", "On")]
+BANANA_DEFAULTS = {"banana " + n: unset for n, _, unset in BANANA_OPTIONS}
 GROUPS = {"cpu cap little": HW, "cpu cap mid": HW, "cpu cap prime": HW, "gpu cap": HW, "fan mode": HW, "motion": HW, "eq speaker": HW + "/Sound EQ", "eq headphones": HW + "/Sound EQ",
           "sleep mode": HW + "/Sleep", "sleep wifi": HW + "/Sleep", "sleep bt": HW + "/Sleep",
           **{f"top {n}": HW + "/Top screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast", "ultra black")},
           **{f"bottom {n}": HW + "/Bottom screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast")},
           **{"pn " + n: PN + "/" + section for section, rows in PN_OPTIONS.items() for n, _ in rows},
-          **{"peanuts " + n: PEANUTS for n, _, _ in PEANUTS_OPTIONS}}
+          **{"peanuts " + n: PEANUTS for n, _, _ in PEANUTS_OPTIONS},
+          **{"banana " + n: BANANA for n, _, _ in BANANA_OPTIONS}}
 
 
 def _standard(attr):
@@ -350,7 +362,8 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
              (("refresh", "Refresh rate"), ("brightness", "Brightness"), ("warmth", "Warmth"), ("tint", "Tint"), ("contrast", "Contrast"))},
           "top ultra black": "OLED Ultra Black",
           **{"pn " + n: label for rows in PN_OPTIONS.values() for n, label in rows},
-          **{"peanuts " + n: label for n, label, _ in PEANUTS_OPTIONS}}
+          **{"peanuts " + n: label for n, label, _ in PEANUTS_OPTIONS},
+          **{"banana " + n: label for n, label, _ in BANANA_OPTIONS}}
 
 
 def pretty(name):

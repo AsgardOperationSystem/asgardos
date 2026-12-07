@@ -23,8 +23,9 @@ const backend = { retroarch: log("ra"), gameKeys: log("key"), padChord: log("cho
 function menuFor(game, launched) {
     const lichii = game.includes("lichii"), azahar = game.includes("azahar"), eden = game.includes("eden") || lichii, edenDuo = game.includes("eden-duo-cli"), retroarch = game.includes("retroarch"),
           steam = game.includes("steam"), wwhd = game.includes("wwhd"), gbaDs = game.includes("gba-ds"),
-          pocketNative = game.includes("pocket-native"), peanuts = game.includes("peanuts-linux")
+          pocketNative = game.includes("pocket-native"), peanuts = game.includes("peanuts-linux"), banana = game.includes("banana-linux")
     const peanutsPage = () => []   // its rows: test_game_menu_peanuts.py
+    const bananaPage = () => []   // its rows: test_game_menu_banana.py
     const hasPerf = () => false
     const networkTile = () => ({ title: "Wi-Fi and Bluetooth", items: [{ title: "Wi-Fi" }, { title: "Bluetooth" }] })  // MENU-6
     const settings = {}, soundTile = { title: "Sound", page: () => [] }  // SND-7: its page is test_game_menu_sound.py
@@ -39,7 +40,7 @@ function menuFor(game, launched) {
     return show(items)
 }
 const out = {}
-for (const g of ["azahar", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "peanuts-linux", "melonds", "lichii"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
+for (const g of ["azahar", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "peanuts-linux", "banana-linux", "melonds", "lichii"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
 out.tool = menuFor([], {})
 console.log(JSON.stringify(out))
 """ % (resume, list_src)
@@ -69,7 +70,8 @@ OWN = {"retroarch": {"RetroArch menu", "Quick save", "Quick load", "Screenshot",
        "wwhd": {"Wind Waker HD settings"},
        "gba-ds": {"GBA DS menu", "Quick save", "Quick load"},
        "pocket-native": {"Pocket Native menu"},
-       "peanuts-linux": {"Peanuts Native"}}
+       "peanuts-linux": {"Peanuts Native"},
+       "banana-linux": {"Banana Native"}}
 for name, items in OWN.items():
     assert items <= titles(name), (name, items - titles(name))
 assert not any(items <= titles("melonds") for items in OWN.values())

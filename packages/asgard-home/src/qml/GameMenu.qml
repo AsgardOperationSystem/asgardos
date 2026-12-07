@@ -15,6 +15,7 @@ Item {
     property bool screenChanged: false       // a screen row changed: applied the same way
     property bool perfChanged: false         // a Performance row changed: apply it on leaving the page or the menu
     property bool peanutsChanged: false      // a Peanuts Native row changed: handed to the running game the same way
+    property bool bananaChanged: false       // a Banana Native row changed: the same, through banana.sh
     readonly property bool azahar: game.indexOf("azahar") >= 0
     readonly property bool lichii: game.indexOf("lichii") >= 0   // an Eden fork: Eden's hotkeys, so Eden's items
     readonly property bool eden: game.indexOf("eden") >= 0 || lichii
@@ -25,6 +26,7 @@ Item {
     readonly property bool gbaDs: game.indexOf("gba-ds") >= 0
     readonly property bool pocketNative: game.indexOf("pocket-native") >= 0   // a 3DS game recompiled (a user port, COMP-4)
     readonly property bool peanuts: game.indexOf("peanuts-linux") >= 0       // a Switch game recompiled (Peanuts Native, a user port)
+    readonly property bool banana: game.indexOf("banana-linux") >= 0         // a Switch 2 game run natively (Banana Native, a user port)
 
     property real openedAt: 0
     onOpenChanged: {
@@ -84,6 +86,18 @@ Item {
             return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
         })
     }
+    // Banana Native's page, as Peanuts Native's: the rows its host takes while the game runs (its control file has no console mode:
+    // that one stays on the game's Settings page, as the other start-time ones). banana.sh --live writes them on the way out.
+    readonly property var bananaKeys: ["banana_fps_target", "banana_vk_fsr", "banana_lsfg", "banana_lsfg_mult"]
+    function bananaPage() {
+        settings.rev
+        const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, bananaKeys)
+        if (!rows) return [{ icon: "refresh", title: "Loading…", sub: "", run: () => {} }]
+        return rows.map(r => {
+            const step = d => { r.step(d); bananaChanged = true }
+            return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
+        })
+    }
     function topScreenPage() { return screenPage(["top_refresh", "top_brightness", "top_ultra_black"]).concat([colourTile("top")]) }
     function bottomScreenPage() { return screenPage(["bottom_refresh", "bottom_brightness"]).concat([colourTile("bottom")]) }
     function perfTiles() {
@@ -107,6 +121,11 @@ Item {
         if (peanutsChanged) {
             peanutsChanged = false
             backend.shell("p=$(pidof -s peanuts-linux) && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^PEANUTS_LIVE=//p') && "
+                          + "[ -x \"$L\" ] && \"$L\" --live $p")
+        }
+        if (bananaChanged) {
+            bananaChanged = false
+            backend.shell("p=$(pidof -s banana-linux) && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^BANANA_LIVE=//p') && "
                           + "[ -x \"$L\" ] && \"$L\" --live $p")
         }
     }
@@ -231,6 +250,10 @@ Item {
     ], null, quitGame) : peanuts ? withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
         { icon: "gear", title: "Peanuts Native", sub: "Frame rate, console mode, display", page: peanutsPage,
+          note: "Applies when you leave · Saved for this game" }
+    ], null, quitGame) : banana ? withExit([
+        { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
+        { icon: "gear", title: "Banana Native", sub: "Frame rate, FSR, frame generation", page: bananaPage,
           note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }
