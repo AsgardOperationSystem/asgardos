@@ -179,6 +179,13 @@ out, _, _ = node({"steam.render_resolution": "1080"}, port, {"v": rows})
 assert "Render resolution=Emulator settings (1080p)" in out["v"], out
 out, cfg, _ = node({}, port, {"v": "optionRow(%s, 'steam[\"P4G.desktop\"]', 'steam').step(1)" % json.dumps(row)})
 assert cfg == {'steam["P4G.desktop"].render_resolution': "720"}, cfg
+# Its Frame rate cap (fps_cap, read by p5r.sh and p4g.sh): unset = 60 fps, a step writes the game's key
+fps = next(f for f in port if f["key"] == "fps_cap")
+assert fps["label"] == "Frame rate cap" and fps["choices"] == [["30 fps", "30"], ["60 fps", "60"]] and fps["default"] == "60 fps", fps
+out, _, _ = node({}, port, {"v": rows})
+assert "Frame rate cap=OS (60 fps)" in out["v"], out
+out, cfg, _ = node({}, port, {"v": "optionRow(%s, 'steam[\"P4G.desktop\"]', 'steam').step(1)" % json.dumps(fps)})
+assert cfg == {'steam["P4G.desktop"].fps_cap': "30"}, cfg
 
 # OVR-5, PORT-2: a Pocket Native game (X-Asgard-Emulator=pocket-native) gets its Advanced settings as rows under a Pocket Native
 # submenu, in Pocket Native's sections and names; unset follows its own menu, and a step writes the game's pn_<name> key, which

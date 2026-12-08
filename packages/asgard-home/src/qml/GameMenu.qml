@@ -16,6 +16,7 @@ Item {
     property bool perfChanged: false         // a Performance row changed: apply it on leaving the page or the menu
     property bool peanutsChanged: false      // a Peanuts Native row changed: handed to the running game the same way
     property bool bananaChanged: false       // a Banana Native row changed: the same, through banana.sh
+    property bool portChanged: false         // a native Switch port's frame rate changed: the same, through its launcher
     readonly property bool azahar: game.indexOf("azahar") >= 0
     readonly property bool lichii: game.indexOf("lichii") >= 0   // an Eden fork: Eden's hotkeys, so Eden's items
     readonly property bool eden: game.indexOf("eden") >= 0 || lichii
@@ -27,6 +28,10 @@ Item {
     readonly property bool pocketNative: game.indexOf("pocket-native") >= 0   // a 3DS game recompiled (a user port, COMP-4)
     readonly property bool peanuts: game.indexOf("peanuts-linux") >= 0       // a Switch game recompiled (Peanuts Native, a user port)
     readonly property bool banana: game.indexOf("banana-linux") >= 0         // a Switch 2 game run natively (Banana Native, a user port)
+    // A native Switch port (switch-port, a user port) whose launcher takes its frame rate live: its process name, or "".
+    // (Its kill data names the game, or its launcher when the entry has no X-Asgard-Kill.)
+    readonly property string switchPort: game.indexOf("p5r") >= 0 || game.indexOf("p5r.sh") >= 0 ? "p5r"
+                                         : game.indexOf("p4g") >= 0 || game.indexOf("p4g.sh") >= 0 ? "p4g" : ""
 
     property real openedAt: 0
     onOpenChanged: {
@@ -98,6 +103,19 @@ Item {
             return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
         })
     }
+    // A native Switch port's page (Persona 5 Royal, Persona 4 Golden): its frame rate cap, the one setting the port takes while the
+    // game runs; the render resolution stays on the game's Settings page. Its launcher (P5R_LIVE / P4G_LIVE in the game's
+    // environment) runs with --live on the way out and writes it into the game's live.txt.
+    readonly property var portKeys: ["fps_cap"]
+    function portPage() {
+        settings.rev
+        const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, portKeys)
+        if (!rows) return [{ icon: "refresh", title: "Loading…", sub: "", run: () => {} }]
+        return rows.map(r => {
+            const step = d => { r.step(d); portChanged = true }
+            return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
+        })
+    }
     function topScreenPage() { return screenPage(["top_refresh", "top_brightness", "top_ultra_black"]).concat([colourTile("top")]) }
     function bottomScreenPage() { return screenPage(["bottom_refresh", "bottom_brightness"]).concat([colourTile("bottom")]) }
     function perfTiles() {
@@ -127,6 +145,11 @@ Item {
             bananaChanged = false
             backend.shell("p=$(pidof -s banana-linux) && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^BANANA_LIVE=//p') && "
                           + "[ -x \"$L\" ] && \"$L\" --live $p")
+        }
+        if (portChanged && switchPort) {
+            portChanged = false
+            backend.shell("p=$(pidof -s " + switchPort + ") && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^"
+                          + switchPort.toUpperCase() + "_LIVE=//p') && [ -x \"$L\" ] && \"$L\" --live $p")
         }
     }
 
@@ -254,6 +277,10 @@ Item {
     ], null, quitGame) : banana ? withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
         { icon: "gear", title: "Banana Native", sub: "Frame rate, FSR, frame generation", page: bananaPage,
+          note: "Applies when you leave · Saved for this game" }
+    ], null, quitGame) : switchPort ? withExit([
+        { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
+        { icon: "gear", title: switchPort === "p5r" ? "Persona 5 Royal" : "Persona 4 Golden", sub: "Frame rate cap", page: portPage,
           note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }

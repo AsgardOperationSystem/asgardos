@@ -39,7 +39,7 @@ const features = () => FEATS
 const settings = { get, q, perfRows, screenRows, rev: 0 }
 const backend = { shell: c => shell.push(c) }
 let game = ["azahar"], launched = { sys: "3ds", path: "/roms/3ds/Pokemon X.3ds", emulator: "azahar", core: "azahar" }
-let perfChanged = false, screenChanged = false, peanutsChanged = false, bananaChanged = false, group = null, groupSel = 0, sel = 0, open = true, openedAt = 0, items = [], parents = []
+let perfChanged = false, screenChanged = false, peanutsChanged = false, bananaChanged = false, portChanged = false, switchPort = "", group = null, groupSel = 0, sel = 0, open = true, openedAt = 0, items = [], parents = []
 const resume = () => { open = false }
 const networkOpen = false   // MENU-6, test_game_menu_network.py
 %s
