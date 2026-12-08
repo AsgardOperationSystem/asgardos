@@ -103,10 +103,11 @@ Item {
             return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
         })
     }
-    // A native Switch port's page (Persona 5 Royal, Persona 4 Golden): its frame rate cap, the one setting the port takes while the
-    // game runs; the render resolution stays on the game's Settings page. Its launcher (P5R_LIVE / P4G_LIVE in the game's
-    // environment) runs with --live on the way out and writes it into the game's live.txt.
-    readonly property var portKeys: ["fps_cap"]
+    // A native Switch port's page (Persona 5 Royal, Persona 4 Golden): the game's own per-game options (es_features.cfg
+    // "switch-port") that its runtime takes while the game runs; the others (resolution, FSR, texture filtering...) stay on
+    // the game's Settings page. Its launcher (P5R_LIVE / P4G_LIVE in the game's environment) runs with --live on the way out
+    // and writes them into the game's live.txt.
+    readonly property var portKeys: ["fps_cap", "nx_stretch", "nx_shadows", "nx_disable_bloom", "nx_show_fps"]
     function portPage() {
         settings.rev
         const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, portKeys)
@@ -280,7 +281,8 @@ Item {
           note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : switchPort ? withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
-        { icon: "gear", title: switchPort === "p5r" ? "Persona 5 Royal" : "Persona 4 Golden", sub: "Frame rate cap", page: portPage,
+        { icon: "gear", title: switchPort === "p5r" ? "Persona 5 Royal" : "Persona 4 Golden", sub: "Frame rate, display, shadows, bloom",
+          page: portPage,
           note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }

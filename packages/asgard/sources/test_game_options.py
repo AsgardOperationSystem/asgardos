@@ -186,6 +186,15 @@ out, _, _ = node({}, port, {"v": rows})
 assert "Frame rate cap=OS (60 fps)" in out["v"], out
 out, cfg, _ = node({}, port, {"v": "optionRow(%s, 'steam[\"P4G.desktop\"]', 'steam').step(1)" % json.dumps(fps)})
 assert cfg == {'steam["P4G.desktop"].fps_cap': "30"}, cfg
+# The runtime's own settings ("nx <name>" = NX_<NAME>, exported by p5r.sh and p4g.sh): every one has its label and the
+# runtime's default for unset; a value with a point (texture detail 0.5) is kept as it is
+nx = [f for f in port if f["key"].startswith("nx_")]
+assert [f["key"] for f in nx] == ["nx_" + n.replace(" ", "_") for n, _, _ in ts.NX_OPTIONS], nx
+assert [f["label"] for f in nx] == [l for _, l, _ in ts.NX_OPTIONS] and [f["default"] for f in nx] == [d for _, _, d in ts.NX_OPTIONS], nx
+lod = next(f for f in nx if f["key"] == "nx_lod_bias")
+assert ["Medium", "0.5"] in lod["choices"], lod
+out, cfg, _ = node({}, port, {"v": "optionRow(%s, 'steam[\"P4G.desktop\"]', 'steam').step(-1)" % json.dumps(lod)})
+assert cfg == {'steam["P4G.desktop"].nx_lod_bias': "1"}, cfg
 
 # OVR-5, PORT-2: a Pocket Native game (X-Asgard-Emulator=pocket-native) gets its Advanced settings as rows under a Pocket Native
 # submenu, in Pocket Native's sections and names; unset follows its own menu, and a step writes the game's pn_<name> key, which

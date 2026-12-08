@@ -171,6 +171,8 @@ def default_label(name):
         return "720p"
     if name == "fps cap":   # a Switch port's launcher: unset = 60 fps (P5R's default, P4G's own)
         return "60 fps"
+    if name in NX_DEFAULTS:   # a Switch port's runtime (NX_<NAME>): unset = its own default
+        return NX_DEFAULTS[name]
     if name == "gpu driver":
         try:
             return open("/usr/share/mesa/version").read().strip()
@@ -269,6 +271,14 @@ PN_OPTIONS = {
 }
 # Peanuts Native's settings (es_features.cfg "peanuts"): "peanuts <name>" is the variable DM_<NAME> its launcher exports,
 # named as its Android launcher names them; the unset values are peanuts.sh's defaults (fps target: the game profile's).
+# A native Switch port's runtime settings (es_features.cfg "switch-port"): "nx <name>" is the variable NX_<NAME> its
+# launcher exports, named as the ports' Android launchers name them; the unset values are the runtime's defaults on Linux.
+NX_OPTIONS = [("stretch", "Display", "Fit (keep aspect)"), ("fsr", "FSR upscaling", "Off"),
+              ("hud 1080", "Interface resolution", "720p (faster)"), ("max aniso", "Anisotropic filtering", "16x"),
+              ("lod bias", "Texture detail", "High"), ("shadows", "Shadows", "On"),
+              ("disable bloom", "Bloom (post-processing)", "On"), ("no crowd", "Crowds (P5R)", "On"),
+              ("show fps", "FPS counter", "Off")]
+NX_DEFAULTS = {"nx " + n: unset for n, _, unset in NX_OPTIONS}
 PEANUTS = "Peanuts Native"
 PEANUTS_OPTIONS = [("opmode", "Console mode", "Handheld"), ("fps target", "Frame rate cap", "The game's own"),
                    ("vk stretch", "Display", "Fit (keep aspect)"), ("vk fsr", "FSR sharpening", "Off"),
@@ -365,6 +375,7 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
           "top ultra black": "OLED Ultra Black",
           **{"pn " + n: label for rows in PN_OPTIONS.values() for n, label in rows},
           **{"peanuts " + n: label for n, label, _ in PEANUTS_OPTIONS},
+          **{"nx " + n: label for n, label, _ in NX_OPTIONS},
           **{"banana " + n: label for n, label, _ in BANANA_OPTIONS}}
 
 

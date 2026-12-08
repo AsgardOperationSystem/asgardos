@@ -1,9 +1,9 @@
 # spec: MENU-2 PORT-2
 # requires: cmd:node
 """Run: python -I test_game_menu_switch_port.py  (no Thor, no Qt): the in-game menu's page for a native Switch port (Persona 5
-Royal, Persona 4 Golden), by running GameMenu.qml's functions in node with a stub backend. Its row is the game's own Frame rate
-cap (es_features.cfg "switch-port", fps_cap), a step saves the game's key, and leaving the page hands it to the running game
-once: the shell line the menu sends finds the game's launcher in its environment (P5R_LIVE, P4G_LIVE) and runs it with --live
+Royal, Persona 4 Golden), by running GameMenu.qml's functions in node with a stub backend. Its rows are the game's own options
+the runtime takes live (es_features.cfg "switch-port": the frame rate cap and nx_*), a step saves the game's key, and leaving
+the page hands them to the running game once: the shell line the menu sends finds the game's launcher in its environment (P5R_LIVE, P4G_LIVE) and runs it with --live
 and the game's pid, checked here against a stand-in process."""
 import json
 import os
@@ -35,7 +35,12 @@ const set = (k, v) => { cfg[k] = v }
 const q = v => "'" + v + "'"
 const coreTypes = ["little", "mid", "prime"]
 const FEATS = [{ key: "render_resolution", label: "Render resolution", default: "720p", choices: [["720p", "720"], ["1080p", "1080"]] },
-               { key: "fps_cap", label: "Frame rate cap", default: "60 fps", choices: [["30 fps", "30"], ["60 fps", "60"]] }]
+               { key: "fps_cap", label: "Frame rate cap", default: "60 fps", choices: [["30 fps", "30"], ["60 fps", "60"]] },
+               { key: "nx_stretch", label: "Display", default: "Fit (keep aspect)", choices: [["Fit (keep aspect)", "0"], ["Stretch to screen", "1"]] },
+               { key: "nx_fsr", label: "FSR upscaling", default: "Off", choices: [["On", "1"], ["Off", "0"]] },
+               { key: "nx_shadows", label: "Shadows", default: "On", choices: [["On", "1"], ["Off", "0"]] },
+               { key: "nx_disable_bloom", label: "Bloom (post-processing)", default: "On", choices: [["On", "0"], ["Off", "1"]] },
+               { key: "nx_show_fps", label: "FPS counter", default: "Off", choices: [["On", "1"], ["Off", "0"]] }]
 const features = () => FEATS
 %s
 const settings = { get, q, perfRows, screenRows, rev: 0 }
@@ -58,7 +63,9 @@ press("right", "a")                     // the page, on its row
 snap("opened")
 press("right")                          // Frame rate cap: unset (60) -> 30 fps
 snap("stepped")
-press("up", "a")                        // Back: handed to the game once
+press("down", "down", "left")          // Shadows: unset -> Off
+snap("shadows")
+press("up", "up", "up", "a")            // Back: handed to the game once
 snap("left_page")
 open = false; applyPerf()               // the menu closing: nothing changed since
 snap("closed")
@@ -73,12 +80,14 @@ def check(kill, proc, desktop):
     r = json.loads(subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True).stdout)
     K = 'steam[%s].' % json.dumps(desktop)
 
-    # The one the port takes live, under Back; the render resolution stays on the Settings page. Unset shows the launcher's 60 fps
-    assert r["opened"]["titles"] == ["Back", "Frame rate cap"], r["opened"]
+    # The ones the port takes live, under Back; the render resolution and FSR stay on the Settings page. Unset shows the
+    # launcher's 60 fps
+    assert r["opened"]["titles"] == ["Back", "Frame rate cap", "Display", "Shadows", "Bloom (post-processing)", "FPS counter"], r["opened"]
     assert r["opened"]["sel"] == 1 and r["opened"]["subs"][1] == "‹  OS (60 fps)  ›", r["opened"]["subs"]
     # A step saves the game's own key, and nothing is sent yet
     assert r["stepped"]["cfg"] == {K + "fps_cap": "30"} and r["stepped"]["shell"] == [], r["stepped"]
-    assert r["left_page"]["cfg"] == {K + "fps_cap": "30"}, r["left_page"]["cfg"]
+    assert r["shadows"]["cfg"] == {K + "fps_cap": "30", K + "nx_shadows": "0"} and r["shadows"]["shell"] == [], r["shadows"]
+    assert r["left_page"]["cfg"] == r["shadows"]["cfg"], r["left_page"]["cfg"]
     # Leaving the page sends it once; closing the menu doesn't repeat it
     assert len(r["left_page"]["shell"]) == 1 and r["closed"]["shell"] == r["left_page"]["shell"], r["closed"]
     line = r["left_page"]["shell"][0]
