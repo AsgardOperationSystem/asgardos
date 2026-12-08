@@ -132,6 +132,7 @@ check "KERN-1" "both panels offer 60 and 120 Hz" 'SWAYSOCK=/run/0-runtime-dir/sw
 import json, sys
 dsi = [o for o in json.load(sys.stdin) if o["name"].startswith("DSI-")]
 sys.exit(0 if len(dsi) == 2 and all({60, 120} <= {round(m["refresh"] / 1000) for m in o["modes"]} for o in dsi) else 1)'\'''
+check "KERN-1 SCR-2" "the bottom panel's gamma was read, so 120 Hz gets its corrected curve" '[ -r /sys/module/panel_ddic_ch13726a/parameters/gamma120 ] && dmesg | grep -q "gamma: panel curve"'
 check "KERN-1" "both touchscreens are bound, and Ultra Black is switchable" '[ "$(ls /sys/bus/i2c/drivers/edt_ft5x06 | grep -c "^[0-9]")" = 2 ] && [ -r /sys/module/panel_chipone_icna35xx/parameters/ultra_black ]'
 check "KERN-3" "UFS reaches HS-G5 under a read (the gear scales down when idle)" 'g=/sys/bus/platform/devices/1d84000.ufshc/power_info/gear; dd if=/dev/sda of=/dev/null bs=1M count=1024 iflag=direct 2>/dev/null & d=$!; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do [ "$(cat $g)" = HS_GEAR5 ] && { kill $d 2>/dev/null; exit 0; }; sleep 0.2; done; kill $d 2>/dev/null; exit 1'
 check "KERN-3" "no PHY calibration failure in this boot" '! dmesg | grep -q "Failed to calibrate PHY"'

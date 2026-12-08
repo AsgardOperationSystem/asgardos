@@ -97,6 +97,8 @@ Asgard stands on other people's work. Check these before solving a Thor or SM855
   and GPU fixes, and the charge-current control behind the charge limit.
 - **[Armada](https://github.com/armada-os/armada)**: its PR #723 found the audio block holding the SoC awake, the last
   step to full SoC sleep.
+- **[DarkLucario's Thor 120 Hz fix](https://github.com/DarkLucario/Ayn-Thor-Bottom-Screen-120Hz-Fix)**: mapped the
+  bottom panel's gamma registers and tuned the 120 Hz curve the kernel writes.
 
 What came from where: [docs/changes.md](docs/changes.md) and [docs/sleep.md](docs/sleep.md).
 
