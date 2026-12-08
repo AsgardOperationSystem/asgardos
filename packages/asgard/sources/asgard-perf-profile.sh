@@ -38,7 +38,7 @@ top_warmth asgard.warmth.top 0
 top_tint asgard.tint.top 0
 top_contrast asgard.contrast.top 0
 top_ultra_black asgard.ultra_black 1
-bottom_refresh asgard.refresh_bottom 60
+bottom_refresh asgard.refresh_bottom 120
 bottom_brightness display.brightness 50
 bottom_warmth asgard.warmth.bottom 0
 bottom_tint asgard.tint.bottom 3

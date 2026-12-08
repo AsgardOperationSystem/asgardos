@@ -187,10 +187,10 @@ Item {
     }
     function bottomScreenPage() {
         return [[...brightnessRows("display.brightness", 1),
-                 // 120 Hz (9059) drives the bottom panel ~1.8x brighter with roughly half the colour saturation (webcam,
-                 // 2026-10-29): its DDIC keeps the 60 Hz settings. Off by default until the panel's 120 Hz commands are known.
-                 choice("display", "Refresh rate", "120 Hz is washed out for now (fix pending)", "asgard.refresh_bottom",
-                        "60", [["120 Hz (washed out)", "120"], ["60 Hz", "60"]], v => backend.shell("swaymsg output DSI-1 mode 1080x1240@" + v + "Hz"))],
+                 // 120 Hz (9059) once drove the bottom panel ~1.8x brighter with half the saturation; the kernel now
+                 // writes the panel a corrected gamma curve at 120 Hz (SCR-2), so 120 is the default, like the top.
+                 choice("display", "Refresh rate", "120 Hz is smoother, 60 Hz saves battery", "asgard.refresh_bottom",
+                        "120", [["120 Hz", "120"], ["60 Hz", "60"]], v => backend.shell("swaymsg output DSI-1 mode 1080x1240@" + v + "Hz"))],
                 [wbRow("bottom", "warmth", "Warmth", "cooler", "warmer"), wbRow("bottom", "tint", "Tint", "greener", "pinker", "3"),
                  wbRow("bottom", "contrast", "Contrast", "softer", "punchier", "3")],
                 // ROCKNIX's own switch (vertical-check): "vc" starts the save-state / brightness controls on the bottom

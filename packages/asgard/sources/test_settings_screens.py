@@ -51,7 +51,7 @@ def page(rows, title):
 
 TOP = {"Refresh rate": ("asgard.refresh", "120"), "Warmth": ("asgard.warmth.top", "0"), "Tint": ("asgard.tint.top", "0"),
        "Contrast": ("asgard.contrast.top", "0"), "OLED Ultra Black": ("asgard.ultra_black", "1")}
-BOTTOM = {"Refresh rate": ("asgard.refresh_bottom", "60"), "Warmth": ("asgard.warmth.bottom", "0"),
+BOTTOM = {"Refresh rate": ("asgard.refresh_bottom", "120"), "Warmth": ("asgard.warmth.bottom", "0"),
           "Tint": ("asgard.tint.bottom", "3"), "Contrast": ("asgard.contrast.bottom", "3"),
           "RetroArch games": ("asgardos.bottomscreen.type", "vc")}
 

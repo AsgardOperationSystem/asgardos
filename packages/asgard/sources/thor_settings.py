@@ -122,7 +122,7 @@ OS_KEYS = {"sleep wifi": ("asgard.sleep_wifi", "on"), "sleep bt": ("asgard.sleep
            "top refresh": ("asgard.refresh", "120"), "top brightness": ("display.brightness2", "50"),
            "top warmth": ("asgard.warmth.top", "0"), "top tint": ("asgard.tint.top", "0"),
            "top contrast": ("asgard.contrast.top", "0"), "top ultra black": ("asgard.ultra_black", "1"),
-           "bottom refresh": ("asgard.refresh_bottom", "60"), "bottom brightness": ("display.brightness", "50"),
+           "bottom refresh": ("asgard.refresh_bottom", "120"), "bottom brightness": ("display.brightness", "50"),
            "bottom warmth": ("asgard.warmth.bottom", "0"), "bottom tint": ("asgard.tint.bottom", "3"),
            "bottom contrast": ("asgard.contrast.bottom", "3"),
            # GPU-4: Settings > Performance's drivers for every game. "": none chosen, the image's (default_label).
@@ -241,7 +241,7 @@ PERF_FEATURES = [("cpu cap little", CPU), ("cpu cap mid", CPU), ("cpu cap prime"
                  ("top refresh", [("120 Hz", "120"), ("60 Hz", "60")]), ("top brightness", PERCENT),
                  ("top warmth", wb_steps("cooler", "warmer")), ("top tint", wb_steps("greener", "pinker")),
                  ("top contrast", wb_steps("softer", "punchier")), ("top ultra black", [("On", "1"), ("Off", "0")]),
-                 ("bottom refresh", [("120 Hz (washed out)", "120"), ("60 Hz", "60")]), ("bottom brightness", PERCENT),
+                 ("bottom refresh", [("120 Hz", "120"), ("60 Hz", "60")]), ("bottom brightness", PERCENT),
                  ("bottom warmth", wb_steps("cooler", "warmer")), ("bottom tint", wb_steps("greener", "pinker")),
                  ("bottom contrast", wb_steps("softer", "punchier"))]
 # OpenGL: the image's default is Zink (Mesa's GL on top of the Vulkan driver, the GPU driver option's if set), from the

@@ -108,12 +108,13 @@ grep -q '^# thor-baba' "$C" || printf '%s\n' '# thor-baba' \
 [ "$(sed -n 's/^asgard\.ultra_black=//p' /storage/.config/system/configs/system.cfg | tail -1)" = 0 ] && UB=N || UB=Y
 echo $UB > /sys/module/panel_chipone_icna35xx/parameters/ultra_black 2>/dev/null
 # Top screen refresh rate (asgard.refresh, Settings > Display or the Thor Panel): 120 Hz unless set to 60.
-# Bottom screen (asgard.refresh_bottom, Settings > Display): 60 Hz unless set to 120 (9059).
+# Bottom screen (asgard.refresh_bottom, Settings > Display): 120 Hz unless set to 60. The panel's preferred mode is 60,
+# so 120 is asked for; the kernel corrects the panel's gamma at 120 Hz (SCR-2).
 R=$(sed -n 's/^asgard\.refresh=//p' /storage/.config/system/configs/system.cfg | tail -1)
 RB=$(sed -n 's/^asgard\.refresh_bottom=//p' /storage/.config/system/configs/system.cfg | tail -1)
-sed -i '/^# asgard-refresh/,+1d' "$C"
+sed -i '/^# asgard-refresh/,+1d' "$C"   # also drops # asgard-refresh-bottom
 [ "$R" = 60 ] && printf '%s\n' '# asgard-refresh' 'output DSI-2 mode 1080x1920@60Hz' >> "$C"
-[ "$RB" = 120 ] && printf '%s\n' '# asgard-refresh-bottom' 'output DSI-1 mode 1080x1240@120Hz' >> "$C"
+[ "$RB" = 60 ] || printf '%s\n' '# asgard-refresh-bottom' 'output DSI-1 mode 1080x1240@120Hz' >> "$C"
 # Bottom touchscreen: it already reports landscape coordinates (0-1239 x 0-1079), but sway turns touch input with
 # the output it's mapped to, and DSI-1 is rotated 90: taps landed rotated (tapping DS opened Music Player). This
 # matrix turns it back, the same one ROCKNIX gives the top touchscreen. Measured from raw vs delivered taps, 2026-10-10.

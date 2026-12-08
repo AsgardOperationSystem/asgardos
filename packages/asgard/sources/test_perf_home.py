@@ -132,15 +132,15 @@ with Fixture() as f:
     cfg = "storage/.config/system/configs/system.cfg"
     f.write(cfg, f.read(cfg) + "asgard.refresh=120\ndisplay.brightness2=50\n")
     before = f.read(cfg)
-    f.write("game", "top_refresh=60\ntop_brightness=70\nbottom_warmth=2\nbottom_refresh=120\ntop_ultra_black=0\n")
+    f.write("game", "top_refresh=60\ntop_brightness=70\nbottom_warmth=2\nbottom_refresh=60\ntop_ultra_black=0\n")
     calls = f.run(PROFILE, "screens", "3ds", "Zelda.3ds")
-    assert "swaymsg output DSI-2 mode 1080x1920@60Hz" in calls and "swaymsg output DSI-1 mode 1080x1240@120Hz" in calls, calls
+    assert "swaymsg output DSI-2 mode 1080x1920@60Hz" in calls and "swaymsg output DSI-1 mode 1080x1240@60Hz" in calls, calls
     assert "brightness apply 2 70" in calls and "pidof asgard-gamma" in calls
     assert calls.index("swaymsg output DSI-2 power off") < calls.index("swaymsg output DSI-2 power on")
     assert f.read("sys/module/panel_chipone_icna35xx/parameters/ultra_black").strip() == "N"
     over = f.read("run/asgard-screen-override.cfg").splitlines()
     assert sorted(over) == sorted(["asgard.refresh=60", "display.brightness2=70", "asgard.warmth.bottom=2",
-                                   "asgard.refresh_bottom=120", "asgard.ultra_black=0"]), over
+                                   "asgard.refresh_bottom=60", "asgard.ultra_black=0"]), over
     assert f.read(cfg) == before, "an override reached Settings' keys"
 
     # The same again: nothing moves.
@@ -148,7 +148,7 @@ with Fixture() as f:
 
     # Home: Settings' values come back, and returning puts the game's on again.
     calls = f.run(PROFILE, "home")
-    assert "swaymsg output DSI-2 mode 1080x1920@120Hz" in calls and "swaymsg output DSI-1 mode 1080x1240@60Hz" in calls, calls
+    assert "swaymsg output DSI-2 mode 1080x1920@120Hz" in calls and "swaymsg output DSI-1 mode 1080x1240@120Hz" in calls, calls
     assert "brightness apply 2 50" in calls and "swaymsg output DSI-2 power on" in calls
     assert f.read("sys/module/panel_chipone_icna35xx/parameters/ultra_black").strip() == "Y"
     assert not f.has("run/asgard-screen-override.cfg")
