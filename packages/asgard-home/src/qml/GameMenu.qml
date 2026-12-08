@@ -106,8 +106,9 @@ Item {
     // A native Switch port's page (Persona 5 Royal, Persona 4 Golden): the game's own per-game options (es_features.cfg
     // "switch-port") that its runtime takes while the game runs; the others (resolution, FSR, texture filtering...) stay on
     // the game's Settings page. Its launcher (P5R_LIVE / P4G_LIVE in the game's environment) runs with --live on the way out
-    // and writes them into the game's live.txt.
-    readonly property var portKeys: ["fps_cap", "nx_stretch", "nx_shadows", "nx_disable_bloom", "nx_show_fps"]
+    // and writes them into the game's live.txt. Four rows and Back, so the page fits the 5 rows (MENU-4); the FPS counter
+    // stays on the Settings page (the menu's title already shows the game's rate).
+    readonly property var portKeys: ["fps_cap", "nx_stretch", "nx_shadows", "nx_disable_bloom"]
     function portPage() {
         settings.rev
         const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, portKeys)
@@ -347,35 +348,51 @@ Item {
             anchors.right: parent.right; anchors.rightMargin: 44; y: 46
             text: group ? "B  back" : "B  resume"; font.family: Theme.font; font.pixelSize: 28; font.weight: Font.Bold; color: "#6f7186"
         }
-        // two columns of big touch targets
-        Grid {
-            x: 32; y: 120; columns: menu.onPage ? 1 : 2; columnSpacing: 20; rowSpacing: 18
-            Repeater {
-                model: menu.shown
-                Rectangle {
-                    readonly property bool on: index === menu.sel
-                    width: menu.onPage ? menu.width - 72 - 64 : (menu.width - 72 - 64 - 20) / 2; height: 150; radius: 30
-                    color: on ? "#e6ecff" : "#fbfbfd"
-                    border.color: on ? Theme.selA : "transparent"; border.width: 3
-                    Image {
-                        x: 30; anchors.verticalCenter: parent.verticalCenter; width: 52; height: 52
-                        source: "icons/settings/" + modelData.icon + ".svg"; sourceSize: Qt.size(104, 104)
-                    }
-                    Column {
-                        x: 104; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - 24
-                        Text {
-                            width: parent.width; elide: Text.ElideRight; text: modelData.title
-                            font.family: Theme.font; font.pixelSize: 34; font.weight: Font.Black
-                            color: modelData.icon === "power" ? "#c2334d" : "#2a2b3d"
+        // two columns of big touch targets. Every menu fits 5 rows (MENU-4); one that did not (a page of 6) ran off the sheet
+        // with its last rows out of reach, so the tiles scroll, following the selection
+        Flickable {
+            id: tiles
+            x: 32; y: 120; width: parent.width - 64; height: parent.height - 120 - 28
+            clip: true; contentWidth: width; contentHeight: grid.height
+            boundsBehavior: Flickable.StopAtBounds
+            function follow() {
+                const it = rep.itemAt(menu.sel)
+                if (!it) return
+                if (it.y < contentY) contentY = it.y
+                else if (it.y + it.height > contentY + height) contentY = it.y + it.height - height
+            }
+            Connections { target: menu; function onSelChanged() { tiles.follow() } function onGroupChanged() { tiles.contentY = 0; Qt.callLater(tiles.follow) } }
+            Grid {
+                id: grid
+                columns: menu.onPage ? 1 : 2; columnSpacing: 20; rowSpacing: 18
+                Repeater {
+                    id: rep
+                    model: menu.shown
+                    Rectangle {
+                        readonly property bool on: index === menu.sel
+                        width: menu.onPage ? menu.width - 72 - 64 : (menu.width - 72 - 64 - 20) / 2; height: 150; radius: 30
+                        color: on ? "#e6ecff" : "#fbfbfd"
+                        border.color: on ? Theme.selA : "transparent"; border.width: 3
+                        Image {
+                            x: 30; anchors.verticalCenter: parent.verticalCenter; width: 52; height: 52
+                            source: "icons/settings/" + modelData.icon + ".svg"; sourceSize: Qt.size(104, 104)
                         }
-                        Text {
-                            width: parent.width; elide: Text.ElideRight; text: modelData.sub
-                            font.family: Theme.font; font.pixelSize: 22; font.weight: Font.Bold; color: "#6f7186"
+                        Column {
+                            x: 104; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - 24
+                            Text {
+                                width: parent.width; elide: Text.ElideRight; text: modelData.title
+                                font.family: Theme.font; font.pixelSize: 34; font.weight: Font.Black
+                                color: modelData.icon === "power" ? "#c2334d" : "#2a2b3d"
+                            }
+                            Text {
+                                width: parent.width; elide: Text.ElideRight; text: modelData.sub
+                                font.family: Theme.font; font.pixelSize: 22; font.weight: Font.Bold; color: "#6f7186"
+                            }
                         }
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: { backend.sound("select"); menu.sel = index; menu.activate(index) }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: { backend.sound("select"); menu.sel = index; menu.activate(index) }
+                        }
                     }
                 }
             }

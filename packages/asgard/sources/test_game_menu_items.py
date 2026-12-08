@@ -148,8 +148,16 @@ ROWS, COLUMNS = 5, 2
 assert re.search(r"columns: menu\.onPage \? 1 : 2", menu)
 rowh = int(re.search(r"\(menu\.width - 72 - 64 - 20\) / 2; height: (\d+)", menu).group(1))
 spacing = int(re.search(r"rowSpacing: (\d+)", menu).group(1))
-top = int(re.search(r"x: 32; y: (\d+); columns", menu).group(1))
+top = int(re.search(r"x: 32; y: (\d+); width: parent\.width - 64; height: parent\.height - \1 - 28", menu).group(1))
 assert 36 + top + ROWS * rowh + (ROWS - 1) * spacing <= 1080 - 36      # the sheet's inside on the 1080 tall layout
+# A page (one column of settings under Back) fits the 5 rows too: the native Switch ports' page had 5 settings and Back,
+# and its last row was off the sheet, out of reach (the Thor, 2026-12-08)
+for page_keys in re.findall(r"readonly property var \w+Keys: \[(.*?)\]", menu):
+    assert len(re.findall(r'"\w+"', page_keys)) + 1 <= ROWS, page_keys
+# Whatever does not fit scrolls, following the selection, instead of running off the sheet
+tiles_view = re.search(r"Flickable \{\n\s*id: tiles\n.*?\n            Grid \{", menu, re.S).group(0)
+assert "clip: true" in tiles_view and "contentHeight: grid.height" in tiles_view
+assert re.search(r"function onSelChanged\(\) \{ tiles\.follow\(\) \}", tiles_view)
 for name, tiles in menus.items():
     assert len(tiles) <= ROWS * COLUMNS, name
     for t in flat(tiles):

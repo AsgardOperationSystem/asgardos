@@ -80,9 +80,9 @@ def check(kill, proc, desktop):
     r = json.loads(subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True).stdout)
     K = 'steam[%s].' % json.dumps(desktop)
 
-    # The ones the port takes live, under Back; the render resolution and FSR stay on the Settings page. Unset shows the
-    # launcher's 60 fps
-    assert r["opened"]["titles"] == ["Back", "Frame rate cap", "Display", "Shadows", "Bloom (post-processing)", "FPS counter"], r["opened"]
+    # The ones the port takes live, under Back; the render resolution, FSR and the FPS counter stay on the Settings page, so
+    # the page is 5 rows (MENU-4: a sixth ran off the sheet on the Thor). Unset shows the launcher's 60 fps
+    assert r["opened"]["titles"] == ["Back", "Frame rate cap", "Display", "Shadows", "Bloom (post-processing)"], r["opened"]
     assert r["opened"]["sel"] == 1 and r["opened"]["subs"][1] == "‹  OS (60 fps)  ›", r["opened"]["subs"]
     # A step saves the game's own key, and nothing is sent yet
     assert r["stepped"]["cfg"] == {K + "fps_cap": "30"} and r["stepped"]["shell"] == [], r["stepped"]
