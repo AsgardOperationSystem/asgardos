@@ -23,6 +23,9 @@ install(PROGRAMS start_asgard-music.sh DESTINATION bin)
 # Asgard Files (Tools > Files): asgard-home --files, under its own name too.
 install(CODE "file(CREATE_LINK asgard-home \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/bin/asgard-files SYMBOLIC)")
 install(PROGRAMS start_asgard-files.sh DESTINATION bin)
+# Motion Clarity Test (Tools): asgard-home --motion, under its own name too.
+install(CODE "file(CREATE_LINK asgard-home \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/bin/asgard-motion SYMBOLIC)")
+install(PROGRAMS start_asgard-motion.sh DESTINATION bin)
 # Asgard Keyboard (Tools' touch keyboard): asgard-home --osk <app_id>, under its own name (Home's Quit kills by name).
 install(CODE "file(CREATE_LINK asgard-home \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/bin/asgard-osk SYMBOLIC)")
 # Thor Panel (the AYN button, thor_ayn_button.py): asgard-home --panel, under its own name too.

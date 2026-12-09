@@ -31,4 +31,5 @@ in a game.
 | **Tools:** Terminal | QTerminal | | 🧪 | Resume / Quit | Asgard Keyboard (Ctrl, Alt, arrows, symbols) on the bottom screen. Launches full screen on the right screens (checked 2026-10-28). |
 | **Tools:** Moonlight | moonlight-qt | | 🧪 | Resume / Quit | Game streaming from a PC. Launches full screen on the right screens (checked 2026-10-28). |
 | **Tools:** Files | Asgard Files | | 🧪 | | Internal storage, ROMs, SD card: copy, move, rename, delete. Launches full screen on the right screens (checked 2026-10-28). |
+| **Tools:** Motion Clarity Test | Asgard Home (`--motion`) | | 🧪 | | A red ball falls from the top screen, across the hinge to the bottom one, and climbs back, each frame placed by the clock so a late frame shows as a jump. Up/Down: 480 to 3840 px/s; A or a tap: pause. Built and host-tested, not run on a Thor yet. |
 

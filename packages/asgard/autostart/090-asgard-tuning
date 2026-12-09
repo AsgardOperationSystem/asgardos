@@ -33,6 +33,12 @@ done
 ln -sfn /usr/share/asgard/start_terminal.sh /storage/.config/gmu/playlists/Terminal.sh
 ln -sfn /usr/bin/start_moonlight-qt.sh /storage/.config/gmu/playlists/Moonlight.sh
 ln -sfn /usr/bin/start_asgard-files.sh /storage/.config/gmu/playlists/Files.sh
+# Tools > Motion Clarity Test (asgard-home --motion). It draws both screens at their full rate: all cores and clocks too,
+# or the music system's capped little cores show as stutter in the very thing it tests.
+ln -sfn /usr/bin/start_asgard-motion.sh "/storage/.config/gmu/playlists/Motion Clarity Test.sh"
+for kv in cpu_cap_little=100 cpu_cap_mid=100 cpu_cap_prime=100; do
+  grep -q "^music\[\"Motion Clarity Test.sh\"\]\.${kv%%=*}=" "$CFG" || echo "music[\"Motion Clarity Test.sh\"].$kv" >> "$CFG"
+done
 for kv in cpu_cap_little=100 cpu_cap_mid=100 cpu_cap_prime=100; do
   grep -q "^music\[\"Moonlight.sh\"\]\.${kv%%=*}=" "$CFG" || echo "music[\"Moonlight.sh\"].$kv" >> "$CFG"
 done

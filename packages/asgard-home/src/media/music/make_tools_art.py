@@ -13,9 +13,11 @@ GLYPHS = {   # 24x24 viewBox, white strokes
                  '<path d="m10.5 8 4 2.3-4 2.3z" fill="#fff"/>',
     "Files": '<path d="M2.8 6.5A2 2 0 0 1 4.8 4.5h4.4l2 2.3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2z"/>'
              '<path d="M2.8 10h18.4"/>',
+    "Motion Clarity Test": None,   # drawn with Pillow below (two screens, a red ball, its dotted fall)
 }
 COLORS = {"Terminal": ((22, 28, 48), (48, 92, 110)), "Moonlight": ((24, 30, 86), (64, 98, 220)),
-          "Files": ((52, 26, 84), (196, 112, 64))}
+          "Files": ((52, 26, 84), (196, 112, 64)),
+          "Motion Clarity Test": ((40, 12, 20), (170, 40, 52))}
 
 
 def gradient(size, a, b):
@@ -29,7 +31,22 @@ def gradient(size, a, b):
     return img
 
 
+def motion_glyph(px):
+    s = px / 24
+    img = Image.new("RGBA", (px, px))
+    d = ImageDraw.Draw(img)
+    w = max(2, round(1.6 * s))
+    d.rounded_rectangle((3 * s, 2.5 * s, 21 * s, 11 * s), radius=2 * s, outline="white", width=w)
+    d.rounded_rectangle((5 * s, 13 * s, 19 * s, 21.5 * s), radius=2 * s, outline="white", width=w)
+    for y in (5, 7.8, 10.6, 13.4):
+        d.ellipse((11.5 * s, (y - 0.5) * s, 12.5 * s, (y + 0.5) * s), fill="white")
+    d.ellipse((9.6 * s, 15 * s, 14.4 * s, 19.8 * s), fill=(255, 48, 48))
+    return img
+
+
 def glyph(name, px):
+    if GLYPHS[name] is None:
+        return motion_glyph(px)
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" '
            f'stroke-linecap="round" stroke-linejoin="round">{GLYPHS[name]}</svg>')
     with tempfile.TemporaryDirectory() as d:
@@ -52,17 +69,23 @@ def card(name, size, glyph_px, text_px):
     img.alpha_composite(g, (cx - glyph_px // 2, cy - glyph_px // 2))
     font = ImageFont.truetype(FONT, text_px)
     d = ImageDraw.Draw(img)
+    while font.getlength(name) > w * 0.9:   # long names ("Motion Clarity Test") shrink to fit
+        font = ImageFont.truetype(FONT, font.size - 4)
     d.text((cx, int(h * 0.86)), name, font=font, fill="white", anchor="mm")
     return img.convert("RGB")
 
 
 def marquee(name):
     img = Image.new("RGBA", (629, 140))
-    ImageDraw.Draw(img).text((314, 70), name, font=ImageFont.truetype(FONT, 110), fill="white", anchor="mm")
+    font = ImageFont.truetype(FONT, 110)
+    while font.getlength(name) > 620:
+        font = ImageFont.truetype(FONT, font.size - 4)
+    ImageDraw.Draw(img).text((314, 70), name, font=font, fill="white", anchor="mm")
     return img.crop(img.getbbox()) if img.getbbox() else img
 
 
-for name in GLYPHS:
+import sys
+for name in sys.argv[1:] or GLYPHS:   # a name: only that entry's art (the others' PNGs stay as they are)
     card(name, (1024, 1024), 420, 150).save(f"covers/{name}.png")
     card(name, (1920, 1080), 440, 150).save(f"screenshots/{name}.png")
     marquee(name).save(f"marquees/{name}.png")

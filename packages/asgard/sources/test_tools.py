@@ -75,6 +75,20 @@ with Root() as r:
     assert res.shows("Road Trip")
 shutil.rmtree(bin_dir)
 
+# ---- Motion Clarity Test: one window per screen; the ball runs down the top one, across the hinge, back up
+with Root() as r:
+    res = r.run("", args=["--motion"], ms=600)
+    assert res.window("Motion Clarity Test") and res.window("Motion Clarity Test (Bottom)"), res.log[-300:]
+    assert res.shows("1440 px/s") and not res.shows("paused")
+    travel = int(res.props["travel"])
+    assert travel == 2 * 1080 + int(res.props["hinge"]) - int(res.props["ball"])
+    assert 0 < float(res.props["dist"]) < 2 * travel, res.props            # it moved, within one round trip
+    assert 0 <= float(res.props["pos"]) <= travel
+    assert r.run("up up", args=["--motion"], ms=300).shows("2880 px/s")
+    assert r.run("down down down down", args=["--motion"], ms=300).shows("480 px/s")          # stops at the slowest
+    paused = r.run("a", args=["--motion"], ms=600)
+    assert paused.shows("paused") and float(paused.props["dist"]) < 1440 * 0.6, paused.props  # A stopped it early
+
 # ---- Home: the Tools system, from ROCKNIX's music system, with Asgard's own art and names
 with Root() as r:
     r.write("usr/config/emulationstation/es_systems.cfg",
@@ -82,7 +96,7 @@ with Root() as r:
             '<extension>.sh .m3u</extension><emulators><emulator name="asgard-music"><cores><core default="true">x</core></cores>'
             "</emulator></emulators></system></systemList>")
     r.write("usr/share/asgard-home/media/music/gamelist.xml", open(os.path.join(PACKAGES, "asgard-home/src/media/music/gamelist.xml")).read())
-    tools = ("Firefox", "Files", "Moonlight", "Terminal", "Start Music Player")
+    tools = ("Firefox", "Files", "Moonlight", "Motion Clarity Test", "Terminal", "Start Music Player")
     for tool in tools:
         r.write(f"storage/.config/gmu/playlists/{tool}.sh", "#!/bin/sh\n")
     assert r.run("", ms=300).shows("Tools")
@@ -96,7 +110,8 @@ tuning = open(os.path.join(HERE, "../autostart/090-asgard-tuning")).read()
 for link in ("/usr/bin/start_firefox.sh /storage/.config/gmu/playlists/Firefox.sh",
              "/usr/share/asgard/start_terminal.sh /storage/.config/gmu/playlists/Terminal.sh",
              "/usr/bin/start_moonlight-qt.sh /storage/.config/gmu/playlists/Moonlight.sh",
-             "/usr/bin/start_asgard-files.sh /storage/.config/gmu/playlists/Files.sh"):
+             "/usr/bin/start_asgard-files.sh /storage/.config/gmu/playlists/Files.sh",
+             '/usr/bin/start_asgard-motion.sh "/storage/.config/gmu/playlists/Motion Clarity Test.sh"'):
     assert f"ln -sfn {link}" in tuning, link
 TOP = "move container to output DSI-2, fullscreen enable"
 BOTTOM = "move container to output DSI-1, fullscreen enable"
@@ -105,7 +120,8 @@ SCRIPTS = {"apps/firefox/sources/start_firefox.sh": (TOP, KEYBOARD, "--osk firef
            "asgard/sources/start_terminal.sh": (TOP, KEYBOARD, "--osk qterminal"),
            "apps/moonlight-qt/sources/start_moonlight-qt.sh": (TOP,),
            "asgard-home/src/start_asgard-files.sh": (TOP, BOTTOM),
-           "asgard-home/src/start_asgard-music.sh": (TOP, BOTTOM)}
+           "asgard-home/src/start_asgard-music.sh": (TOP, BOTTOM),
+           "asgard-home/src/start_asgard-motion.sh": (TOP, BOTTOM)}
 for script, wanted in SCRIPTS.items():
     text = open(os.path.join(PACKAGES, script)).read()
     for part in wanted:

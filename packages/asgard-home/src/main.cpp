@@ -138,16 +138,18 @@ int main(int argc, char *argv[])
         return app.exec();
     }
     // Asgard Files (asgard-home --files, Tools > Files) the same way: its own QML, a Files backend and the pad.
+    // Motion Clarity Test (asgard-home --motion, Tools > Motion Clarity Test) too: a red ball across both screens.
     // Thor Panel (asgard-home --panel, the AYN button) too, with the pad grabbed: the game paused under it never sees it.
     // A game's text prompt (asgard-text-input --text-input, by thor_text_input.py) too, grabbed as well: the text goes to
     // stdout, exit 0; backed out, exit 1; failed, exit 2. It ends with its parent: left behind it would keep the grab.
     const int musicArg = app.arguments().indexOf("--music");
     const bool filesMode = app.arguments().contains("--files");
+    const bool motionMode = app.arguments().contains("--motion");
     const bool panelMode = app.arguments().contains("--panel");
     const bool textMode = app.arguments().contains("--text-input");
     if (textMode)
         prctl(PR_SET_PDEATHSIG, SIGTERM);
-    if (musicArg >= 0 || filesMode || panelMode || textMode) {
+    if (musicArg >= 0 || filesMode || motionMode || panelMode || textMode) {
         const bool musicMode = musicArg >= 0;
         std::unique_ptr<Music> music(musicMode ? new Music : nullptr);   // Music starts mpv: only for Asgard Music
         std::unique_ptr<Files> files(filesMode ? new Files : nullptr);
@@ -173,7 +175,7 @@ int main(int argc, char *argv[])
         if (music && musicArg + 1 < app.arguments().size())
             music->load(app.arguments().at(musicArg + 1));
         engine.load(QDir(qEnvironmentVariable("ASGARD_HOME_QML", "/usr/share/asgard-home/qml"))
-                        .filePath(musicMode ? "Music.qml" : filesMode ? "Files.qml"
+                        .filePath(musicMode ? "Music.qml" : filesMode ? "Files.qml" : motionMode ? "Motion.qml"
                                   : textMode ? "TextInput.qml" : "Panel.qml"));
         if (engine.rootObjects().isEmpty())
             return textMode ? 2 : 1;

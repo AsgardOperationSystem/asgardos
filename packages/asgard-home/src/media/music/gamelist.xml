@@ -26,6 +26,14 @@
 		<releasedate>20261004T000000</releasedate>
 	</game>
 	<game>
+		<path>./Motion Clarity Test.sh</path>
+		<name>Motion Clarity Test</name>
+		<desc>A red ball falls from the top screen to the bottom one and climbs back, at the screens' full rate: see how sharp moving things look, and how the two screens hand it over. Up and Down change its speed, A pauses.</desc>
+		<developer>Asgard OS</developer>
+		<genre>Display test</genre>
+		<releasedate>20261209T000000</releasedate>
+	</game>
+	<game>
 		<path>./Terminal.sh</path>
 		<name>Terminal</name>
 		<desc>A Linux shell on the Thor, with a touch keyboard. For when you know what you are doing.</desc>
