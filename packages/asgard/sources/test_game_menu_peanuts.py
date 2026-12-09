@@ -42,7 +42,7 @@ const settings = { get, q, perfRows, screenRows, rev: 0 }
 const backend = { shell: c => shell.push(c) }
 const game = ["peanuts-linux"]
 const launched = { sys: "steam", path: "/storage/.local/share/applications/Link's Awakening.desktop", emulator: "peanuts", core: "peanuts", fixedEmulator: true }
-let perfChanged = false, screenChanged = false, peanutsChanged = false, bananaChanged = false, portChanged = false, switchPort = "", group = null, groupSel = 0, sel = 0, open = true, openedAt = 0, parents = []
+let perfChanged = false, screenChanged = false, peanutsChanged = false, bananaChanged = false, group = null, groupSel = 0, sel = 0, open = true, openedAt = 0, parents = []
 const networkOpen = false
 const peanutsKeys = %s
 %s

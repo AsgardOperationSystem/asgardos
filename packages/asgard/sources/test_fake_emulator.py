@@ -285,9 +285,9 @@ with Root() as r:
     with open(port, "w") as f:
         f.write('#!/bin/sh\necho "options of $ASGARD_SYSTEM/$ASGARD_GAME/$ASGARD_EMULATOR"\n')
     os.chmod(port, 0o755)
-    r.write("storage/roms/pc/Port.desktop", f"[Desktop Entry]\nName=Port\nExec={port}\nX-Asgard-Emulator=switch-port\n")
+    r.write("storage/roms/pc/Port.desktop", f"[Desktop Entry]\nName=Port\nExec={port}\nX-Asgard-Emulator=peanuts\n")
     fake.run(OPEN_GAME)
-    assert "options of pc/Port.desktop/switch-port" in r.read(".fake/exec.log"), r.read(".fake/exec.log")
+    assert "options of pc/Port.desktop/peanuts" in r.read(".fake/exec.log"), r.read(".fake/exec.log")
 
 # A Steam link isn't a PC app: it goes through the launcher.
 with Root() as r:

@@ -254,7 +254,7 @@ void Backend::scan()
                 g["core"] = sys["core"];
                 g["emulator"] = sys["emulator"];
                 // A PC app's .desktop can name the es_features.cfg emulator (and core) whose options it takes (OVR-5):
-                // X-Asgard-Emulator=switch-port gives a native Switch port its Resolution row instead of Steam's.
+                // X-Asgard-Emulator=peanuts gives a Peanuts Native game its options instead of Steam's.
                 if (fi.suffix().compare("desktop", Qt::CaseInsensitive) == 0) {
                     const QString emu = desktopKey(file, "X-Asgard-Emulator"), core = desktopKey(file, "X-Asgard-Core");
                     if (!emu.isEmpty()) {
