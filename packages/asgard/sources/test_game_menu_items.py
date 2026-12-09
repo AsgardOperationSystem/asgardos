@@ -73,7 +73,7 @@ OWN = {"retroarch": {"RetroArch menu", "Quick save", "Quick load", "Screenshot",
        "pocket-native": {"Pocket Native menu"},
        "peanuts-linux": {"Peanuts Native"},
        "banana-linux": {"Banana Native"},
-       "hookshot": {"Hookshot"}}
+       "hookshot": {"Hookshot", "Hookshot menu"}}
 for name, items in OWN.items():
     assert items <= titles(name), (name, items - titles(name))
 assert not any(items <= titles("melonds") for items in OWN.values())
@@ -106,6 +106,7 @@ sends("lichii", "Restart", ["key", "F6"])
 sends("steam", "Steam overlay", ["chord", ["Gamepad:Button:Guide"]])
 sends("steam", "Quick Access", ["chord", ["Gamepad:Button:QuickAccess"]])
 sends("wwhd", "Wind Waker HD settings", ["key", "F1"])
+sends("hookshot", "Hookshot menu", ["key", "F1"])                  # its own menu (F1 in every Menu shortcut choice)
 sends("gba-ds", "GBA DS menu", ["key", "F1"])                       # its Home, as a key (patch 0001)
 sends("gba-ds", "Quick save", ["key", "F1+S"])                      # Home+R
 sends("gba-ds", "Quick load", ["key", "F1+A"])                      # Home+L

@@ -277,7 +277,9 @@ Item {
         { icon: "gear", title: "Banana Native", sub: "Frame rate, FSR, frame generation", page: bananaPage,
           note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : hookshot ? withExit([
+        // Hookshot's own menu: F1 opens it (its Menu shortcut row: F1 in every choice), as the pad's Home does in the game.
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
+        { icon: "list", title: "Hookshot menu", sub: "Opens on the top screen", run: () => resume(["F1"]) },
         { icon: "gear", title: "Hookshot", sub: "Frame rate, resolution, detail", page: hookshotPage,
           note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : withExit([
