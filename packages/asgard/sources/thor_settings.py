@@ -167,6 +167,8 @@ def default_label(name):
         return PEANUTS_DEFAULTS[name]
     if name in BANANA_DEFAULTS:   # Banana Native's launcher (banana.sh): unset = its host's default
         return BANANA_DEFAULTS[name]
+    if name in HOOKSHOT_DEFAULTS:   # Hookshot's launcher (hookshot.sh): unset = what Hookshot's own menu saved
+        return HOOKSHOT_DEFAULTS[name]
     if name == "gpu driver":
         try:
             return open("/usr/share/mesa/version").read().strip()
@@ -279,13 +281,26 @@ BANANA_OPTIONS = [("opmode", "Console mode", "Handheld"), ("fps target", "Frame 
                   ("lsfg target", "Frame generation target", "Fixed multiplier"), ("lsfg flow", "Frame generation flow scale", "75%"),
                   ("vk pso async", "Background pipelines", "Background (2 threads)"), ("rumble", "Game rumble", "On")]
 BANANA_DEFAULTS = {"banana " + n: unset for n, _, unset in BANANA_OPTIONS}
+# Hookshot's settings (es_features.cfg "hookshot"): "hookshot <name>" is the line <name with _> of its options file, named as its
+# own menu (F1) names the rows. Unset leaves that file's line, so the value is whatever Hookshot's menu saved last.
+HOOKSHOT = "Hookshot"
+_OWN = "Hookshot's own"
+HOOKSHOT_OPTIONS = [("handheld profile", "Profile (console mode)", _OWN), ("frame rate cap", "Game frame rate cap", _OWN),
+                    ("dlss", "Upscaler", _OWN), ("resolution", "Render resolution", _OWN), ("sharpness", "Sharpness", _OWN),
+                    ("base quality", "Base quality", _OWN), ("grass density", "Grass density", _OWN),
+                    ("foliage distance", "Foliage distance", _OWN), ("shadow distance", "Shadow distance", _OWN),
+                    ("shadow resolution", "Shadow resolution", _OWN), ("contact shadows", "Contact shadows", _OWN),
+                    ("texture detail", "Texture detail", _OWN), ("anisotropic filtering", "Anisotropic filtering", _OWN),
+                    ("fps counter", "FPS counter", _OWN)]
+HOOKSHOT_DEFAULTS = {"hookshot " + n: unset for n, _, unset in HOOKSHOT_OPTIONS}
 GROUPS = {"cpu cap little": HW, "cpu cap mid": HW, "cpu cap prime": HW, "gpu cap": HW, "fan mode": HW, "motion": HW, "eq speaker": HW + "/Sound EQ", "eq headphones": HW + "/Sound EQ",
           "sleep mode": HW + "/Sleep", "sleep wifi": HW + "/Sleep", "sleep bt": HW + "/Sleep",
           **{f"top {n}": HW + "/Top screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast", "ultra black")},
           **{f"bottom {n}": HW + "/Bottom screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast")},
           **{"pn " + n: PN + "/" + section for section, rows in PN_OPTIONS.items() for n, _ in rows},
           **{"peanuts " + n: PEANUTS for n, _, _ in PEANUTS_OPTIONS},
-          **{"banana " + n: BANANA for n, _, _ in BANANA_OPTIONS}}
+          **{"banana " + n: BANANA for n, _, _ in BANANA_OPTIONS},
+          **{"hookshot " + n: HOOKSHOT for n, _, _ in HOOKSHOT_OPTIONS}}
 
 
 def _standard(attr):
@@ -360,7 +375,8 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
           "top ultra black": "OLED Ultra Black",
           **{"pn " + n: label for rows in PN_OPTIONS.values() for n, label in rows},
           **{"peanuts " + n: label for n, label, _ in PEANUTS_OPTIONS},
-          **{"banana " + n: label for n, label, _ in BANANA_OPTIONS}}
+          **{"banana " + n: label for n, label, _ in BANANA_OPTIONS},
+          **{"hookshot " + n: label for n, label, _ in HOOKSHOT_OPTIONS}}
 
 
 def pretty(name):

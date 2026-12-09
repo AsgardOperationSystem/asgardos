@@ -16,6 +16,7 @@ Item {
     property bool perfChanged: false         // a Performance row changed: apply it on leaving the page or the menu
     property bool peanutsChanged: false      // a Peanuts Native row changed: handed to the running game the same way
     property bool bananaChanged: false       // a Banana Native row changed: the same, through banana.sh
+    property bool hookshotChanged: false     // a Hookshot row changed: the same, through hookshot.sh
     readonly property bool azahar: game.indexOf("azahar") >= 0
     readonly property bool lichii: game.indexOf("lichii") >= 0   // an Eden fork: Eden's hotkeys, so Eden's items
     readonly property bool eden: game.indexOf("eden") >= 0 || lichii
@@ -27,6 +28,7 @@ Item {
     readonly property bool pocketNative: game.indexOf("pocket-native") >= 0   // a 3DS game recompiled (a user port, COMP-4)
     readonly property bool peanuts: game.indexOf("peanuts-linux") >= 0       // a Switch game recompiled (Peanuts Native, a user port)
     readonly property bool banana: game.indexOf("banana-linux") >= 0         // a Switch 2 game run natively (Banana Native, a user port)
+    readonly property bool hookshot: game.indexOf("hookshot") >= 0           // Ocarina of Time for the Switch 2 recompiled (Hookshot, a user port)
 
     property real openedAt: 0
     onOpenChanged: {
@@ -98,6 +100,20 @@ Item {
             return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
         })
     }
+    // Hookshot's page, as Banana Native's: the rows its own menu (F1) applies at once (the Profile needs a restart: that one stays
+    // on the game's Settings page). hookshot.sh --live sets them in the running game through its control socket on the way out.
+    readonly property var hookshotKeys: ["hookshot_frame_rate_cap", "hookshot_resolution", "hookshot_base_quality",
+                                         "hookshot_grass_density", "hookshot_foliage_distance", "hookshot_shadow_distance",
+                                         "hookshot_dlss", "hookshot_fps_counter"]
+    function hookshotPage() {
+        settings.rev
+        const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, hookshotKeys)
+        if (!rows) return [{ icon: "refresh", title: "Loading…", sub: "", run: () => {} }]
+        return rows.map(r => {
+            const step = d => { r.step(d); hookshotChanged = true }
+            return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
+        })
+    }
     function topScreenPage() { return screenPage(["top_refresh", "top_brightness", "top_ultra_black"]).concat([colourTile("top")]) }
     function bottomScreenPage() { return screenPage(["bottom_refresh", "bottom_brightness"]).concat([colourTile("bottom")]) }
     function perfTiles() {
@@ -126,6 +142,11 @@ Item {
         if (bananaChanged) {
             bananaChanged = false
             backend.shell("p=$(pidof -s banana-linux) && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^BANANA_LIVE=//p') && "
+                          + "[ -x \"$L\" ] && \"$L\" --live $p")
+        }
+        if (hookshotChanged) {
+            hookshotChanged = false
+            backend.shell("p=$(pidof -s hookshot) && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^HOOKSHOT_LIVE=//p') && "
                           + "[ -x \"$L\" ] && \"$L\" --live $p")
         }
     }
@@ -254,6 +275,10 @@ Item {
     ], null, quitGame) : banana ? withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
         { icon: "gear", title: "Banana Native", sub: "Frame rate, FSR, frame generation", page: bananaPage,
+          note: "Applies when you leave · Saved for this game" }
+    ], null, quitGame) : hookshot ? withExit([
+        { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
+        { icon: "gear", title: "Hookshot", sub: "Frame rate, resolution, detail", page: hookshotPage,
           note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }
