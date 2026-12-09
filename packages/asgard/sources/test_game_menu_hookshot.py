@@ -39,6 +39,7 @@ const FEATS = [{ key: "hookshot_handheld_profile", label: "Profile (console mode
                { key: "hookshot_foliage_distance", label: "Foliage distance", default: "Hookshot's own", choices: [["25%%", "25"], ["100%%", "100"]] },
                { key: "hookshot_shadow_distance", label: "Shadow distance", default: "Hookshot's own", choices: [["25%%", "25"], ["100%%", "100"]] },
                { key: "hookshot_dlss", label: "Upscaler", default: "Hookshot's own", choices: [["The game's own", "0"], ["FSR 3", "3"]] },
+               { key: "hookshot_frame_generation", label: "Frame generation", default: "Hookshot's own", choices: [["Off", "0"], ["2x", "2"]] },
                { key: "hookshot_fps_counter", label: "FPS counter", default: "Hookshot's own", choices: [["Off", "0"], ["FPS", "1"]] },
                { key: "hookshot_texture_detail", label: "Texture detail", default: "Hookshot's own", choices: [["Auto", "0"], ["Low", "3"]] }]
 const features = () => FEATS
@@ -73,10 +74,10 @@ console.log(JSON.stringify(out))
 r = json.loads(subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True).stdout)
 K = 'steam["Ocarina of Time.desktop"].'
 
-# The eight Hookshot applies at once (not the Profile or Texture detail: those need a restart), under Back, unset showing that
+# The nine Hookshot applies at once (not the Profile or Texture detail: those need a restart), under Back, unset showing that
 # Hookshot's own saved value stays
 assert r["opened"]["titles"] == ["Back", "Game frame rate cap", "Render resolution", "Base quality", "Grass density",
-                                 "Foliage distance", "Shadow distance", "Upscaler", "FPS counter"], r["opened"]
+                                 "Foliage distance", "Shadow distance", "Upscaler", "Frame generation", "FPS counter"], r["opened"]
 assert r["opened"]["sel"] == 1 and r["opened"]["subs"][1] == "‹  OS (Hookshot's own)  ›", r["opened"]["subs"]
 # A step saves the game's own key, and nothing is sent yet
 assert r["stepped"]["cfg"] == {K + "hookshot_frame_rate_cap": "7"} and r["stepped"]["shell"] == [], r["stepped"]

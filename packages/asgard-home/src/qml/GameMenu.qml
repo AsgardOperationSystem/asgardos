@@ -104,7 +104,7 @@ Item {
     // on the game's Settings page). hookshot.sh --live sets them in the running game through its control socket on the way out.
     readonly property var hookshotKeys: ["hookshot_frame_rate_cap", "hookshot_resolution", "hookshot_base_quality",
                                          "hookshot_grass_density", "hookshot_foliage_distance", "hookshot_shadow_distance",
-                                         "hookshot_dlss", "hookshot_fps_counter"]
+                                         "hookshot_dlss", "hookshot_frame_generation", "hookshot_fps_counter"]
     function hookshotPage() {
         settings.rev
         const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, hookshotKeys)

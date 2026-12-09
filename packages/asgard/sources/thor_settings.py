@@ -287,6 +287,7 @@ HOOKSHOT = "Hookshot"
 _OWN = "Hookshot's own"
 HOOKSHOT_OPTIONS = [("handheld profile", "Profile (console mode)", _OWN), ("frame rate cap", "Game frame rate cap", _OWN),
                     ("dlss", "Upscaler", _OWN), ("resolution", "Render resolution", _OWN), ("sharpness", "Sharpness", _OWN),
+                    ("frame generation", "Frame generation", _OWN),
                     ("base quality", "Base quality", _OWN), ("grass density", "Grass density", _OWN),
                     ("foliage distance", "Foliage distance", _OWN), ("shadow distance", "Shadow distance", _OWN),
                     ("shadow resolution", "Shadow resolution", _OWN), ("contact shadows", "Contact shadows", _OWN),
