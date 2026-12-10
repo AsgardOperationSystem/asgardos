@@ -12,7 +12,7 @@ for u in /sys/bus/platform/devices/*.usb/power/control; do echo auto > "$u" 2>/d
 # Airplane mode (Thor Panel): every radio stays off across reboots until it's turned off there.
 [ "$(get_setting asgard.airplane)" = "1" ] && rfkill block all
 
-# Steam: ROCKNIX's Steam system lists .desktop files, and Steam.desktop opens Steam itself (Big Picture). Steam
+# Steam: ROCKNIX's Steam system lists .desktop files, and Steam.desktop opens Steam itself (Big Picture; Home lists it in Tools). Steam
 # writes it only after it has run, so on a fresh install there was no Steam tile to start it from.
 if [ -x /usr/bin/start_steam.sh ] && [ ! -e /storage/.local/share/applications/Steam.desktop ]; then
   mkdir -p /storage/.local/share/applications

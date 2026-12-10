@@ -295,7 +295,45 @@ void Backend::scan()
             m_systems << sys;
         }
     }
+    moveSteamToTools();
     emit libraryChanged();
+}
+
+// Steam itself (the client, Steam.desktop with Exec=steam) is a tool, not a PC game: Tools lists it. It stays the PC
+// system's entry underneath (sys "steam", the same path), so it starts and keeps its settings exactly as before.
+// tool: Home offers no save profiles for it (SAVE-1).
+void Backend::moveSteamToTools()
+{
+    if (!m_games.contains("steam") || !m_games.contains("music"))
+        return;
+    QVariantList pc = m_games["steam"], tools = m_games["music"];
+    for (int i = 0; i < pc.size(); i++) {
+        QVariantMap g = pc[i].toMap();
+        if (QFileInfo(g["path"].toString()).fileName() != "Steam.desktop" ||
+            desktopKey(path(g["path"].toString()), "Exec") != "steam")
+            continue;
+        pc.removeAt(i);
+        g["tool"] = true;
+        tools << g;
+        std::sort(tools.begin(), tools.end(), [](const QVariant &a, const QVariant &b) {
+            return a.toMap()["name"].toString().compare(b.toMap()["name"].toString(), Qt::CaseInsensitive) < 0;
+        });
+        m_byPath[g["path"].toString()] = g;
+        m_games["music"] = tools;
+        m_games["steam"] = pc;
+        for (int k = m_systems.size() - 1; k >= 0; k--) {
+            QVariantMap sys = m_systems[k].toMap();
+            const QString n = sys["name"].toString();
+            if (n == "steam" && pc.isEmpty()) {     // Steam was PC's only entry: no empty PC system
+                m_systems.removeAt(k);
+                m_games.remove("steam");
+            } else if (n == "steam" || n == "music") {
+                sys["count"] = m_games[n].size();
+                m_systems[k] = sys;
+            }
+        }
+        break;
+    }
 }
 
 // playtime.jsonl: one {"rom", "sys", "start", "secs"} per session (playlog.py's format).

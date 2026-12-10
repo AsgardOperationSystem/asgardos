@@ -83,6 +83,7 @@ signals:
 
 private:
     void scan();
+    void moveSteamToTools();
     void readPlaytime();
     void readStatus();
     void sampleFps();

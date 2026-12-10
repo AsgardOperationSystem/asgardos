@@ -105,6 +105,30 @@ with Root() as r:
         assert tool in opened, tool
     assert "launch /storage/.config/gmu/playlists/Files.sh (music)" in r.run("a a", ms=300).log     # alphabetical: Files first
 
+# ---- Steam itself is a tool: Tools lists it and starts it as the PC system's Steam.desktop, as before; PC keeps the rest
+STEAM_SYSTEMS = ("<systemList><system><name>music</name><fullname>Music Player</fullname><path>/storage/.config/gmu/playlists</path>"
+                 '<extension>.sh .m3u</extension><emulators><emulator name="asgard-music"><cores><core default="true">x</core></cores>'
+                 "</emulator></emulators></system><system><name>steam</name><fullname>Steam</fullname>"
+                 "<path>/storage/.local/share/applications</path><extension>.desktop</extension><emulators>"
+                 '<emulator name="steam"><cores><core default="true">steam</core></cores></emulator></emulators></system></systemList>')
+with Root() as r:
+    r.write("usr/config/emulationstation/es_systems.cfg", STEAM_SYSTEMS)
+    r.write("storage/.config/gmu/playlists/Files.sh", "#!/bin/sh\n")
+    r.write("storage/.local/share/applications/Steam.desktop", "[Desktop Entry]\nName=Steam\nExec=steam\n")
+    r.write("storage/.local/share/applications/Gen1 Recomp.desktop", "[Desktop Entry]\nName=Gen1\nExec=/x/gen1.sh\n")
+    tools = r.run("a", ms=300).window("Asgard Home")
+    assert "Steam" in tools and "Files" in tools and "Gen1 Recomp" not in tools, tools
+    assert "launch /storage/.local/share/applications/Steam.desktop (steam)" in r.run("a down a", ms=300).log \
+        or "launch /storage/.local/share/applications/Steam.desktop (steam)" in r.run("a right a", ms=300).log
+    pc = r.run("right a", ms=300).window("Asgard Home")
+    assert "Gen1 Recomp" in pc and "Steam" not in [t for t in pc if t == "Steam"], pc
+with Root() as r:       # Steam was PC's only entry: no empty PC system left
+    r.write("usr/config/emulationstation/es_systems.cfg", STEAM_SYSTEMS)
+    r.write("storage/.config/gmu/playlists/Files.sh", "#!/bin/sh\n")
+    r.write("storage/.local/share/applications/Steam.desktop", "[Desktop Entry]\nName=Steam\nExec=steam\n")
+    home = r.run("", ms=300)
+    assert home.shows("Tools") and not home.shows("PC"), home.texts
+
 # ---- The start scripts: each entry is made at boot, its windows go where they should
 tuning = open(os.path.join(HERE, "../autostart/090-asgard-tuning")).read()
 for link in ("/usr/bin/start_firefox.sh /storage/.config/gmu/playlists/Firefox.sh",
