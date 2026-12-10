@@ -3,10 +3,12 @@
 # requires: file:build/AsgardOS-SM8550.aarch64/toolchain/usr/local/qt6/lib/libQt6Quick.so cmd:cmake
 """Run: python -I test_save_profiles.py  (no Thor): a game's save profiles. asgard-saveprofiles.py against a fake
 /storage: profile 1 is the saves where they always were (nothing moves while it's chosen), a launch on another profile
-swaps that game's saves and states in for the game and back after it, other games' saves never move, a swap cut short
+swaps that game's saves and states in for the game and back after it, other games' own saves never move, a swap cut short
 at any step is finished by recover without losing either profile, a running launcher's swap is left alone, title-ID
-emulators swap the game's folder in a shared save tree, and emulators with shared cards have none. Then Home,
-offscreen: Select > Save profiles lists them, A picks one and the rename row asks for a name. runemu.sh's hooks are read.
+emulators swap the game's folder in a shared save tree, shared cards swap whole (other games' saves wait in profile 1),
+every emulator in the image has profiles or a reason, Tools and Steam have none, and PC apps swap what their launcher
+or X-Asgard-Saves names, never their own folder. Then Home,
+offscreen: Select > Save profiles lists them, A picks one and the rename row asks for a name; Tools have no such row. runemu.sh's hooks are read.
 That the saves load in each emulator is a human check."""
 import json
 import os
@@ -219,14 +221,74 @@ with tempfile.TemporaryDirectory() as tmp:
                            (f"{st}/roms/psp", "^ULUS10041[A-Z0-9_]*$", "psp")])
     assert found == [f"{st}/roms/psp/PSP/SAVEDATA/ULUS10041DATA00"], found
 
-    # Shared cards and disks: no profiles, and why
-    for emu, core, system in (("aethersx2", "", "ps2"), ("dolphin", "", "gamecube"), ("retroarch", "flycast", "dreamcast"),
-                              ("xemu", "", "xbox"), ("somethingnew", "", "x")):
+    # Shared cards (PS2): the whole card is the profile. Profile 1's card, with every game on it, waits parked and
+    # comes back untouched; a new profile starts with no card (the emulator makes a blank one)
+    iso = f"{st}/roms/ps2/Game.iso"
+    write(iso, "ISO")
+    write(f"{st}/roms/ps2/Mcd001.ps2", "p1 card: every game")
+    write(f"{st}/roms/savestates/ps2/SLUS-20312 (ABCD1234).01.p2s", "p1 ps2 state")
+    ps2 = ("ps2", iso, "aethersx2", "")
+    assert run(env, "list", *ps2)["available"]
+    run(env, "use", *ps2, 2)
+    run(env, "apply", *ps2, os.getpid())
+    assert not os.path.exists(f"{st}/roms/ps2/Mcd001.ps2") and read(iso) == "ISO"
+    assert not os.path.exists(f"{st}/roms/savestates/ps2/SLUS-20312 (ABCD1234).01.p2s")
+    write(f"{st}/roms/ps2/Mcd001.ps2", "p2 card")
+    run(env, "restore", "ps2", iso)
+    assert read(f"{st}/roms/ps2/Mcd001.ps2") == "p1 card: every game"
+    run(env, "apply", *ps2, os.getpid())
+    assert read(f"{st}/roms/ps2/Mcd001.ps2") == "p2 card"
+    run(env, "restore", "ps2", iso)
+
+    # Every emulator in the image has profiles, or says why not
+    for emu, core, system in (("dolphin", "", "gamecube"), ("retroarch", "flycast", "dreamcast"), ("flycast", "", "dreamcast"),
+                              ("xemu", "", "xbox"), ("yabasanshiro", "", "saturn"), ("duckstation", "", "psx"),
+                              ("mupen64plus", "", "n64"), ("daedalusx64", "", "n64"), ("gopher64", "", "n64"),
+                              ("vita3k", "", "psvita"), ("rpcs3", "", "ps3"), ("cemu", "", "wiiu"),
+                              ("scummvm-sa", "", "scummvm"), ("gzdoom", "", "doom"), ("supermodel", "", "model3"),
+                              ("OpenBOR", "", "openbor"), ("armsx2", "", "ps2"), ("ares", "", "n64")):
+        assert run(env, "list", system, f"{st}/roms/{system}/g.iso", emu, core)["available"], emu
+    for emu, core, system in (("hatarisa", "", "atarist"), ("retroarch", "dolphin", "gamecube"), ("portmaster", "", "ports"),
+                              ("somethingnew", "", "x")):
         r = run(env, "list", system, f"{st}/roms/{system}/g.iso", emu, core)
         assert not r["available"] and r["reason"], (emu, r)
         run(env, "use", system, f"{st}/roms/{system}/g.iso", emu, core, 2)
         run(env, "apply", system, f"{st}/roms/{system}/g.iso", emu, core, os.getpid())   # nothing to do
+    # Tools have none, nor Steam itself (Steam Cloud keeps a Steam game's)
+    assert run(env, "list", "music", f"{st}/.config/gmu/playlists/Files.sh", "asgard-music", "x")["reason"] == "Tools have no saves"
+    apps = f"{st}/.local/share/applications"
+    write(f"{apps}/Steam.desktop", "[Desktop Entry]\nExec=steam\n")
+    assert "Steam Cloud" in run(env, "list", "steam", f"{apps}/Steam.desktop", "steam", "steam")["reason"]
     assert run(env, "use", *ra, 11, ok=False) is None
+
+    # Ports by their launcher: Peanuts Native's data/save/<title ID> (and its .work), apart from other titles'
+    pn = f"{st}/games-external/PC Games/Peanuts Native"
+    write(f"{pn}/peanuts.sh", "#!/bin/sh")
+    write(f"{apps}/Persona.desktop", f'[Desktop Entry]\nExec="{pn}/peanuts.sh" 01005CA01580E000\nX-Asgard-Emulator=peanuts\n')
+    write(f"{pn}/data/save/01005CA01580E000/slot", "p1 persona")
+    write(f"{pn}/data/save/01005CA01580E000.work/x", "p1 work")
+    write(f"{pn}/data/save/0100F2C0115B6000/slot", "totk")
+    app = ("steam", f"{apps}/Persona.desktop", "peanuts", "peanuts")
+    run(env, "use", *app, 2)
+    run(env, "apply", *app, os.getpid())
+    assert not os.path.exists(f"{pn}/data/save/01005CA01580E000") and not os.path.exists(f"{pn}/data/save/01005CA01580E000.work")
+    assert read(f"{pn}/data/save/0100F2C0115B6000/slot") == "totk" and read(f"{pn}/peanuts.sh") == "#!/bin/sh"
+    run(env, "restore", "steam", f"{apps}/Persona.desktop")
+    assert read(f"{pn}/data/save/01005CA01580E000/slot") == "p1 persona"
+
+    # Any app: X-Asgard-Saves (relative to its launcher), never the launcher's own folder or anything shallow
+    game = f"{st}/games-external/PC Games/Dusk"
+    write(f"{game}/dusk.sh", "#!/bin/sh")
+    write(f"{game}/saves/slot1", "p1 dusk")
+    write(f"{apps}/Dusk.desktop", f'[Desktop Entry]\nExec="{game}/dusk.sh"\nX-Asgard-Saves=saves; .; ../..; ../../..\n')
+    dusk = ("steam", f"{apps}/Dusk.desktop", "", "")
+    run(env, "use", *dusk, 2)
+    run(env, "apply", *dusk, os.getpid())
+    assert not os.path.exists(f"{game}/saves") and read(f"{game}/dusk.sh") == "#!/bin/sh"
+    run(env, "restore", "steam", f"{apps}/Dusk.desktop")
+    assert read(f"{game}/saves/slot1") == "p1 dusk"
+    write(f"{apps}/Unknown.desktop", f'[Desktop Entry]\nExec="{game}/dusk.sh"\n')
+    assert "X-Asgard-Saves" in run(env, "list", "steam", f"{apps}/Unknown.desktop", "", "")["reason"]
 
 # ---- Home: Select > Save profiles, A picks one, the rename row asks for a name
 import home_harness as hh  # noqa: E402
@@ -262,6 +324,20 @@ with Root() as r:
     assert "asgard-saveprofiles.py use 'gba' '/storage/roms/gba/Metroid.gba' 'retroarch' 'mgba' 2" in pick.log, pick.log
     ask = r.run("a select down down down down a down a", env=copy(r), ms=400)                 # the rename row: the keyboard
     assert ask.shows("Name of profile 1"), ask.log
+
+with Root() as r:      # Tools: no Save profiles row
+    r.write("usr/config/emulationstation/es_systems.cfg",
+            "<systemList><system><name>music</name><fullname>Music Player</fullname><path>/storage/.config/gmu/playlists</path>"
+            '<extension>.sh</extension><emulators><emulator name="asgard-music"><cores><core default="true">x</core></cores>'
+            "</emulator></emulators></system></systemList>")
+    r.write("storage/.config/gmu/playlists/Files.sh", "#!/bin/sh\n")
+    actions = r.run("a select", ms=300)
+    assert actions.shows("Details") and not actions.shows("Save profiles"), actions.texts
+
+# Home's launch of a .desktop app swaps around its command, as runemu.sh does
+backend = open(os.path.join(HERE, "../../asgard-home/src/backend.cpp")).read()
+a = backend.index("asgard-saveprofiles.py apply \\\"$2\\\" \\\"$1\\\" \\\"$4\\\" \\\"$4\\\" $$")
+assert a < backend.index('"L=${EXEC_LOG') < backend.index("asgard-saveprofiles.py restore \\\"$2\\\" \\\"$1\\\"")
 
 # runemu.sh swaps before every launch and back after the game, before the cloud backup
 runemu = open(os.path.join(HERE, "../../asgardos/sources/scripts/runemu.sh")).read()

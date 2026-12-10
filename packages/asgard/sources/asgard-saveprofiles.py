@@ -20,9 +20,13 @@ original goes. Every step is in the game's journal.json first, and repeating a s
 crash, the battery) is finished by `recover` at the next list or launch, once the launcher that started it is gone.
 
 What a game's saves are depends on its emulator: battery saves and save states named after the ROM file (RetroArch and
-most standalone emulators), or a folder named after the game's title ID inside a shared save tree (Azahar, Eden, Eden
-Duo, Lichii, PPSSPP, Dolphin's Wii NAND). An emulator that keeps every game on one memory card or disk (PS2, GameCube,
-Dreamcast, Saturn, Xbox), or whose save names Asgard can't work out from the ROM yet, has no profiles: list says why.
+most standalone emulators), a folder named after the game's title ID inside a shared save tree (Azahar, Eden, Eden Duo,
+Lichii, PPSSPP, Dolphin's Wii NAND), or, for an emulator that keeps every game together (PS2 and GameCube memory cards,
+Dreamcast VMUs, Saturn backup memory, the Xbox disk, Vita, PS3 and Wii U save folders...), the whole card, disk or
+folder: only the game that plays writes to it, and the other games' saves wait in profile 1. A PC app's (.desktop) are
+the paths its X-Asgard-Saves= names, else what its launcher is known to use (Peanuts Native, Banana Native, Pocket
+Native, Hookshot, proton-nosteam.sh's prefix). Tools, Steam's own games (Steam Cloud), saves inside disk images and
+emulators Asgard doesn't know have none: list says why.
 """
 import fcntl
 import glob
@@ -30,6 +34,7 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import shutil
 import sys
 
@@ -45,16 +50,21 @@ SAVE_LEAF = r"(\.(srm|rtc|sav|dsv|eep|sra|fla|mpk|ldci)|\.[0-9a-f]{32}\.(sav|eep
 # Save states in /storage/roms/savestates/<system>: RetroArch's .state, .stateN, .state.auto and their .png, melonDS's
 # .mlN, DraStic's _N.dss, Mednafen's <md5>.mcN.
 STATE_LEAF = r"(\.state(\d+|\.auto)?|\.ml\d+|_\d+\.dss|\.[0-9a-f]{32}\.mc[0-9a-z])(\.png)?"
-PER_ROM = {"retroarch", "mednafen", "drastic", "melonds", "dsperate", "gba-ds", "skyemu", "nanoboyadvance"}
-# RetroArch cores that keep every game in one shared file or folder of their own
-SHARED_CORES = {"flycast": "Flycast keeps every game on shared VMUs", "dolphin": "Dolphin keeps GameCube saves on a "
-                "shared memory card", "mame": "MAME keeps its saves in folders of its own"}
+PER_ROM = {"retroarch", "mednafen", "drastic", "melonds", "dsperate", "gba-ds", "skyemu", "nanoboyadvance", "ares"}
+# The rest keep every game's saves together: one memory card, disk or folder. For those a profile is all of it: while
+# one game plays, only that game writes there, so the other games' saves wait in profile 1's parked copy and come back
+# untouched. A new profile starts without it, and each of these emulators makes a blank card or disk when it finds none
+# (xemu unzips its blank disk).
+NOTHING = "These games keep their saves inside their disk images, so there's nothing for a profile to hold"
 WHY_NOT = {
-    "aethersx2": "PS2 games share one memory card", "armsx2": "PS2 games share one memory card",
-    "pcsx2": "PS2 games share one memory card", "flycast": "Dreamcast games share the VMUs",
-    "yabasanshiro": "Saturn games share one backup memory", "xemu": "Xbox games share one hard disk image",
-    "duckstation": "DuckStation names memory cards by its own game titles, which Asgard can't read yet",
-    "mupen64plus": "mupen64plus names saves by the ROM header, which Asgard can't read yet",
+    "hatarisa": NOTHING, "amiberry": NOTHING, "vicesa": NOTHING,
+    "portmaster": "Each port keeps its saves its own way inside its folder, which Asgard can't tell apart yet",
+    "wine": "Windows games keep their saves in their Wine prefix, which Asgard can't tell apart yet",
+    "heroic": "Heroic's games keep their saves in their Wine prefix, which Asgard can't tell apart yet",
+    "moonlight": "A streamed game keeps its saves on the PC", "mplayer": "Videos have no saves",
+    "hypseus-singe": "Laserdisc games have no saves", "hypseus": "Laserdisc games have no saves",
+    "bigpemu": "BigPEmu keeps its saves with its settings, which Asgard can't tell apart yet",
+    "touchhle": "touchHLE keeps its saves with its settings, which Asgard can't tell apart yet",
 }
 
 
@@ -66,56 +76,168 @@ def cheats():
     return mod
 
 
+def container(system, rom, emulator, core):
+    """The shared card, disk or folder of an emulator that keeps every game's saves together, by (parent, leaf, kind)."""
+    S, st = STORAGE, f"{STORAGE}/roms/savestates"
+    e = glob.escape
+    if emulator in ("aethersx2", "armsx2", "pcsx2"):
+        return [(e(f"{S}/roms/ps2"), r"^Mcd00[12]\.ps2$", "any"), (e(f"{st}/ps2"), r"\.p2s$", "file")]
+    if emulator == "dolphin":     # GameCube: raw cards, GCI folders
+        return [(e(f"{S}/roms/bios/GC"), r"^MemoryCard[AB]\..*\.raw$", "file"), (e(f"{S}/roms/bios/GC") + "/*",
+                r"\.gci$", "file"), (e(f"{st}/gamecube"), r"\.s\d\d$", "file")]
+    if emulator == "flycast" or emulator == "retroarch" and core.startswith("flycast"):
+        return [(e(f"{S}/roms/bios/dc"), r"^vmu_save_[A-D][1-4]\.bin$", "file")]
+    if emulator == "yabasanshiro":
+        return [(e(f"{S}/roms/bios/yabasanshiro"), r"^backup\.bin$", "file"),
+                (e(f"{st}/saturn/yabasanshiro"), r".", "file")]
+    if emulator == "xemu":
+        return [(e(f"{S}/roms/bios/xemu/hdd"), r"^xbox_hdd\.qcow2$", "file")]
+    if emulator == "duckstation":       # cards named by DuckStation's own titles, states by serial
+        return [(e(f"{S}/roms/psx"), r"\.mcd$", "file"), (e(f"{st}/psx"), r"^[A-Z]+-[0-9A-Z]+_(\d+|resume)\.sav$", "file")]
+    if emulator in ("mupen64plus", "daedalusx64"):     # saves named by the ROM header's name, all in roms/n64
+        return [(e(f"{S}/roms/n64"), r"\.(eep|sra|fla|mpk|st\d)$", "file"), (e(f"{st}/n64/daedalus"), r".", "file")]
+    if emulator == "gopher64":
+        return [(e(f"{S}/.local/share/gopher64/saves"), r".", "any")]
+    if emulator == "vita3k":
+        return [(e(f"{S}/roms/psvita/vita3k/ux0/user/00/savedata"), r".", "dir")]
+    if emulator == "rpcs3":
+        return [(e(f"{S}/roms/bios/rpcs3/dev_hdd0/home/00000001/savedata"), r".", "dir")]
+    if emulator == "cemu":
+        return [(e(f"{S}/roms/bios/cemu/mlc01/usr/save/00050000"), r".", "dir")]
+    if emulator in ("scummvm", "scummvm-sa"):
+        return [(e(f"{S}/.local/share/scummvm/saves"), r".", "file")]
+    if emulator in ("gzdoom", "lzdoom"):
+        return [(e(f"{S}/roms/gzdoom"), r"\.zds$", "file")]
+    if emulator in ("azahar", "eden", "eden-duo", "lichii"):    # a game whose title ID isn't read: every title's
+        if emulator == "azahar":
+            return [(e(f"{S}/roms/3ds/azahar/sdmc/Nintendo 3DS") + "/*/*/title/00040000", r".", "dir")]
+        data = f"{S}/.local/share/" + ("lichii" if emulator == "lichii" else "eden")
+        return [(e(data + "/nand/user/save/0000000000000000") + "/*", r".", "dir")]
+    if emulator == "ppsspp" or emulator == "retroarch" and core.startswith("ppsspp"):
+        return [(e(f"{S}/roms/psp/PSP/SAVEDATA"), r".", "psp"), (e(f"{S}/roms/psp"), r".", "psp"),
+                (e(f"{st}/psp/ppsspp-sa"), r"\.(ppst|jpg)$", "file")]
+    return None
+
+
+def desktop(path):
+    """A .desktop entry's keys (the first of each)."""
+    keys = {}
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                k, sep, v = line.partition("=")
+                if sep and k.strip() not in keys:
+                    keys[k.strip()] = v.strip()
+    except OSError:
+        pass
+    return keys
+
+
+def app_spec(rom):
+    """A PC app's (.desktop) saves: X-Asgard-Saves, else the ports Asgard knows by their launcher."""
+    keys = desktop(rom)
+    try:
+        args = shlex.split(keys.get("Exec", ""))
+    except ValueError:
+        args = []
+    if not args:
+        return None, "This entry has no command"
+    if args[0] == "steam":
+        return None, "Steam keeps this game's saves itself, with Steam Cloud"
+    script = next((a for a in args if a.endswith(".sh")), args[0])
+    home = os.path.dirname(script)
+    after = args[args.index(script) + 1:] if script in args else []
+    own = keys.get("X-Asgard-Saves", "")
+    if own:     # paths (globs) separated by ";", relative to the launcher's folder: each match is a save file or folder
+        return [(os.path.join(home, p.strip()), script, "path") for p in own.split(";") if p.strip()], None
+    name = os.path.basename(script)
+    tid = after[0] if after and re.fullmatch(r"[0-9A-Fa-f]{16}", after[0]) else None
+    if name in ("peanuts.sh", "banana.sh") and tid:     # data/save/<title ID>, and its .work twin
+        return [(glob.escape(home + "/data/save"), "^(?i:" + tid + r")(\.work)?$", "dir")], None
+    if name == "pocket-native.sh" and tid:
+        return [(glob.escape(f"{home}/pocket-native/games/{tid}/data"), r"^user$", "dir")], None
+    if name == "hookshot.sh":
+        return [(glob.escape(home + "/user"), r"^save$", "dir")], None
+    if name == "proton-nosteam.sh" and after and after[0].isdigit():
+        # the Windows user's folders in the game's own Proton prefix, but not Wine's own (Microsoft, Temp)
+        users = [f"{STORAGE}/{r}/steam/steamapps/compatdata/{after[0]}/pfx/drive_c/users/steamuser"
+                 for r in ("roms", "games-internal/roms", "games-external/roms")]
+        return [(glob.escape(u) + "/" + sub, r"^(?!(Microsoft|Temp)$)", "any") for u in users
+                for sub in ("AppData/Local", "AppData/LocalLow", "AppData/Roaming", "Documents", "Saved Games")], None
+    return None, "Asgard doesn't know where this app keeps its saves: add X-Asgard-Saves= to its .desktop entry"
+
+
 def saves_spec(system, rom, emulator, core):
-    """([(parent glob, leaf regex, "file"|"dir"|"psp")], why not): where this game's saves are."""
+    """([(parent glob, leaf regex, kind)], why not): where this game's saves are. kind: "file", "dir", "any" (either),
+    "psp" (a folder holding PARAM.SFO), "path" (the parent is itself a glob of saves; no leaf)."""
+    core = core or ""
+    if system == "music":
+        return None, "Tools have no saves"
+    if rom.endswith(".desktop"):
+        return app_spec(rom)
+    if emulator in WHY_NOT:
+        return None, WHY_NOT[emulator]
     base = re.escape(os.path.splitext(os.path.basename(rom))[0])
     folders = sorted({os.path.dirname(rom), f"{STORAGE}/roms/{system}"})
     states = f"{STORAGE}/roms/savestates/{system}"
     per_rom = [(glob.escape(d), "^" + base + SAVE_LEAF + "$", "file") for d in folders]
     per_rom.append((glob.escape(states), "^" + base + STATE_LEAF + "$", "file"))
-    core = core or ""
     if emulator == "retroarch" and core.startswith("ppsspp") or emulator == "ppsspp":
         disc = cheats().disc_id_psp(rom)
-        if not disc:
-            return None, "Asgard can't read this game's disc ID (a .chd isn't read yet)"
+        if not disc:            # a .chd: every game's save folders
+            return per_rom + container(system, rom, emulator, core), None
         disc = re.escape(disc.replace("-", ""))
         return per_rom + [(glob.escape(f"{STORAGE}/roms/psp/PSP/SAVEDATA"), f"^{disc}[A-Z0-9_]*$", "psp"),
                           (glob.escape(f"{STORAGE}/roms/psp"), f"^{disc}[A-Z0-9_]*$", "psp"),
                           (glob.escape(f"{states}/ppsspp-sa"), f"^{disc}_\\d+\\.(ppst|jpg)$", "file")], None
-    if emulator == "retroarch":
-        why = next((v for k, v in SHARED_CORES.items() if core.startswith(k)), None)
-        return (None, why) if why else (per_rom, None)
+    if emulator == "retroarch" and core.startswith("mame"):    # <rom folder>/<core>/{nvram,hi}/<rom name>...
+        sets = glob.escape(os.path.dirname(rom)) + "/" + glob.escape(core.replace("_", "-")) + "*/"
+        return per_rom + [(sets + "nvram", "^" + base + r"(\.\w+)?$", "any"),
+                          (sets + "hi", "^" + base + r"\.hi$", "file")], None
+    if emulator == "retroarch" and core.startswith("flycast"):
+        return per_rom + container(system, rom, emulator, core), None
+    if emulator == "retroarch" and core.startswith("dolphin"):
+        return None, "RetroArch's Dolphin core keeps saves in its own folder, which Asgard doesn't know yet: use Dolphin"
     if emulator in PER_ROM:
         return per_rom, None
+    if emulator == "supermodel":
+        cfg = glob.escape(f"{STORAGE}/.config/supermodel")
+        return [(cfg + "/NVRAM", "^" + base + r"\.nv$", "file"), (cfg + "/Saves", "^" + base + r"\.st\d$", "file")], None
+    if emulator.lower() == "openbor":
+        return [(glob.escape(f"{STORAGE}/openbor/Saves"), "^" + base + r"\.", "file")], None
     if emulator == "azahar":
         tid = cheats().title_id_3ds(rom)
         if not tid:
-            return None, "Asgard can't read this game's title ID (a .cia or an encrypted ROM)"
+            return container(system, rom, emulator, core), None
         sd = glob.escape(f"{STORAGE}/roms/3ds/azahar/sdmc/Nintendo 3DS")
         return [(sd + "/*/*/title/00040000", "^(?i:" + tid[8:] + ")$", "dir"),
                 (glob.escape(states), "^(?i:" + tid + ")\\.", "file")], None
     if emulator in ("eden", "eden-duo", "lichii"):
         tid = cheats().title_id_switch(rom)
         if not tid:
-            return None, "Asgard can't read this game's title ID (put [0100…] in its file name)"
+            return container(system, rom, emulator, core), None
         data = f"{STORAGE}/.local/share/" + ("lichii" if emulator == "lichii" else "eden")
         return [(glob.escape(data + "/nand/user/save/0000000000000000") + "/*", "^(?i:" + tid + ")$", "dir")], None
-    if emulator == "dolphin":
-        if system != "wii":
-            return None, "Dolphin keeps GameCube saves on a shared memory card"
+    if emulator == "dolphin" and system == "wii":
         gid = cheats().game_id_dolphin(rom)
+        nand = glob.escape(f"{STORAGE}/.config/dolphin-emu/Wii/title/00010000")
         if not gid:
-            return None, "Asgard can't read this game's ID"
-        return [(glob.escape(f"{STORAGE}/.config/dolphin-emu/Wii/title/00010000"),
-                 "^" + gid[:4].encode().hex() + "$", "dir"),
+            return [(nand, r".", "dir"), (glob.escape(f"{STORAGE}/roms/savestates/wii"), r"\.s\d\d$", "file")], None
+        return [(nand, "^" + gid[:4].encode().hex() + "$", "dir"),
                 (glob.escape(f"{STORAGE}/roms/savestates/wii"), "^" + gid + "\\.s\\d\\d$", "file")], None
-    return None, WHY_NOT.get(emulator, f"Save profiles don't support {emulator or 'this emulator'} yet")
+    spec = container(system, rom, emulator, core)
+    if spec:
+        return spec, None
+    return None, f"Asgard doesn't know where {emulator or 'this emulator'} keeps its saves yet"
 
 
 def live_saves(spec):
     """The saves in the emulators' places now, by spec."""
     out = []
     for parent, leaf, kind in spec:
+        if kind == "path":
+            out += [os.path.normpath(p) for p in sorted(glob.glob(parent)) if safe_path(p, leaf)]
+            continue
         for d in sorted(glob.glob(parent)):
             try:
                 names = sorted(os.listdir(d))
@@ -130,9 +252,25 @@ def live_saves(spec):
                 # a folder only when it's a save: a PSP one has its PARAM.SFO (a ROM folder never matches)
                 elif kind == "dir" and os.path.isdir(p) and not os.path.islink(p):
                     out.append(p)
+                elif kind == "any" and (os.path.isfile(p) or os.path.isdir(p)) and not os.path.islink(p):
+                    out.append(p)
                 elif kind == "psp" and os.path.isfile(os.path.join(p, "PARAM.SFO")) and not os.path.islink(p):
                     out.append(p)
-    return out
+    return sorted(set(out))
+
+
+def safe_path(p, launcher):
+    """A path an X-Asgard-Saves line may move: a real file or folder at least three levels into /storage, never the
+    store, the app's launcher or a folder holding it, a ROM folder itself or anything above one."""
+    p = os.path.normpath(p)
+    if (os.path.normpath(launcher) + os.sep).startswith(p + os.sep):
+        return False
+    rel = os.path.relpath(p, STORAGE)
+    if os.path.islink(p) or not os.path.exists(p) or rel.startswith("..") or rel.count(os.sep) < 2:
+        return False
+    if (p + os.sep).startswith(os.path.normpath(STORE) + os.sep) or os.path.normpath(STORE).startswith(p + os.sep):
+        return False
+    return os.path.basename(os.path.dirname(p)) != "roms" and os.path.basename(p) != "roms"
 
 
 # ---- the store

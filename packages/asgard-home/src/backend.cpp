@@ -507,8 +507,11 @@ void Backend::launch(const QVariantMap &game)
             run(". /etc/profile; export ASGARD_SYSTEM=\"$2\" ASGARD_GAME=\"${1##*/}\" ASGARD_EMULATOR=\"$4\"; "
                 "set_kill set \"$3\"; python3 /usr/share/asgard/playlog.py start \"$1\" \"$2\" 2>/dev/null; " SNAP_JOURNAL
                 "/usr/share/asgard/asgard-perf-profile.sh apply \"$2\" \"${1##*/}\" >/dev/null 2>&1; "
+                // its save profile in place for the run and back after it (SAVE-1), as runemu.sh does for emulators
+                "python3 /usr/share/asgard/asgard-saveprofiles.py apply \"$2\" \"$1\" \"$4\" \"$4\" $$ >/dev/null 2>&1; "
                 "L=${EXEC_LOG:-/var/log/exec.log}; echo \"Run log - $(date): $1\" >\"$L\"; { " + exec + "; } >>\"$L\" 2>&1; rc=$?; "
                 "/usr/share/asgard/asgard-perf-profile.sh restore >/dev/null 2>&1; "
+                "python3 /usr/share/asgard/asgard-saveprofiles.py restore \"$2\" \"$1\" >/dev/null 2>&1; "
                 "set_kill stop; python3 /usr/share/asgard/playlog.py stop 2>/dev/null; " SNAP_JOURNAL "case $rc in 0|137|143) [ -e /tmp/asgard-save-log ] || exit $rc ;; esac; "
                 "/usr/share/asgard/asgard-crashlog.sh \"$1\" \"$2\" $rc; exit $rc",
                 {rom, sys, kill, emulator},
