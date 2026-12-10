@@ -417,6 +417,10 @@ fi
 ### Asgard: the game's cheats (Select on a game > Cheats) into its emulator's own cheat file, for this launch
 python3 /usr/share/asgard/asgard-cheats.py apply "${PLATFORM}" "${ROMNAME}" "${EMULATOR}" "${CORE}" >/dev/null 2>&1
 
+### Asgard: the game's save profile (Select on a game > Save profiles): profile 2-10's saves in place for this launch,
+### put back after the game below (SAVE-1). Profile 1 is the saves where they always were: nothing moves for it.
+python3 /usr/share/asgard/asgard-saveprofiles.py apply "${PLATFORM}" "${ROMNAME}" "${EMULATOR}" "${CORE}" $$ >/dev/null 2>&1
+
 ### Display mode for emulation
 DISPLAY_MODE=$(get_setting "display_mode" "${PLATFORM}" "${ROMNAME##*/}")
 if [ ! -z "${DISPLAY_MODE}" ] && [ "${DISPLAY_MODE}" != "default" ]
@@ -683,6 +687,9 @@ fi
 
 ### Asgard: back to the menu's CPU profile (caps, cores off), the fan as it was
 /usr/share/asgard/asgard-perf-profile.sh restore
+
+### Asgard: the save profile's saves back into its own folder, profile 1's back in place (before the cloud backup)
+python3 /usr/share/asgard/asgard-saveprofiles.py restore "${PLATFORM}" "${ROMNAME}" >/dev/null 2>&1
 
 ### Restore cooling profile.
 if [ "${DEVICE_HAS_FAN}" = "true" ]

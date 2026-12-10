@@ -552,7 +552,8 @@ QtObject {
                 items: [{ icon: "refresh", title: "Scrape this game", keep: true, run: app.scrape },
                         { icon: "sparkle", title: "Cheats", run: () => settingsPanel.showCheats(app.current.game) },
                         { icon: "gear", title: "Game settings", run: () => settingsPanel.showGame(app.current.game) },
-                        { icon: "info", title: "Details", run: () => app.details = !app.details }]
+                        { icon: "info", title: "Details", run: () => app.details = !app.details },
+                        { icon: "save", title: "Save profiles", run: () => settingsPanel.showSaveProfiles(app.current.game) }]
             }
         }
     }

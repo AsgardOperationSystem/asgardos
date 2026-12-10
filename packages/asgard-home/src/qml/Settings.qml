@@ -31,6 +31,8 @@ Item {
     function showGame(g) { show(); cat = 2; stack = [{ title: g.name, build: () => gamePage(g), closeOnBack: true }]; zone = "list" }
     // Select on a game > Cheats: Settings opened straight on that game's cheats.
     function showCheats(g) { show(); cat = 2; stack = [{ title: "Cheats · " + g.name, build: () => cheatsPage(g), closeOnBack: true }]; zone = "list" }
+    // Select on a game > Save profiles: Settings opened straight on that game's save profiles (SAVE-1).
+    function showSaveProfiles(g) { show(); cat = 2; stack = [{ title: "Save profiles · " + g.name, build: () => saveProfilesPage(g), closeOnBack: true }]; zone = "list" }
     function showPower() { show(); cat = categories.findIndex(c => c.title === "Power"); zone = "list" }
     function show() { open = true; zone = "side"; row = 0; stack = []; dialog.ask = null; keyboard.open = false; refresh(); rev++ }
     // The in-game menu's Wi-Fi and Bluetooth (MENU-6): opened straight on that Network page, as if picked there
@@ -923,6 +925,34 @@ Item {
                 r.cheats.map(c => ({ kind: "toggle", icon: "sparkle", title: c.name, sub: "", on: c.on,
                                      activate: () => sh(key, "python3 /usr/share/asgard/asgard-cheats.py set " + args + " "
                                                         + q(c.name) + " " + (c.on ? "off" : "on"), parse) }))]
+    }
+
+    // A game's save profiles (SAVE-1), from asgard-saveprofiles.py: A on one plays it from the next start, and the
+    // rename row names the chosen one. Profile 1 is the saves the game always had.
+    function saveProfilesPage(g) {
+        const file = g.path.split("/").pop()
+        const k = key => g.sys + '["' + file + '"].' + key
+        const emu = get(k("emulator"), get(g.sys + ".emulator", g.emulator))
+        const core = get(k("core"), get(g.sys + ".core", g.core))
+        const key = "saveprofiles:" + g.path
+        const args = [g.sys, g.path, emu, core].map(q).join(" ")
+        const run = (cmd, extra) => sh(key, "python3 /usr/share/asgard/asgard-saveprofiles.py " + cmd + " " + args + (extra || ""), parse)
+        const parse = o => { try { return JSON.parse(o) } catch (e) { return { available: false, reason: "Couldn't read the save profiles", profiles: [] } } }
+        if (live[key] === undefined) { note(key, null); run("list") }
+        const r = live[key]
+        if (!r) return [[info("refresh", "Reading the save profiles…", "")]]
+        if (!r.available) return [[info("info", "No save profiles for this game", r.reason)]]
+        const name = n => r.profiles[n - 1].name
+        const head = r.running && r.running !== r.active
+            ? info("info", "Playing on " + name(r.running), name(r.active) + " from the game's next start")
+            : info("info", "Plays on " + name(r.active), r.running ? "The running game uses it" : "Profile 1 is the saves this game always had")
+        return [[head,
+                 action("user", "Rename " + name(r.active), "",
+                        () => keyboard.ask("Name of profile " + r.active, name(r.active), false,
+                                           v => run("rename", " " + r.active + " " + q(v)))) ],
+                r.profiles.map(p => ({ kind: "toggle", icon: "save", title: p.name, on: p.n === r.active,
+                                       sub: [p.n === 1 ? "Default" : "", p.saves ? "Has saves" : "Empty"].filter(x => x).join("  ·  "),
+                                       activate: () => run("use", " " + p.n) }))]
     }
 
     // ROCKNIX's per-emulator options (es_features.cfg), read through thor_settings.py --features as JSON.
