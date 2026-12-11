@@ -53,7 +53,7 @@ Everything else that's planned: [docs/plans/](docs/plans/).
 
 ## Get it
 
-1. Download the latest image, **[AsgardOS-SM8550.aarch64-0.0.13.img.gz](https://github.com/AsgardOperationSystem/asgardos/releases/download/v0.0.13/AsgardOS-SM8550.aarch64-0.0.13.img.gz)** ([.sha256](https://github.com/AsgardOperationSystem/asgardos/releases/download/v0.0.13/AsgardOS-SM8550.aarch64-0.0.13.img.gz.sha256)); older
+1. Download the latest image, **[AsgardOS-SM8550.aarch64-0.0.14.img.gz](https://github.com/AsgardOperationSystem/asgardos/releases/download/v0.0.14/AsgardOS-SM8550.aarch64-0.0.14.img.gz)** ([.sha256](https://github.com/AsgardOperationSystem/asgardos/releases/download/v0.0.14/AsgardOS-SM8550.aarch64-0.0.14.img.gz.sha256)); older
    ones and release notes are on [Releases](https://github.com/AsgardOperationSystem/asgardos/releases).
 2. Follow [Install](https://github.com/AsgardOperationSystem/asgardos/wiki/Install): OpenABL, the SD card, internal
    storage, updates and recovery.
