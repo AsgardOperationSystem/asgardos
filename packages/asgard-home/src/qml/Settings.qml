@@ -253,7 +253,7 @@ Item {
              link("display", "Display", "Brightness, screens and stick lights", () => section("Display")),
              link("gauge", "Performance", "Menu CPU profile, fan, gyro, charging and sleep", () => section("Performance")),
              link("wifi", "Network", "Wi-Fi, Bluetooth, USB and services", () => section("Network")),
-             link("save", "Storage", storageSummary(), storagePage, storageRefresh),
+             link("save", "Storage", storageSummary(), storagePage, () => { storageRefresh(); storageForget() }),
              link("battery", "Battery", "What used it since it was unplugged", batteryPage)],
             [link("gamepad", "Calibration", "Touch screens and sticks", calibrationPage)]]
         case "Audio": return [
@@ -823,10 +823,63 @@ Item {
         const i = volume("/storage"), sd = volume("/storage/games-external"), sys = volume("/flash")
         const roms = live.storage["/storage/roms"]
         const where = !roms ? "—" : sd && roms.dev === sd.dev ? "On the SD card" : roms.dev === (i || {}).dev ? "On the internal storage" : roms.mount
-        return [[info("save", "Internal storage", i ? usage(i) : "Can't read /storage"),
-                 info("save", "SD card", sd ? usage(sd) + "  ·  " + sd.type : "No SD card in")],
+        return [[i ? link("save", "Internal storage", usage(i), () => volumePage("internal", "Internal storage"), () => storageScan("internal", true))
+                   : info("save", "Internal storage", "Can't read /storage"),
+                 sd ? link("save", "SD card", usage(sd) + "  ·  " + sd.type, () => volumePage("sd", "SD card"), () => storageScan("sd", true))
+                    : info("save", "SD card", "No SD card in")],
                 [info("gamepad", "Games", where + "  ·  /storage/roms"),
                  ...(sys ? [info("chip", "System", usage(sys) + "  ·  the OS image and its updates")] : [])]]
+    }
+    // A volume's breakdown (SET-5): asgard-storage.py walks it once when its page opens (again after a delete, and when
+    // it's opened anew from Storage), and its Games, Music and Other pages list from that one scan.
+    readonly property string storageCmd: "python3 /usr/share/asgard/asgard-storage.py "
+    function storageScan(vol, once) {
+        if (once && live["st:" + vol]) return
+        if (!live["st:" + vol]) note("st:" + vol, { busy: true })
+        backend.exec(storageCmd + "scan " + vol, out => { let r; try { r = JSON.parse(out) } catch (e) { r = { error: "Couldn't read it" } }
+                                                          note("st:" + vol, r) })
+    }
+    function storageForget() {   // back on Storage: the next visit to a volume measures it anew
+        for (const k of Object.keys(live))
+            if ((k.startsWith("st:") && live[k] && !live[k].busy) || (k.startsWith("stMsg:") && live[k])) note(k, null)
+    }
+    function volumePage(vol, title) {
+        const s = live["st:" + vol]
+        if (!s || s.busy) return [[info("save", title, "Measuring…")]]
+        if (s.error) return [[info("save", title, s.error)]]
+        const n = (k, one, many) => s[k].items.length + " " + (s[k].items.length === 1 ? one : many)
+        return [[info("save", title, usage(s))],
+                [link("gamepad", "Games", gb(s.games.size) + "  ·  " + n("games", "game", "games"), () => itemsPage(vol, "games")),
+                 link("speaker", "Music", gb(s.music.size) + "  ·  " + n("music", "file", "files"), () => itemsPage(vol, "music")),
+                 info("chip", "System", gb(s.system.size) + "  ·  settings, emulator and app data, the file system"),
+                 link("list", "Other", gb(s.other.size) + "  ·  " + s.other.count + (s.other.count === 1 ? " file" : " files"),
+                      () => itemsPage(vol, "other"))]]
+    }
+    // A category's items, largest first; A on one deletes it, after a confirmation.
+    function itemsPage(vol, kind) {
+        const s = live["st:" + vol]
+        if (!s || s.busy) return [[info("save", "Storage", "Measuring…")]]
+        if (s.error) return [[info("save", "Storage", s.error)]]
+        const icon = { games: "gamepad", music: "speaker", other: "list" }[kind]
+        const msg = live["stMsg:" + vol + kind]
+        const head = msg ? [[info("info", msg, "")]] : []
+        if (!s[kind].items.length) return [...head, [info(icon, "Nothing here", "")]]
+        const more = kind === "other" && s.other.count > s.other.items.length
+            ? [[info("info", "The " + s.other.items.length + " largest of " + s.other.count + " files", "")]] : []
+        return [...head, ...more, s[kind].items.map(it => action(icon, it.name, gb(it.size) + (it.system ? "  ·  " + it.system : ""),
+                                                                () => storageDeleteAsk(vol, kind, it)))]
+    }
+    function storageDeleteAsk(vol, kind, it) {
+        const why = kind === "games" ? "Its file (or its own folder) is deleted for good: there's no trash. Its saves stay."
+                  : kind === "music" ? "The file is deleted for good: there's no trash."
+                  : "The file is deleted for good: there's no trash. Asgard doesn't know what it's for: an emulator or app may need it."
+        confirm("Delete " + it.name, gb(it.size) + ". " + why, "Delete", () =>
+            backend.exec(storageCmd + "delete " + vol + " " + kind + " " + q(it.path), out => {
+                let r; try { r = JSON.parse(out) } catch (e) { r = { error: "Couldn't delete it" } }
+                note("stMsg:" + vol + kind, r.error ? "Not deleted: " + r.error : "Deleted " + it.name + ", " + gb(r.freed) + " freed")
+                storageScan(vol)
+                if (!r.error && kind === "games") backend.rescan()
+            }))
     }
 
     // battery-report.py: the battery logger's samples since the last unplug, split by what was running (or asleep).
