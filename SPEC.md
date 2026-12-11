@@ -398,6 +398,7 @@ Asgard's reason to exist is playing games, so the image ships every ROCKNIX syst
 |---|---|
 | Nintendo 3DS | **azahar-sa**, azahar-rf-sa |
 | Nintendo Switch | **eden-sa**, eden-duo-sa, lichii-sa |
+| Nintendo Switch 2 | **lichii-sa** |
 | GameCube, Wii, Triforce | **dolphin-sa** |
 | Wii U | **cemu-sa** |
 | Nintendo DS | **melonds-sa**, drastic-sa, dsperate-sa, skyemu-sa |
@@ -454,7 +455,7 @@ same_cdi, sameboy, sameduck, scummvm, skyemu, smsplus-gx, snes9x, snes9x2002, sn
 supersnes9x, swanstation, tgbdual, theodore, tic80, uae4arm, uzem, vba-next, vbam, vecx, vice, vircon32,
 virtualjaguar, wasm4, xmil, yabasanshiro.
 
-- **EMU-1** Every ROCKNIX system stays in the image. Changing a system's default emulator is a deliberate change, recorded in `docs/emulators.md`.
+- **EMU-1** Every ROCKNIX system stays in the image. Changing a system's default emulator is a deliberate change, recorded in `docs/emulators.md`. Asgard adds the Switch 2 (`switch2`, games in `/storage/roms/switch2`, Lichii), its art made from the theme's Switch art; Home lists neither a Switch nor a Switch 2 game's updates and DLC as games.
 
 ## 15. Development constraints
 

@@ -195,7 +195,7 @@ def check_named_paths():
         # Scripts often build a path from a directory variable, so match its last two parts.
         needle = "/".join(parts[-2:])
         proc = subprocess.run(["git", "-C", ROOT, "grep", "-qF", "--untracked", needle, "--", "packages", "device",
-                               "distribution", ":!packages/asgard/sources/test_*"])
+                               "distribution", "config", ":!packages/asgard/sources/test_*"])   # config/emulators: systems' folders
         if proc.returncode != 0:
             problems.append(f"SPEC.md names {path}, but no code uses it any more (DEV-19)")
 

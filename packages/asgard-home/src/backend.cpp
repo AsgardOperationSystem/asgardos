@@ -220,11 +220,11 @@ void Backend::scan()
                 const QFileInfo fi(file);
                 if (!exts.contains("." + fi.suffix().toLower()))
                     continue;
-                // Switch updates and DLC sit next to their game (Eden loads them from there): not games themselves.
-                // Title IDs: base ends in 000, update in 800, DLC anything else.
-                static const QRegularExpression switchExtra("\\[0100[0-9a-f]{9}(?!000\\])[0-9a-f]{3}\\]|\\[dlc",
+                // Switch and Switch 2 updates and DLC sit next to their game (Eden and Lichii load them from there): not
+                // games themselves. Title IDs (16 hex digits): base ends in 000, update in 800, DLC anything else.
+                static const QRegularExpression switchExtra("\\[[0-9a-f]{13}(?!000\\])[0-9a-f]{3}\\]|\\[dlc",
                                                             QRegularExpression::CaseInsensitiveOption);
-                if (name == "switch" && switchExtra.match(fi.fileName()).hasMatch())
+                if ((name == "switch" || name == "switch2") && switchExtra.match(fi.fileName()).hasMatch())
                     continue;
                 // 3DS DLC and update installers (.cia) get installed into Azahar's NAND/SD: not games themselves.
                 static const QRegularExpression ctrExtra("\\b(DLC|Update)\\b", QRegularExpression::CaseInsensitiveOption);

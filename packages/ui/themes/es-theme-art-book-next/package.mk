@@ -16,6 +16,8 @@ makeinstall_target() {
     cp -rf * ${INSTALL}/usr/share/themes/${PKG_NAME}
     rm -rf ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems/{artwork-circuit,artwork-classic,artwork-nintendont,artwork-noir,artwork-outline}
     sed -i '/<include name="\(noir\|nintendont\|circuit\|outline\)"/d' ${INSTALL}/usr/share/themes/${PKG_NAME}/theme.xml
+    # Asgard's Switch 2 system has no art in the theme: made from the Switch's
+    ${PKG_DIR}/scripts/switch2-art.sh ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems
     sed -i '/<\/theme>/i\
    <variables lang="zh" ifSubset="fonts:default|custom">\
       <fontBold>/usr/share/fonts/truetype/noto-cjk/NotoSansCJKsc-Regular.otf</fontBold>\

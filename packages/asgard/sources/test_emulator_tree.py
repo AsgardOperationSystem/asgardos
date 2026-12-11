@@ -70,7 +70,7 @@ assert spec_cores <= meta_cores, f"SPEC.md's cores not in the metapackage: {sort
 
 # EMU-1: a default in SPEC.md's table and docs/emulators.md's table is the one add_emu_core registers, so changing one has to
 # touch both. Package and core names differ a little: dolphin-sa-gc is dolphin-sa's, OpenBOR is openbor's.
-SYSTEMS = {"Nintendo 3DS": ["3ds"], "Nintendo Switch": ["switch"], "GameCube, Wii, Triforce": ["gamecube", "wii", "triforce"],
+SYSTEMS = {"Nintendo 3DS": ["3ds"], "Nintendo Switch": ["switch"], "Nintendo Switch 2": ["switch2"], "GameCube, Wii, Triforce": ["gamecube", "wii", "triforce"],
            "Wii U": ["wiiu"], "Nintendo DS": ["nds"], "PlayStation 2": ["ps2"], "PlayStation 3": ["ps3"], "PSP": ["psp"],
            "PS Vita": ["psvita"], "Dreamcast, Naomi, Atomiswave": ["dreamcast", "naomi", "atomiswave"], "Saturn": ["saturn"],
            "Xbox": ["xbox"], "Sega Model 3": ["segamodel3"], "Laserdisc": ["daphne"], "DOOM": ["doom"], "ScummVM": ["scummvm"],

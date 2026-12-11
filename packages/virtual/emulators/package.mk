@@ -433,6 +433,10 @@ makeinstall_target() {
   add_emu_core switch lichii lichii-sa false
   add_es_system switch
 
+  ### Nintendo Switch 2: Lichii, the one emulator here that loads its games (Switch games stay in switch)
+  add_emu_core switch2 lichii lichii-sa true
+  add_es_system switch2
+
   ### Nintendo Wii U
   add_emu_core wiiu cemu cemu-sa true
   add_es_system wiiu
