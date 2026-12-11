@@ -29,6 +29,7 @@ Item {
     readonly property bool peanuts: game.indexOf("peanuts-linux") >= 0       // a Switch game recompiled (Peanuts Native, a user port)
     readonly property bool banana: game.indexOf("banana-linux") >= 0         // a Switch 2 game run natively (Banana Native, a user port)
     readonly property bool hookshot: game.indexOf("hookshot") >= 0           // Ocarina of Time for the Switch 2 recompiled (Hookshot, a user port)
+    readonly property bool longshot: game.indexOf("longshot-game") >= 0      // the same through Longshot, Hookshot's continuation (a user port)
 
     property real openedAt: 0
     onOpenChanged: {
@@ -282,6 +283,11 @@ Item {
         { icon: "list", title: "Hookshot menu", sub: "Opens on the top screen", run: () => resume(["F1"]) },
         { icon: "gear", title: "Hookshot", sub: "Frame rate, resolution, detail", page: hookshotPage,
           note: "Applies when you leave · Saved for this game" }
+    ], null, quitGame) : longshot ? withExit([
+        // Longshot's own menu: F1 opens it (F1 always does); the pad's Home is this menu (longshot.sh sets its Controller
+        // menu button to None at every start).
+        { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
+        { icon: "list", title: "Longshot menu", sub: "Opens on the top screen", run: () => resume(["F1"]) }
     ], null, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }
     ], null, quitGame)

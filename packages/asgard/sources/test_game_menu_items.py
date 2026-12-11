@@ -25,7 +25,7 @@ const backend = { retroarch: log("ra"), gameKeys: log("key"), padChord: log("cho
 function menuFor(game, launched) {
     const lichii = game.includes("lichii"), azahar = game.includes("azahar") || game.includes("azahar-rf"), eden = game.includes("eden") || lichii, edenDuo = game.includes("eden-duo-cli"), retroarch = game.includes("retroarch"),
           steam = game.includes("steam"), wwhd = game.includes("wwhd"), gbaDs = game.includes("gba-ds"),
-          pocketNative = game.includes("pocket-native"), peanuts = game.includes("peanuts-linux"), banana = game.includes("banana-linux"), hookshot = game.includes("hookshot")
+          pocketNative = game.includes("pocket-native"), peanuts = game.includes("peanuts-linux"), banana = game.includes("banana-linux"), hookshot = game.includes("hookshot"), longshot = game.includes("longshot-game")
     const peanutsPage = () => []   // its rows: test_game_menu_peanuts.py
     const bananaPage = () => []   // its rows: test_game_menu_banana.py
     const hookshotPage = () => []   // its rows: test_game_menu_hookshot.py
@@ -43,7 +43,7 @@ function menuFor(game, launched) {
     return show(items)
 }
 const out = {}
-for (const g of ["azahar", "azahar-rf", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "peanuts-linux", "banana-linux", "hookshot", "melonds", "lichii"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
+for (const g of ["azahar", "azahar-rf", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "peanuts-linux", "banana-linux", "hookshot", "longshot-game", "melonds", "lichii"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
 out.tool = menuFor([], {})
 console.log(JSON.stringify(out))
 """ % (resume, list_src)
@@ -76,7 +76,8 @@ OWN = {"retroarch": {"RetroArch menu", "Quick save", "Quick load", "Screenshot",
        "pocket-native": {"Pocket Native menu"},
        "peanuts-linux": {"Peanuts Native"},
        "banana-linux": {"Banana Native"},
-       "hookshot": {"Hookshot", "Hookshot menu"}}
+       "hookshot": {"Hookshot", "Hookshot menu"},
+       "longshot-game": {"Longshot menu"}}
 for name, items in OWN.items():
     assert items <= titles(name), (name, items - titles(name))
 assert not any(items <= titles("melonds") for items in OWN.values())
@@ -110,6 +111,7 @@ sends("steam", "Steam overlay", ["chord", ["Gamepad:Button:Guide"]])
 sends("steam", "Quick Access", ["chord", ["Gamepad:Button:QuickAccess"]])
 sends("wwhd", "Wind Waker HD settings", ["key", "F1"])
 sends("hookshot", "Hookshot menu", ["key", "F1"])                  # its own menu (F1 in every Menu shortcut choice)
+sends("longshot-game", "Longshot menu", ["key", "F1"])             # its own menu (F1 always opens it)
 sends("gba-ds", "GBA DS menu", ["key", "F1"])                       # its Home, as a key (patch 0001)
 sends("gba-ds", "Quick save", ["key", "F1+S"])                      # Home+R
 sends("gba-ds", "Quick load", ["key", "F1+A"])                      # Home+L
