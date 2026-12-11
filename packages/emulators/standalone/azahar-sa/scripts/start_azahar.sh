@@ -4,7 +4,9 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 . /etc/profile
-set_kill set "-9 azahar"
+# AZAHAR_NAME: the build this runs, its binary and config folder: azahar, or azahar-rf (start_azahar-rf.sh)
+AZ=${AZAHAR_NAME:-azahar}
+set_kill set "-9 ${AZ}"
 
 # Load gptokeyb support files
 control-gen_init.sh
@@ -12,8 +14,8 @@ source /storage/.config/gptokeyb/control.ini
 get_controls
 
 # Filesystem vars
-IMMUTABLE_CONF_DIR="/usr/config/azahar"
-CONF_DIR="/storage/.config/azahar"
+IMMUTABLE_CONF_DIR="/usr/config/${AZ}"
+CONF_DIR="/storage/.config/${AZ}"
 CONF_FILE="${CONF_DIR}/qt-config.ini"
 ROMS_DIR="/storage/roms/3ds"
 SAVESTATES_DIR="/storage/roms/savestates/3ds"
@@ -76,7 +78,7 @@ SIMULATE_3DS_GPU_TIMINGS=$(get_setting simulate_3ds_gpu_timings "${PLATFORM}" "$
 SIMULATE_HEADPHONES_PLUGGED=$(get_setting simulate_headphones_plugged "${PLATFORM}" "${GAME}")
 CUSTOM_TEXTURES=$(get_setting custom_textures "${PLATFORM}" "${GAME}")
 # Screen filter (VID-1): the game's, the system's, Settings > Display's, else bilinear
-/usr/share/asgard/asgard-screen-filter.sh apply azahar "${PLATFORM}" "${GAME}"
+/usr/share/asgard/asgard-screen-filter.sh apply "${AZ}" "${PLATFORM}" "${GAME}"
 
 #Set the cores to use
 CORES=$(get_setting "cores" "${PLATFORM}" "${GAME}")
@@ -266,6 +268,8 @@ esac
 # Video Backend - default to Vulkan
 sed -i '/^graphics_api\\default=/c\graphics_api\\default=false' ${CONF_FILE}
 
+# Azahar RF is built without OpenGL (azahar-rf-sa): Vulkan, whatever the system's setting says
+[ "${AZ}" = azahar-rf ] && RENDERER=2
 case "${RENDERER}" in
   1) sed -i '/^graphics_api=/c\graphics_api=1' ${CONF_FILE};;
   *) sed -i '/^graphics_api=/c\graphics_api=2' ${CONF_FILE};;
@@ -302,17 +306,17 @@ case ${HW_DEVICE} in
     ;;
 esac
 
-rm -rf /storage/.local/share/azahar
-ln -sf ${CONF_DIR} /storage/.local/share/azahar
+rm -rf /storage/.local/share/${AZ}
+ln -sf ${CONF_DIR} /storage/.local/share/${AZ}
 
 # Run Azahar Emulator
 if [ "${EMOUSE}" = "0" ]; then
   # Use base gptk file
-  ${GPTOKEYB} azahar -c ${CONF_DIR}/azahar.gptk &
+  ${GPTOKEYB} ${AZ} -c ${CONF_DIR}/azahar.gptk &
 else
   # Combine base gptk file with mouse control gptk file, inserting line break in between
-  cat ${CONF_DIR}/azahar.gptk <(echo) ${CONF_DIR}/azahar_mouse_addon.gptk > /tmp/azahar.gptk
-  ${GPTOKEYB} azahar -c /tmp/azahar.gptk &
+  cat ${CONF_DIR}/azahar.gptk <(echo) ${CONF_DIR}/azahar_mouse_addon.gptk > /tmp/${AZ}.gptk
+  ${GPTOKEYB} ${AZ} -c /tmp/${AZ}.gptk &
 fi
 
 # Force 60 Hz: the top screen at the bottom one's 60 Hz while the game runs. At 120 Hz Azahar's two vsynced windows
@@ -321,6 +325,6 @@ fi
 FORCE60=$(get_setting force_60_hz "${PLATFORM}" "${GAME}")
 [ "${FORCE60}" = "1" ] && swaymsg output DSI-2 mode 1080x1920@60Hz >/dev/null
 
-${EMUPERF} /usr/bin/azahar "${1}"
+${EMUPERF} /usr/bin/${AZ} "${1}"
 [ "${FORCE60}" = "1" ] && swaymsg output DSI-2 mode "1080x1920@$(get_setting asgard.refresh | grep . || echo 120)Hz" >/dev/null
 kill -9 $(pidof gptokeyb)

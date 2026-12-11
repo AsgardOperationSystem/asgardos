@@ -20,6 +20,7 @@ Exceptions:
 | Emulator | Package | Ours | Latest upstream | Gap |
 |---|---|---|---|---|
 | Azahar | `azahar-sa` | 2127.1 (checked on a Thor 2026-11-30) | 2127.1 (2026-11-29) | ✅ current |
+| Azahar RF | `azahar-rf-sa` | experimental b36570a5ad (2026-12; from rfandango/azahar-rf) | b36570a5a-rc | ✅ the branch's tip |
 | Eden | `eden-sa` | nightly v1795656132.1cd2ecd562 (2026-11-26; checked on a Thor 2026-11-30) | v0.2.1 (2026-06-01) is still the latest release | ✅ newer than the release; Eden Duo 1.4.1's base |
 | Eden Duo | `eden-duo-sa` | 1.4.1 (checked on a Thor 2026-11-30) | v1.4.1 (2026-11-27) | ✅ |
 | Lichii | `lichii-sa` | nx2 39bcd3604d (2026-12-07; from our fork) | build-457 (2026-12-01); nx2 moves daily | ✅ newer than the release |

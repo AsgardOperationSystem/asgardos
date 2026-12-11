@@ -396,7 +396,7 @@ Asgard's reason to exist is playing games, so the image ships every ROCKNIX syst
 
 | System | Packages |
 |---|---|
-| Nintendo 3DS | **azahar-sa** |
+| Nintendo 3DS | **azahar-sa**, azahar-rf-sa |
 | Nintendo Switch | **eden-sa**, eden-duo-sa, lichii-sa |
 | GameCube, Wii, Triforce | **dolphin-sa** |
 | Wii U | **cemu-sa** |

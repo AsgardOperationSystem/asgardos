@@ -687,8 +687,9 @@ void Backend::command(const QString &cmd)
 bool Backend::togglePause()
 {
     const QStringList names = runningGame();
-    // Eden Duo's eden-cli: its F4 is Asgard's (eden-duo-sa patch 0005). Lichii (an Eden fork) keeps Eden's F4.
-    if (names.contains("azahar") || names.contains("eden") || names.contains("eden-duo-cli") || names.contains("lichii")) {
+    // Eden Duo's eden-cli: its F4 is Asgard's (eden-duo-sa patch 0005). Lichii (an Eden fork) keeps Eden's F4, Azahar RF
+    // (an Azahar fork) Azahar's.
+    if (names.contains("azahar") || names.contains("azahar-rf") || names.contains("eden") || names.contains("eden-duo-cli") || names.contains("lichii")) {
         gameKeys("F4");      // pause / unpause (Azahar and Eden keep running when they lose focus)
         return true;
     }

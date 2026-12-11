@@ -108,8 +108,8 @@ def container(system, rom, emulator, core):
         return [(e(f"{S}/.local/share/scummvm/saves"), r".", "file")]
     if emulator in ("gzdoom", "lzdoom"):
         return [(e(f"{S}/roms/gzdoom"), r"\.zds$", "file")]
-    if emulator in ("azahar", "eden", "eden-duo", "lichii"):    # a game whose title ID isn't read: every title's
-        if emulator == "azahar":
+    if emulator in ("azahar", "azahar-rf", "eden", "eden-duo", "lichii"):    # a title ID not read: every title's
+        if emulator.startswith("azahar"):
             return [(e(f"{S}/roms/3ds/azahar/sdmc/Nintendo 3DS") + "/*/*/title/00040000", r".", "dir")]
         data = f"{S}/.local/share/" + ("lichii" if emulator == "lichii" else "eden")
         return [(e(data + "/nand/user/save/0000000000000000") + "/*", r".", "dir")]
@@ -205,7 +205,7 @@ def saves_spec(system, rom, emulator, core):
         return [(cfg + "/NVRAM", "^" + base + r"\.nv$", "file"), (cfg + "/Saves", "^" + base + r"\.st\d$", "file")], None
     if emulator.lower() == "openbor":
         return [(glob.escape(f"{STORAGE}/openbor/Saves"), "^" + base + r"\.", "file")], None
-    if emulator == "azahar":
+    if emulator in ("azahar", "azahar-rf"):     # Azahar RF plays from Azahar's sdmc and states
         tid = cheats().title_id_3ds(rom)
         if not tid:
             return container(system, rom, emulator, core), None

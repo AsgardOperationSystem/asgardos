@@ -12,6 +12,8 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 menu = open(os.path.join(HERE, "../../asgard-home/src/qml/GameMenu.qml")).read()
 list_src = re.search(r"    function withExit.*?(?=    property var group: null)", menu, re.S).group(0)
+# the stub's flags are GameMenu.qml's
+assert 'property bool azahar: game.indexOf("azahar") >= 0 || game.indexOf("azahar-rf") >= 0' in menu
 list_src = re.sub(r"^    readonly property var (\w+): ", r"const \1 = ", list_src, flags=re.M)
 resume = "\n".join(re.search(r"^    function " + f + r"\(.*?^    }", menu, re.M | re.S).group(0) for f in ("resume", "raResume"))
 
@@ -21,7 +23,7 @@ const log = name => (...args) => { sent.push([name, ...args]) }
 const backend = { retroarch: log("ra"), gameKeys: log("key"), padChord: log("chord"), quitGame: log("quit"), shell: log("shell"),
                   toBackground: log("background"), set gameMenu(v) { sent.push(["menu", v]) } }
 function menuFor(game, launched) {
-    const lichii = game.includes("lichii"), azahar = game.includes("azahar"), eden = game.includes("eden") || lichii, edenDuo = game.includes("eden-duo-cli"), retroarch = game.includes("retroarch"),
+    const lichii = game.includes("lichii"), azahar = game.includes("azahar") || game.includes("azahar-rf"), eden = game.includes("eden") || lichii, edenDuo = game.includes("eden-duo-cli"), retroarch = game.includes("retroarch"),
           steam = game.includes("steam"), wwhd = game.includes("wwhd"), gbaDs = game.includes("gba-ds"),
           pocketNative = game.includes("pocket-native"), peanuts = game.includes("peanuts-linux"), banana = game.includes("banana-linux"), hookshot = game.includes("hookshot")
     const peanutsPage = () => []   // its rows: test_game_menu_peanuts.py
@@ -41,7 +43,7 @@ function menuFor(game, launched) {
     return show(items)
 }
 const out = {}
-for (const g of ["azahar", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "peanuts-linux", "banana-linux", "hookshot", "melonds", "lichii"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
+for (const g of ["azahar", "azahar-rf", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "peanuts-linux", "banana-linux", "hookshot", "melonds", "lichii"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
 out.tool = menuFor([], {})
 console.log(JSON.stringify(out))
 """ % (resume, list_src)
@@ -65,6 +67,7 @@ def titles(name):
 # MENU-2: each one's own items
 OWN = {"retroarch": {"RetroArch menu", "Quick save", "Quick load", "Screenshot", "Restart"},
        "azahar": {"Quick save", "Quick load", "Swap screens", "Change layout", "Screenshot", "Restart"},
+       "azahar-rf": {"Quick save", "Quick load", "Swap screens", "Change layout", "Screenshot", "Restart"},   # Azahar's keys
        "eden": {"Docked mode", "Speed limit", "Performance overlay", "Screenshot", "Restart"},
        "lichii": {"Docked mode", "Speed limit", "Performance overlay", "Screenshot", "Restart"},   # an Eden fork, Eden's keys
        "steam": {"Steam overlay", "Quick Access"},
@@ -125,6 +128,7 @@ for name in menus:
     sends(name, "Back to Home", ["background"])
     assert ["quit", True] in tile(name, "Quit and save log")["sent"]
 sends("azahar", "Resume", ["key", "F4"])
+sends("azahar-rf", "Resume", ["key", "F4"])
 sends("eden", "Resume", ["key", "F4"])
 sends("lichii", "Resume", ["key", "F4"])
 sends("eden-duo-cli", "Resume", ["key", "F4"])                              # Eden Duo: its kill-data name isn't "eden"
@@ -137,7 +141,7 @@ assert re.search(r'cmd == "menu" && playing\(\).*?if \(!togglePause\(\) && open\
                  backend, re.S)
 assert re.search(r'void Backend::setGameMenu\(bool on\)\n\{.*?if \(!on\)\s*freezeGame\(false\);.*?m_gameMenu = on;', backend, re.S)
 pause = re.search(r"bool Backend::togglePause\(\)\n\{.*?\n\}", backend, re.S).group(0)
-assert re.search(r'"azahar".*"eden".*"eden-duo-cli".*"lichii".*gameKeys\("F4"\)', pause, re.S) and 'retroarch("PAUSE_TOGGLE")' in pause
+assert re.search(r'"azahar".*"azahar-rf".*"eden".*"eden-duo-cli".*"lichii".*gameKeys\("F4"\)', pause, re.S) and 'retroarch("PAUSE_TOGGLE")' in pause
 
 # SND-7: every menu, a tool's too, has Sound
 for name in menus:

@@ -1357,7 +1357,7 @@ class DuckStation:
 MEDNAFEN_MARK = "Asgard cheats: written at launch from the game's Cheats list"
 
 
-BACKENDS = {"retroarch": RetroArch(), "azahar": Azahar(), "ppsspp": PPSSPP(), "melonds": MelonDS(),
+BACKENDS = {"retroarch": RetroArch(), "azahar": Azahar(), "azahar-rf": Azahar(), "ppsspp": PPSSPP(), "melonds": MelonDS(),
             "eden": Eden(), "eden-duo": Eden(), "lichii": Eden(LICHII_LOAD), "dolphin": Dolphin(), "armsx2": ARMSX2(), "aethersx2": AetherSX2(),
             "mednafen": Mednafen(), "flycast": Flycast(),
             "mupen64plus": Mupen64Plus(), "drastic": DraStic(),

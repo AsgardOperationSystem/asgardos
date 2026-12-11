@@ -105,11 +105,11 @@ apply() {   # apply <emulator> <system> <game>
       case "$f" in nearest) n=0 ;; sharp) n=5 ;; esac
       ini_set "${ROOT}/storage/.config/dolphin-emu/GFX.ini" Enhancements OutputResampling "$n" " = "
       ;;
-    azahar)   # [Layout] filter_mode: linear or nearest, for the screens' layout (texture_filter is the game's)
+    azahar|azahar-rf)   # [Layout] filter_mode: linear or nearest, for the screens' layout (texture_filter is the game's)
       local b=true
       [ "$f" = nearest ] && b=false
-      ini_set "${ROOT}/storage/.config/azahar/qt-config.ini" Layout 'filter_mode\default' false
-      ini_set "${ROOT}/storage/.config/azahar/qt-config.ini" Layout filter_mode "$b"
+      ini_set "${ROOT}/storage/.config/$1/qt-config.ini" Layout 'filter_mode\default' false   # Azahar RF: its own config
+      ini_set "${ROOT}/storage/.config/$1/qt-config.ini" Layout filter_mode "$b"
       ;;
     rpcs3)   # YAML, under Video: the line ships in its config
       local m=Bilinear

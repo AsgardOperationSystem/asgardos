@@ -114,6 +114,11 @@ with tempfile.TemporaryDirectory() as tmp:
     text = open(out).read()
     assert "[Always max health]\n*citra_enabled\nDA000000 0058799A" in text
     assert "[500 Rupees]\n1050AF88 000001F4" in text and text.count("*citra_enabled") == 1
+    rf = ("3ds", rom, "azahar-rf", "azahar-rf-sa")        # Azahar RF: the same choices, the same file (its cheats link to Azahar's)
+    assert [c["on"] for c in run(env, "list", *rf)["cheats"]] == [False, True]
+    os.remove(out)
+    run(env, "apply", *rf)
+    assert open(out).read() == text
     run(env, "set", *az, "Always max health", "off")
     run(env, "apply", *az)
     assert not os.path.exists(out)

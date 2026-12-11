@@ -1,0 +1,21 @@
+From: Asgard OS
+Subject: [PATCH] core: include nce_support.h outside Android
+
+System::Shutdown asks Core::NCE::NativeExecutionWanted() on every platform, and nce_support.cpp is
+built on every platform, but core.cpp includes its header only with CITRA_NCE (Android on arm64), so
+a Linux build fails. Include it always.
+---
+--- a/src/core/core.cpp	2026-12-11 09:33:18.957698831 +0200
++++ b/src/core/core.cpp	2026-12-11 09:33:18.980183767 +0200
+@@ -27,10 +27,10 @@
+ #include "core/hle/service/cam/cam.h"
+ #include "core/hle/service/hid/hid.h"
+ #include "core/hle/service/ir/ir_user.h"
++#include "core/arm/nce/nce_support.h"   // built everywhere: whether native execution is wanted
+ #ifdef CITRA_NCE
+ #include "core/arm/nce/arm_nce.h"
+ #include "core/arm/nce/nce_session.h"
+-#include "core/arm/nce/nce_support.h"
+ #endif
+ #if CITRA_ARCH(x86_64) || CITRA_ARCH(arm64)
+ #include "core/arm/dynarmic/arm_dynarmic.h"

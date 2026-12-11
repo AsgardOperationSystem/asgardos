@@ -73,6 +73,8 @@ with tempfile.TemporaryDirectory() as root:
          {"nearest": "OutputResampling = 0", "bilinear": "OutputResampling = 1", "sharp": "OutputResampling = 5"}),
         ("azahar", f"{S}/azahar/qt-config.ini", "Layout",
          {"nearest": "filter_mode=false", "bilinear": "filter_mode=true"}),
+        ("azahar-rf", f"{S}/azahar-rf/qt-config.ini", "Layout",
+         {"nearest": "filter_mode=false", "bilinear": "filter_mode=true"}),
         ("xemu", f"{S}/xemu/xemu.toml", "display", {"nearest": "filtering = 'nearest'", "bilinear": "filtering = 'linear'"}),
         ("ppsspp", f"{S}/ppsspp/PSP/SYSTEM/ppsspp.ini", "DisplayLayout.Landscape",
          {"nearest": "BufferFiltering = 2", "bilinear": "BufferFiltering = 1"}),
@@ -121,7 +123,7 @@ STARTS = {"eden": ["eden-sa/scripts/start_eden.sh"], "eden-duo": ["eden-duo-sa/s
           "armsx2": ["armsx2-sa/scripts/start_armsx2.sh"], "aethersx2": ["aethersx2-sa/scripts/start_aethersx2.sh"],
           "flycast": ["flycast-sa/scripts/start_flycast.sh"],
           "dolphin": ["dolphin-sa/scripts/start_dolphin_gc.sh", "dolphin-sa/scripts/start_dolphin_wii.sh"],
-          "azahar": ["azahar-sa/scripts/start_azahar.sh"], "rpcs3": ["rpcs3-sa/scripts/start_rpcs3.sh"],
+          "azahar": ["azahar-sa/scripts/start_azahar.sh"], "azahar-rf": ["azahar-sa/scripts/start_azahar.sh"], "rpcs3": ["rpcs3-sa/scripts/start_rpcs3.sh"],
           "xemu": ["xemu-sa/scripts/start_xemu.sh"], "ppsspp": ["ppsspp-sa/scripts/start_ppsspp.sh"],
           "nanoboyadvance": ["nanoboyadvance-sa/scripts/start_nanoboyadvance.sh"],
           "melonds": ["melonds-sa/scripts/start_melonds.sh"], "vita3k": ["vita3k-sa/scripts/start_vita3k.sh"],
@@ -146,7 +148,12 @@ assert known == set(STARTS) | {"cemu", "scummvm-sa"}, known
 for emu, starts in STARTS.items():
     for start in starts:
         text = open(os.path.join(HERE, "..", "..", "emulators", "standalone", start)).read()
-        assert re.search(rf'asgard-screen-filter\.sh apply {emu} "\$\{{?(PLATFORM|2)\}}?" "\$\{{(GAME|ROMNAME|1##\*/)\}}"', text), start
+        # Azahar's script serves Azahar RF too: it applies "${AZ}", Azahar RF's start script setting AZAHAR_NAME
+        name = r'"\$\{AZ\}"' if emu.startswith("azahar") else emu
+        assert re.search(rf'asgard-screen-filter\.sh apply {name} "\$\{{?(PLATFORM|2)\}}?" "\$\{{(GAME|ROMNAME|1##\*/)\}}"', text), start
+az = os.path.join(HERE, "..", "..", "emulators", "standalone")
+assert 'AZ=${AZAHAR_NAME:-azahar}' in open(f"{az}/azahar-sa/scripts/start_azahar.sh").read()
+assert re.search(r"^AZAHAR_NAME=azahar-rf exec /usr/bin/start_azahar\.sh", open(f"{az}/azahar-rf-sa/scripts/start_azahar-rf.sh").read(), re.M)
 ts = open(os.path.join(HERE, "thor_settings.py")).read()
 listed = set(re.findall(r'"([a-z0-9-]+)": \[(?:NEAREST|BILINEAR)', ts))
 assert listed == known | set(OTHER), (listed, known | set(OTHER))

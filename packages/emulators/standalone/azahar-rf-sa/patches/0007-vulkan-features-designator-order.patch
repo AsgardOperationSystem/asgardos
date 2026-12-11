@@ -1,0 +1,28 @@
+From: Asgard OS
+Subject: [PATCH] vulkan: device features in declaration order, for GCC
+
+The fork sets textureCompressionETC2 and pipelineStatisticsQuery after shaderClipDistance in a designated
+initializer of vk::PhysicalDeviceFeatures. Clang (Android's compiler) accepts designators out of order; GCC
+requires the declaration order. Both come right after samplerAnisotropy.
+---
+--- a/src/video_core/renderer_vulkan/vk_instance.cpp	2026-12-11 09:19:53.616349381 +0200
++++ b/src/video_core/renderer_vulkan/vk_instance.cpp	2026-12-11 09:19:53.629959451 +0200
+@@ -634,15 +634,15 @@
+                 .sampleRateShading = features.sampleRateShading,
+                 .logicOp = features.logicOp,
+                 .samplerAnisotropy = features.samplerAnisotropy,
+-                .fragmentStoresAndAtomics = features.fragmentStoresAndAtomics,
+-                .shaderStorageImageMultisample = features.shaderStorageImageMultisample,
+-                .shaderClipDistance = features.shaderClipDistance,
+                 // ETC1 textures kept in their blocks (Instance::GetEtcBlockTraits)
+                 .textureCompressionETC2 = features.textureCompressionETC2,
+ #ifdef CITRA_ENABLE_TRACE_MARKERS
+                 // Measuring: how often the pixels of a render pass are shaded (GpuPassMeter)
+                 .pipelineStatisticsQuery = features.pipelineStatisticsQuery,
+ #endif
++                .fragmentStoresAndAtomics = features.fragmentStoresAndAtomics,
++                .shaderStorageImageMultisample = features.shaderStorageImageMultisample,
++                .shaderClipDistance = features.shaderClipDistance,
+             },
+         },
+         vk::PhysicalDevicePortabilitySubsetFeaturesKHR{},

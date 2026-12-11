@@ -17,7 +17,7 @@ Item {
     property bool peanutsChanged: false      // a Peanuts Native row changed: handed to the running game the same way
     property bool bananaChanged: false       // a Banana Native row changed: the same, through banana.sh
     property bool hookshotChanged: false     // a Hookshot row changed: the same, through hookshot.sh
-    readonly property bool azahar: game.indexOf("azahar") >= 0
+    readonly property bool azahar: game.indexOf("azahar") >= 0 || game.indexOf("azahar-rf") >= 0   // Azahar RF: Azahar's hotkeys
     readonly property bool lichii: game.indexOf("lichii") >= 0   // an Eden fork: Eden's hotkeys, so Eden's items
     readonly property bool eden: game.indexOf("eden") >= 0 || lichii
     readonly property bool edenDuo: game.indexOf("eden-duo-cli") >= 0   // pause (F4) only: eden-cli has none of Eden's other keys

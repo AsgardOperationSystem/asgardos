@@ -208,6 +208,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not os.path.exists(f"{sd}/00055d00") and not os.path.exists(f"{st}/roms/savestates/3ds/0004000000055D00.01.cst")
     run(env, "restore", "3ds", cci)
     assert read(f"{sd}/00055d00/data/00000001/main") == "p1 3ds"
+    rf = ("3ds", cci, "azahar-rf", "")          # Azahar RF plays from Azahar's sdmc and states: the same swap
+    run(env, "apply", *rf, os.getpid())
+    assert not os.path.exists(f"{sd}/00055d00") and not os.path.exists(f"{st}/roms/savestates/3ds/0004000000055D00.01.cst")
+    run(env, "restore", "3ds", cci)
+    assert read(f"{sd}/00055d00/data/00000001/main") == "p1 3ds"
 
     # PSP: a save folder only with its PARAM.SFO, so a ROM folder named after the disc ID never moves
     write(f"{st}/roms/psp/PSP/SAVEDATA/ULUS10041DATA00/PARAM.SFO", "p1 psp")

@@ -137,7 +137,7 @@ SCREEN_FILTERS = {"eden": [NEAREST, BILINEAR, FSR], "eden-duo": [NEAREST, BILINE
                   "lichii": [NEAREST, BILINEAR, FSR],
                   "armsx2": [NEAREST, BILINEAR, SHARP], "aethersx2": [NEAREST, BILINEAR],
                   "flycast": [NEAREST, BILINEAR], "dolphin": [BILINEAR, SHARP],   # Dolphin has no nearest
-                  "azahar": [NEAREST, BILINEAR], "rpcs3": [NEAREST, BILINEAR, FSR], "xemu": [NEAREST, BILINEAR],
+                  "azahar": [NEAREST, BILINEAR], "azahar-rf": [NEAREST, BILINEAR], "rpcs3": [NEAREST, BILINEAR, FSR], "xemu": [NEAREST, BILINEAR],
                   "ppsspp": [NEAREST, BILINEAR], "nanoboyadvance": [NEAREST, BILINEAR],
                   "retroarch": [NEAREST, BILINEAR], "melonds": [NEAREST, BILINEAR], "dsperate": [NEAREST, BILINEAR],
                   "vita3k": [NEAREST, BILINEAR, FSR], "cemu": [NEAREST, BILINEAR], "mupen64plus": [NEAREST, BILINEAR],
@@ -366,6 +366,9 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
           "gpu accuracy": "GPU accuracy", "shader jit": "Shader JIT (CPU vertex shaders)", "astc decoding": "ASTC texture decoding",
           "wii pointer": "Wii pointer (right stick)",
           "async gpu emulation": "Asynchronous GPU emulation", "flush gpu caches": "Flush GPU caches (stray pixels)",
+          "frame rate mod": "Frame rate mod (built-in)", "wide top screen": "16:9 top screen",
+          "stand in shaders": "Stand-in shaders", "high detail models": "High detail models",
+          "upscale bottom screen": "Upscale bottom screen",
           "force 60 hz": "Force 60 Hz (top screen)", "gpu driver": "GPU driver (Vulkan)", "gl driver": "OpenGL driver",
           "cpu cap little": "Little core (A510)", "cpu cap mid": "Big cores (A715/A710)",
           "cpu cap prime": "Prime core (X3)", "gpu cap": "GPU (Adreno 740)",

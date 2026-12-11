@@ -80,6 +80,7 @@ Status (2026-10-26, from each emulator's source; the sleep test on the device is
 | Lichii (an Eden fork) | ARM counter (keeps running) | Eden's patch 0002 applied (lichii-sa) | F4 |
 | ARMSX2 | ARM counter (keeps running) | skips whole missed frames: OK | none bound (TogglePause unset) |
 | Azahar | emulated cycles + wall clock | limiter error clamped to ±25 ms: OK | F4 |
+| Azahar RF (an Azahar fork) | as Azahar | as Azahar | F4 |
 | Dolphin (NoGUI, Wayland) | steady_clock | stops in sleep; 100 ms max fallback: OK | none (NoGUI Wayland has no pause) |
 | melonDS | SDL performance counter | stops in sleep; ±1 frame clamp: OK | unbound (`HKKey_Pause=-1`) |
 | RetroArch | CLOCK_MONOTONIC, audio, vsync | OK | `PAUSE_TOGGLE` command |
