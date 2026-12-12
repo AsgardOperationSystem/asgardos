@@ -14,10 +14,7 @@ PKG_TOOLCHAIN="make"
 makeinstall_target() {
   mkdir -p ${INSTALL}/usr/bin
   cp -rf ${PKG_BUILD}/wvkbd-mobintl ${INSTALL}/usr/bin
-  cp -rf ${PKG_DIR}/sources/* ${INSTALL}/usr/bin
   chmod 0755 ${INSTALL}/usr/bin/*
 }
-
-post_install() {
-  enable_service touchkeyboard.service
-}
+# Only the binary, which Heroic's sign-in and qterminal.sh start themselves: no always-running keyboard
+# service. Asgard's text input is Asgard Home's keyboard (asgard-osk); wvkbd's surface takes no touch on the Thor.
