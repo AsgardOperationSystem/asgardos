@@ -42,7 +42,7 @@ bottom_refresh asgard.refresh_bottom 120
 bottom_brightness display.brightness 50
 bottom_warmth asgard.warmth.bottom 0
 bottom_tint asgard.tint.bottom 3
-bottom_contrast asgard.contrast.bottom 3"
+bottom_contrast asgard.contrast.bottom 0"
 
 # system.cfg key=value; an empty value removes the key (set_setting "" leaves the old line, which still wins).
 setkey() { local cfg=/storage/.config/system/configs/system.cfg; sed -i "/^${1//./\\.}=/d" $cfg; [ -n "$2" ] && echo "$1=$2" >> $cfg; }

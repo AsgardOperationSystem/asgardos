@@ -1,10 +1,10 @@
 // asgard-gamma: per-screen white balance through the DPU's gamma tables (wlr-gamma-control). The two Thor panels'
 // whites differ; this holds a ramp per output for as long as it runs (sway drops a ramp when its client exits).
 // Settings (system.cfg): asgard.warmth.top|bottom and asgard.tint.top|bottom, -10..10, 0 = the panel's own.
-// Bottom defaults (unset keys): tint +3, contrast +3 (exponent 1.3), chosen by eye on the Thor (2026-10-29) with
-// Ultra Black on or off. Measured references (webcam): tint +10 (green x0.80) matched the top's white within ~1 % at
-// 50 % brightness; contrast +10 (exponent 2.0) put the bottom on the top's curve with Ultra Black on (grey 128 at
-// ~20 % of white, sRGB's ~22 %), +6 with it off. +3 keeps more shadow detail than either.
+// Bottom defaults (unset keys): tint +3, chosen by eye on the Thor (2026-10-29); contrast 0. Measured references
+// (webcam): tint +10 (green x0.80) matched the top's white within ~1 % at 50 % brightness. Contrast defaulted to +3
+// until 2026-12-13, when a colorimeter showed the bottom panel's own curve is already gamma 2.2 at 60 Hz (as is the
+// top's with Ultra Black off): +3 (exponent 1.3) made it ~2.9 and darkened every mid tone.
 // SIGHUP re-reads them. Gains only ever lower a channel, so nothing clips.
 // A running game's own values are in /run/asgard-screen-override.cfg (asgard-perf-profile.sh), and win over system.cfg.
 #define _GNU_SOURCE
@@ -82,7 +82,7 @@ static void apply(struct out *o)
 	snprintf(kc, sizeof kc, "asgard.contrast.%s", which);
 	int bottom = !strcmp(which, "bottom");
 	gains(cfg_int(kw, 0), cfg_int(kt, bottom ? 3 : 0), g);
-	double e = exponent(cfg_int(kc, bottom ? 3 : 0));
+	double e = exponent(cfg_int(kc, 0));
 
 	size_t len = o->size * 3 * sizeof(uint16_t);
 	int fd = memfd_create("asgard-gamma", MFD_CLOEXEC);

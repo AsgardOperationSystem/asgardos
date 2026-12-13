@@ -124,7 +124,7 @@ OS_KEYS = {"sleep wifi": ("asgard.sleep_wifi", "on"), "sleep bt": ("asgard.sleep
            "top contrast": ("asgard.contrast.top", "0"), "top ultra black": ("asgard.ultra_black", "1"),
            "bottom refresh": ("asgard.refresh_bottom", "120"), "bottom brightness": ("display.brightness", "50"),
            "bottom warmth": ("asgard.warmth.bottom", "0"), "bottom tint": ("asgard.tint.bottom", "3"),
-           "bottom contrast": ("asgard.contrast.bottom", "3"),
+           "bottom contrast": ("asgard.contrast.bottom", "0"),
            # GPU-4: Settings > Performance's drivers for every game. "": none chosen, the image's (default_label).
            "gpu driver": ("asgard.gpu_driver", ""), "gl driver": ("asgard.gl_driver", ""),
            "screen filter": ("asgard.screen_filter", "bilinear")}   # VID-1: Settings > Display

@@ -165,7 +165,7 @@ Item {
     function wbSteps(neg, pos) {
         return Array.from({ length: 21 }, (_, i) => i - 10).map(v => [v === 0 ? "Neutral" : Math.abs(v) + " " + (v < 0 ? neg : pos), "" + v])
     }
-    // dflt: asgard-gamma's own default for an unset key (bottom tint and contrast +3, chosen by eye)
+    // dflt: asgard-gamma's own default for an unset key (bottom tint +3, chosen by eye)
     function wbRow(screen, which, title, neg, pos, dflt) {
         return choice("display", title, "Match the two screens", "asgard." + which + "." + screen,
                       dflt || "0", wbSteps(neg, pos), () => backend.shell("kill -HUP $(pidof asgard-gamma)"))
@@ -194,7 +194,7 @@ Item {
                  choice("display", "Refresh rate", "120 Hz is smoother, 60 Hz saves battery", "asgard.refresh_bottom",
                         "120", [["120 Hz", "120"], ["60 Hz", "60"]], v => backend.shell("swaymsg output DSI-1 mode 1080x1240@" + v + "Hz"))],
                 [wbRow("bottom", "warmth", "Warmth", "cooler", "warmer"), wbRow("bottom", "tint", "Tint", "greener", "pinker", "3"),
-                 wbRow("bottom", "contrast", "Contrast", "softer", "punchier", "3")],
+                 wbRow("bottom", "contrast", "Contrast", "softer", "punchier")],
                 // ROCKNIX's own switch (vertical-check): "vc" starts the save-state / brightness controls on the bottom
                 // screen with RetroArch games; anything else leaves that screen off.
                 [choice("gamepad", "RetroArch games", "Save-state and brightness controls in games",
