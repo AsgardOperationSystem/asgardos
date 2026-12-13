@@ -75,7 +75,7 @@ int main(void)
 		CHECK(n == 34 && !memcmp(back, stock[c], sizeof(back)), "colour %d doesn't unpack back", c);
 		CHECK(ch13726a_gamma_valid(stock[c]), "stock colour %d not valid", c);
 
-		ch13726a_gamma_scale(stock[c], c, untuned, 1000, out);
+		ch13726a_gamma_scale(stock[c], c, untuned, 1000, NULL, out);
 		CHECK(ch13726a_gamma_valid(out), "scaled colour %d not valid", c);
 		for (i = 1; i < 34; i++) {
 			int d = abs((int)out[i] - (int)fix120[c][i]);
@@ -84,12 +84,12 @@ int main(void)
 		}
 
 		/* master scales everything */
-		ch13726a_gamma_scale(stock[c], c, untuned, 500, back);
+		ch13726a_gamma_scale(stock[c], c, untuned, 500, NULL, back);
 		CHECK(abs((int)back[33] - ((int)fix120[c][33] + 1) / 2) <= 1, "colour %d master 500", c);
 		{
 			/* a factor moves its anchor tap exactly and leaves the others' anchors alone */
 			const int lift[3] = { 1000, 1000, 1100 };
-			ch13726a_gamma_scale(stock[c], c, lift, 1000, back);
+			ch13726a_gamma_scale(stock[c], c, lift, 1000, NULL, back);
 			CHECK(abs((int)back[33] - (int)(fix120[c][33] * 11 + 5) / 10) <= 1, "colour %d white +10%%", c);
 			CHECK(back[17] == out[17] && back[1] == out[1], "colour %d white factor moved taps 1/17", c);
 			CHECK(back[25] > out[25], "colour %d white factor didn't reach tap 25", c);
@@ -97,10 +97,30 @@ int main(void)
 		{
 			/* a big factor clamps at 1023, a reversed tuning still never falls */
 			const int big[3] = { 3000, 3000, 3000 }, fall[3] = { 3000, 1000, 200 };
-			ch13726a_gamma_scale(stock[c], c, big, 1000, back);
+			ch13726a_gamma_scale(stock[c], c, big, 1000, NULL, back);
 			CHECK(ch13726a_gamma_valid(back) && back[33] == 1023, "colour %d clamp", c);
-			ch13726a_gamma_scale(stock[c], c, fall, 1000, back);
+			ch13726a_gamma_scale(stock[c], c, fall, 1000, NULL, back);
 			CHECK(ch13726a_gamma_valid(back), "colour %d falling tuning", c);
+		}
+		{
+			/* per-tap factors (gamma120_taps): all 1000 is the untuned curve; one factor moves only its tap;
+			 * out-of-range factors clamp and the curve stays valid */
+			int taps[34], k;
+
+			for (k = 0; k < 34; k++)
+				taps[k] = 1000;
+			ch13726a_gamma_scale(stock[c], c, untuned, 1000, taps, back);
+			CHECK(!memcmp(back, out, sizeof(back)), "colour %d per-tap 1000 changed the curve", c);
+			taps[10] = 1100;
+			ch13726a_gamma_scale(stock[c], c, untuned, 1000, taps, back);
+			CHECK(abs((int)back[10] - (int)(fix120[c][10] * 11 + 5) / 10) <= 1, "colour %d tap 10 +10%%", c);
+			for (k = 0; k < 34; k++)
+				if (k != 10 && back[k] != out[k] && !(k > 10 && back[k] == back[10]))
+					CHECK(0, "colour %d tap 10's factor moved tap %d", c, k);
+			for (k = 0; k < 34; k++)
+				taps[k] = k % 2 ? 100000 : -5;
+			ch13726a_gamma_scale(stock[c], c, untuned, 1000, taps, back);
+			CHECK(ch13726a_gamma_valid(back) && back[33] == 1023, "colour %d wild per-tap factors", c);
 		}
 	}
 	CHECK(worst == 0, "the untuned curve is %d steps from DarkLucario's 120 Hz curve", worst);
