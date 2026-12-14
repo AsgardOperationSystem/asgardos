@@ -302,38 +302,61 @@ with Root() as r:
     assert page.shows("No SD card in") and page.shows("On the internal storage") and not page.shows("System")
     assert "asgard-storage.py scan sd" not in press(r, keys(hardware(STORAGE), "down", "a"), none).log   # no card: nothing to open
     assert press(r, cat(HARDWARE), none).shows("138 GB free inside  ·  No SD card")
-    # A volume's breakdown: Internal storage opens it (asgard-storage.py's scan, canned), its categories list their items
-    # largest first, A on one asks, Delete runs the delete for that exact path, then measures again (games: and rescans)
-    scan = {"volume": "internal", "top": "/storage", "total": 202544439296, "used": 64247771136, "free": 138279890944,
-            "games": {"size": 3e9, "items": [
-                {"name": "Final Fantasy VII", "system": "PlayStation", "path": "/storage/games-internal/roms/psx/Final Fantasy VII", "size": 2e9},
-                {"name": "Metroid", "system": "Game Boy Advance", "path": "/storage/games-internal/roms/gba/Metroid.gba", "size": 1e9}]},
-            "music": {"size": 5e7, "items": [{"name": "it's.mp3", "path": "/storage/games-internal/roms/music/it's.mp3", "size": 5e7}]},
-            "other": {"size": 6e8, "count": 250, "items": [{"name": "Downloads/patch.zip", "path": "/storage/Downloads/patch.zip", "size": 6e8}]},
-            "system": {"size": 6e10}}
-    inside = dict(card, **{"asgard-storage.py scan internal": json.dumps(scan), "asgard-storage.py delete": '{"freed": 2000000000}'})
+    # A volume's breakdown: Internal storage opens it from asgard-storage.py's cache (scan, canned), then measures it
+    # again (refresh) and shows that; its categories list their items largest first, A on one asks, Delete runs the
+    # delete for that exact path, then measures again (games: and rescans). BIOS and Steam itself aren't deletable.
+    def measured(cached, game_gb):
+        return {"volume": "internal", "top": "/storage", "total": 202544439296, "used": 64247771136, "free": 138279890944,
+                "at": 1765700000, "cached": cached,
+                "games": {"size": (game_gb + 1) * 1e9, "count": 2, "items": [
+                    {"name": "Final Fantasy VII", "system": "PlayStation", "path": "/storage/games-internal/roms/psx/Final Fantasy VII", "size": game_gb * 1e9},
+                    {"name": "Crash", "system": "PlayStation", "path": "/storage/games-internal/roms/psx/Crash.cue", "size": 1e9,
+                     "also": ["/storage/games-internal/roms/psx/Crash (Track 1).bin", "/storage/games-internal/roms/psx/Crash (Track 2).bin"]}]},
+                "pc": {"size": 4e9, "count": 2, "items": [
+                    {"name": "Peanuts Native", "path": "/storage/games-external/PC Games/Peanuts Native", "size": 3e9, "apps": ["Persona 4 Golden", "Persona 5 Royal"]},
+                    {"name": "Steam", "path": "/storage/games-internal/roms/steam", "size": 1e9, "apps": ["Steam"], "fixed": True}]},
+                "music": {"size": 5e7, "count": 1, "items": [{"name": "it's.mp3", "path": "/storage/games-internal/roms/music/it's.mp3", "size": 5e7}]},
+                "media": {"size": 0, "count": 0, "items": []},
+                "bios": {"size": 2e7, "count": 1, "items": [{"name": "scph1001.bin", "path": "/storage/games-internal/roms/bios/scph1001.bin", "size": 2e7}]},
+                "other": {"size": 6e8, "count": 250, "items": [{"name": "Downloads/", "path": "/storage/Downloads", "size": 6e8}]},
+                "system": {"size": 6e10}}
+    inside = dict(card, **{"asgard-storage.py scan internal": json.dumps(measured(True, 2)),
+                           "asgard-storage.py refresh internal": json.dumps(measured(False, 5)),
+                           "asgard-storage.py delete": '{"freed": 2000000000}'})
+    GAMES, PC, MUSIC, BIOS, OTHER = 2, 3, 4, 5, 6     # under the volume's space and when it was measured; no Media here
     page = press(r, keys(hardware(STORAGE), "a"), inside)
     assert "exec: python3 /usr/share/asgard/asgard-storage.py scan internal" in page.log
-    for text in ("138 GB free of 203 GB  ·  64.2 GB used (32%)", "3.00 GB  ·  2 games", "50 MB  ·  1 file",
-                 "60.0 GB  ·  settings, emulator and app data, the file system", "600 MB  ·  250 files"):
+    assert "exec: python3 /usr/share/asgard/asgard-storage.py refresh internal" in page.log   # the cache, then measured again
+    for text in ("138 GB free of 203 GB  ·  64.2 GB used (32%)", "6.00 GB  ·  2 games", "4.00 GB  ·  2 folders",
+                 "50 MB  ·  1 file", "20 MB  ·  1 file", "600 MB  ·  250 items",
+                 "60.0 GB  ·  settings, saves, emulator and app data, the file system"):
         assert page.shows(text), text
-    games = press(r, keys(hardware(STORAGE), "a", row(1)), inside)
-    assert games.shows("2.00 GB  ·  PlayStation") and games.shows("1.00 GB  ·  Game Boy Advance")
-    assert games.texts.index("Final Fantasy VII") < games.texts.index("Metroid")
-    ask = press(r, keys(hardware(STORAGE), "a", row(1), "a"), inside)
+    assert not page.shows("Scraped art and videos") and page.shows("Measured again every 30 minutes, reading only what changed")
+    games = press(r, keys(hardware(STORAGE), "a", row(GAMES)), inside)
+    assert games.shows("5.00 GB  ·  PlayStation") and games.shows("1.00 GB  ·  PlayStation  ·  with 2 other files")
+    assert games.texts.index("Final Fantasy VII") < games.texts.index("Crash")
+    ask = press(r, keys(hardware(STORAGE), "a", row(GAMES), "a"), inside)
     assert ask.shows("Delete Final Fantasy VII") and ask.shows("there's no trash. Its saves stay.")
     assert "asgard-storage.py delete" not in ask.log
-    done = press(r, keys(hardware(STORAGE), "a", row(1), "a", "a"), inside)
+    done = press(r, keys(hardware(STORAGE), "a", row(GAMES), "a", "a"), inside)
     assert ("exec: python3 /usr/share/asgard/asgard-storage.py delete internal games "
             "'/storage/games-internal/roms/psx/Final Fantasy VII'") in done.log
     assert done.log.count("asgard-storage.py scan internal") == 2 and done.shows("Deleted Final Fantasy VII, 2.00 GB freed")
     assert done.log.count("library: ") == 2, done.log                       # Home rescanned its library
-    song = press(r, keys(hardware(STORAGE), "a", row(2), "a", "a"), inside)    # a quote in the name stays one argument
+    crash = press(r, keys(hardware(STORAGE), "a", row(GAMES), row(1)), inside)
+    assert crash.shows("It and its 2 other files (discs, tracks, updates) are deleted for good")
+    pc = press(r, keys(hardware(STORAGE), "a", row(PC), "a"), inside)
+    assert pc.shows("Persona 4 Golden, Persona 5 Royal start from it: not without it.")
+    steam = press(r, keys(hardware(STORAGE), "a", row(PC), row(1)), inside)  # Steam itself: shown, not deleted
+    assert steam.shows("1.00 GB  ·  Steam") and not steam.shows("Delete Steam")
+    bios = press(r, keys(hardware(STORAGE), "a", row(BIOS), "a"), inside)
+    assert bios.shows("scph1001.bin") and not bios.shows("Delete scph1001.bin")
+    song = press(r, keys(hardware(STORAGE), "a", row(MUSIC), "a", "a"), inside)    # a quote in the name stays one argument
     assert "delete internal music '/storage/games-internal/roms/music/it'\\''s.mp3'" in song.log, song.log
     assert song.log.count("library: ") == 1
-    other = press(r, keys(hardware(STORAGE), "a", row(4)), inside)
-    assert other.shows("The 1 largest of 250 files") and other.shows("Downloads/patch.zip")
-    assert press(r, keys(hardware(STORAGE), "a", row(4), "down", "a"), inside).shows("Asgard doesn't know what it's for")
+    other = press(r, keys(hardware(STORAGE), "a", row(OTHER)), inside)
+    assert other.shows("The 1 largest of 250 items") and other.shows("Downloads/")
+    assert press(r, keys(hardware(STORAGE), "a", row(OTHER), "down", "a"), inside).shows("The folder is deleted for good")
     # PWR-5: while asgard-charge-limit.sh has a recalibration due, the Charge limit row says the next charge goes to 100%
     due = {"cat /run/asgard-charge-recal": "6680000 7091000"}
     assert "exec: cat /run/asgard-charge-recal" in press(r, hardware(PERFORMANCE), due).log

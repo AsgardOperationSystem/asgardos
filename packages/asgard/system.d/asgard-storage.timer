@@ -1,0 +1,11 @@
+# asgard-storage.service every 30 minutes the Thor is awake (SET-5). Monotonic, without WakeSystem: it never wakes the
+# Thor from sleep (PWR-9), and time asleep doesn't count.
+[Unit]
+Description=Measure the storage every 30 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+
+[Install]
+WantedBy=timers.target

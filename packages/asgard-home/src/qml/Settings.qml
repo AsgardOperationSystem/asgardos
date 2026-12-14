@@ -830,14 +830,25 @@ Item {
                 [info("gamepad", "Games", where + "  ·  /storage/roms"),
                  ...(sys ? [info("chip", "System", usage(sys) + "  ·  the OS image and its updates")] : [])]]
     }
-    // A volume's breakdown (SET-5): asgard-storage.py walks it once when its page opens (again after a delete, and when
-    // it's opened anew from Storage), and its Games, Music and Other pages list from that one scan.
+    // A volume's breakdown (SET-5): asgard-storage.py's last measure shows at once (its cache, which asgard-storage.timer
+    // keeps fresh every 30 minutes), then it's measured again, reading only the folders that changed, and the page
+    // follows. Opened anew from Storage, after a delete too. Its categories' pages list from that one measure.
     readonly property string storageCmd: "python3 /usr/share/asgard/asgard-storage.py "
+    readonly property var storageKinds: [
+        ["games", "gamepad", "Games", "game", "games"], ["pc", "display", "PC games and apps", "folder", "folders"],
+        ["music", "speaker", "Music", "file", "files"], ["media", "palette", "Scraped art and videos", "item", "items"],
+        ["bios", "lock", "BIOS", "file", "files"], ["other", "list", "Other", "item", "items"]]
+    function storageParse(out) { try { return JSON.parse(out) } catch (e) { return { error: "Couldn't read it" } } }
     function storageScan(vol, once) {
         if (once && live["st:" + vol]) return
         if (!live["st:" + vol]) note("st:" + vol, { busy: true })
-        backend.exec(storageCmd + "scan " + vol, out => { let r; try { r = JSON.parse(out) } catch (e) { r = { error: "Couldn't read it" } }
-                                                          note("st:" + vol, r) })
+        backend.exec(storageCmd + "scan " + vol, out => {
+            const r = storageParse(out)
+            note("st:" + vol, r)
+            if (!r.cached) return
+            note("stChk:" + vol, true)
+            backend.exec(storageCmd + "refresh " + vol, out2 => { note("st:" + vol, storageParse(out2)); note("stChk:" + vol, false) })
+        })
     }
     function storageForget() {   // back on Storage: the next visit to a volume measures it anew
         for (const k of Object.keys(live))
@@ -847,32 +858,36 @@ Item {
         const s = live["st:" + vol]
         if (!s || s.busy) return [[info("save", title, "Measuring…")]]
         if (s.error) return [[info("save", title, s.error)]]
-        const n = (k, one, many) => s[k].items.length + " " + (s[k].items.length === 1 ? one : many)
-        return [[info("save", title, usage(s))],
-                [link("gamepad", "Games", gb(s.games.size) + "  ·  " + n("games", "game", "games"), () => itemsPage(vol, "games")),
-                 link("speaker", "Music", gb(s.music.size) + "  ·  " + n("music", "file", "files"), () => itemsPage(vol, "music")),
-                 info("chip", "System", gb(s.system.size) + "  ·  settings, emulator and app data, the file system"),
-                 link("list", "Other", gb(s.other.size) + "  ·  " + s.other.count + (s.other.count === 1 ? " file" : " files"),
-                      () => itemsPage(vol, "other"))]]
+        const when = live["stChk:" + vol] ? "Checking for changes…" : "Measured " + Qt.formatDateTime(new Date(s.at * 1000), "ddd hh:mm")
+        const n = c => s[c[0]].count + " " + (s[c[0]].count === 1 ? c[3] : c[4])
+        return [[info("save", title, usage(s)), info("refresh", when, "Measured again every 30 minutes, reading only what changed")],
+                [...storageKinds.filter(c => s[c[0]] && (s[c[0]].count || c[0] === "games"))
+                                .map(c => link(c[1], c[2], gb(s[c[0]].size) + "  ·  " + n(c), () => itemsPage(vol, c[0]))),
+                 info("chip", "System", gb(s.system.size) + "  ·  settings, saves, emulator and app data, the file system")]]
     }
-    // A category's items, largest first; A on one deletes it, after a confirmation.
+    // A category's items, largest first; A on one deletes it, after a confirmation (not BIOS, not Steam itself).
     function itemsPage(vol, kind) {
         const s = live["st:" + vol]
         if (!s || s.busy) return [[info("save", "Storage", "Measuring…")]]
         if (s.error) return [[info("save", "Storage", s.error)]]
-        const icon = { games: "gamepad", music: "speaker", other: "list" }[kind]
+        const icon = storageKinds.find(c => c[0] === kind)[1]
         const msg = live["stMsg:" + vol + kind]
         const head = msg ? [[info("info", msg, "")]] : []
         if (!s[kind].items.length) return [...head, [info(icon, "Nothing here", "")]]
         const more = kind === "other" && s.other.count > s.other.items.length
-            ? [[info("info", "The " + s.other.items.length + " largest of " + s.other.count + " files", "")]] : []
-        return [...head, ...more, s[kind].items.map(it => action(icon, it.name, gb(it.size) + (it.system ? "  ·  " + it.system : ""),
-                                                                () => storageDeleteAsk(vol, kind, it)))]
+            ? [[info("info", "The " + s.other.items.length + " largest of " + s.other.count + " items", "")]] : []
+        const sub = it => gb(it.size) + (it.system ? "  ·  " + it.system : "") + (it.apps ? "  ·  " + it.apps.join(", ") : "") +
+                          (it.also ? "  ·  with " + it.also.length + (it.also.length === 1 ? " other file" : " other files") : "")
+        return [...head, ...more, s[kind].items.map(it => kind === "bios" || it.fixed ? info(icon, it.name, sub(it))
+                                                         : action(icon, it.name, sub(it), () => storageDeleteAsk(vol, kind, it)))]
     }
     function storageDeleteAsk(vol, kind, it) {
-        const why = kind === "games" ? "Its file (or its own folder) is deleted for good: there's no trash. Its saves stay."
-                  : kind === "music" ? "The file is deleted for good: there's no trash."
-                  : "The file is deleted for good: there's no trash. Asgard doesn't know what it's for: an emulator or app may need it."
+        const gone = " deleted for good: there's no trash."
+        const why = kind === "games" ? (it.also ? "It and its " + it.also.length + " other files (discs, tracks, updates) are" : "Its file (or its own folder) is") + gone + " Its saves stay."
+                  : kind === "pc" ? "The folder is" + gone + " " + it.apps.join(", ") + (it.apps.length === 1 ? " starts" : " start") + " from it: not without it."
+                  : kind === "media" ? "It's" + gone + " A scrape gets it back."
+                  : kind === "music" ? "The file is" + gone
+                  : (it.name.endsWith("/") ? "The folder is" : "The file is") + gone + " Asgard doesn't know what it's for: an emulator or app may need it."
         confirm("Delete " + it.name, gb(it.size) + ". " + why, "Delete", () =>
             backend.exec(storageCmd + "delete " + vol + " " + kind + " " + q(it.path), out => {
                 let r; try { r = JSON.parse(out) } catch (e) { r = { error: "Couldn't delete it" } }

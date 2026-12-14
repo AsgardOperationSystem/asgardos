@@ -1,0 +1,11 @@
+# Settings > Hardware > Storage's measure, kept fresh (SET-5): asgard-storage.timer starts it every 30 minutes. It reads
+# again only the folders that changed since the last measure, and caches the result in /storage/.cache/asgard-storage.
+[Unit]
+Description=Asgard storage: measure what fills the internal storage and the SD card
+RequiresMountsFor=/storage
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/share/asgard/asgard-storage.py refresh all
+Nice=19
+IOSchedulingClass=idle
