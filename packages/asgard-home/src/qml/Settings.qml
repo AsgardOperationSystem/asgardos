@@ -837,7 +837,8 @@ Item {
     readonly property var storageKinds: [
         ["games", "gamepad", "Games", "game", "games"], ["pc", "display", "PC games and apps", "folder", "folders"],
         ["music", "speaker", "Music", "file", "files"], ["media", "palette", "Scraped art and videos", "item", "items"],
-        ["bios", "lock", "BIOS", "file", "files"], ["other", "list", "Other", "item", "items"]]
+        ["bios", "lock", "BIOS", "file", "files"], ["backups", "shield", "Backups", "item", "items"],
+        ["android", "terminal", "Android apps and data", "item", "items"], ["other", "list", "Other", "item", "items"]]
     function storageParse(out) { try { return JSON.parse(out) } catch (e) { return { error: "Couldn't read it" } } }
     function storageScan(vol, once) {
         if (once && live["st:" + vol]) return
@@ -876,18 +877,27 @@ Item {
         if (!s[kind].items.length) return [...head, [info(icon, "Nothing here", "")]]
         const more = kind === "other" && s.other.count > s.other.items.length
             ? [[info("info", "The " + s.other.items.length + " largest of " + s.other.count + " items", "")]] : []
-        const sub = it => gb(it.size) + (it.system ? "  ·  " + it.system : "") + (it.apps ? "  ·  " + it.apps.join(", ") : "") +
-                          (it.also ? "  ·  with " + it.also.length + (it.also.length === 1 ? " other file" : " other files") : "")
+        const files = it => it.also.length - (it.addons || []).length
+        const sub = it => gb(it.size) + (it.system ? "  ·  " + it.system : "") + (it.where ? ", " + it.where : "") +
+                          (it.apps ? "  ·  " + (it.apps.length ? it.apps.join(", ") : "no entry in Home") : "") +
+                          (it.also && files(it) > 0 ? "  ·  with " + files(it) + (files(it) === 1 ? " other file" : " other files") : "") +
+                          (it.addons ? "  ·  with " + it.addons.join(", ") : "")
         return [...head, ...more, s[kind].items.map(it => kind === "bios" || it.fixed ? info(icon, it.name, sub(it))
                                                          : action(icon, it.name, sub(it), () => storageDeleteAsk(vol, kind, it)))]
     }
     function storageDeleteAsk(vol, kind, it) {
         const gone = " deleted for good: there's no trash."
-        const why = kind === "games" ? (it.also ? "It and its " + it.also.length + " other files (discs, tracks, updates) are" : "Its file (or its own folder) is") + gone + " Its saves stay."
-                  : kind === "pc" ? "The folder is" + gone + " " + it.apps.join(", ") + (it.apps.length === 1 ? " starts" : " start") + " from it: not without it."
+        const what = it.name.endsWith("/") ? "The folder is" : "The file is"
+        const why = kind === "games" ? (it.also ? "It and the " + it.also.length + (it.also.length === 1 ? " file or folder" : " files and folders") +
+                                                  " that go with it are" : "Its file (or its own folder) is") + gone +
+                                       (it.addons ? " That includes " + it.addons.join(", ") + "." : "") + " Its saves stay."
+                  : kind === "pc" ? "The folder is" + gone + " " + (it.apps.length ? it.apps.join(", ") + (it.apps.length === 1 ? " starts" : " start") +
+                                                                    " from it: not without it." : "")
                   : kind === "media" ? "It's" + gone + " A scrape gets it back."
-                  : kind === "music" ? "The file is" + gone
-                  : (it.name.endsWith("/") ? "The folder is" : "The file is") + gone + " Asgard doesn't know what it's for: an emulator or app may need it."
+                  : kind === "music" ? what + gone
+                  : kind === "backups" ? what + gone + " A backup can't be made again once what it saved has changed."
+                  : kind === "android" ? what + gone + " Asgard doesn't run Android apps."
+                  : what + gone + " Asgard doesn't know what it's for: an emulator or app may need it."
         confirm("Delete " + it.name, gb(it.size) + ". " + why, "Delete", () =>
             backend.exec(storageCmd + "delete " + vol + " " + kind + " " + q(it.path), out => {
                 let r; try { r = JSON.parse(out) } catch (e) { r = { error: "Couldn't delete it" } }
