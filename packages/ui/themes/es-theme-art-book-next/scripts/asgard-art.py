@@ -5,7 +5,7 @@
 Original pixel-art scenes, drawn at 152x360 and scaled 3x with hard edges, in the theme's format: 454x1080, with the
 theme's slanted-strip alpha (taken from its own ports.png). Home crops a system's art to its middle (the tile's square,
 the card's band, the blurred backdrop), so each scene's subject sits in rows ~135-225 of 360, columns ~30-121 of 152.
-Also the PC logo: "PC" in Home's font (Nunito Black, OFL), as paths, so it needs no font.
+Also the logos PC, Switch and Switch 2: plain wordmarks in Home's font (Nunito Black, OFL), as paths, so they need no font.
 Run on a computer (Pillow, fontTools); its output in ../art is what the image installs:
     asgard-art.py <the theme's _inc/systems folder, for the alpha> [<out folder>]"""
 import math
@@ -336,8 +336,8 @@ def save(canvas, alpha, path):
     out.save(path, optimize=True)
 
 
-def pc_logo(path):
-    """'PC' in Nunito Black as paths, white, in a viewBox like the theme's logos (wide, its height the letters')."""
+def wordmark(text, path):
+    """text in Nunito Black as paths, white, in a viewBox like the theme's logos (wide, its height the letters')."""
     from fontTools.pens.svgPathPen import SVGPathPen
     from fontTools.pens.transformPen import TransformPen
     from fontTools.ttLib import TTFont
@@ -346,13 +346,14 @@ def pc_logo(path):
     glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
     cap = font["OS/2"].sCapHeight
     pen, x = SVGPathPen(glyphs), 0
-    for ch in "PC":
+    for ch in text:
         g = cmap[ord(ch)]
-        glyphs[g].draw(TransformPen(pen, (1, 0, 0, -1, x, cap)))
+        if ch != " ":
+            glyphs[g].draw(TransformPen(pen, (1, 0, 0, -1, x, cap)))
         x += glyphs[g].width - 20
     width = x + 20
-    # The theme's logos are wide (PORTS, SWITCH): a short word fills a tile's logo box by its height. Room above it in
-    # the viewBox makes PC stand as tall as their letters do, on the same baseline.
+    # A tile fits its logo into a wide box: a short word fills it by its height. The same room above every word makes
+    # their letters stand the same height (a long one, SWITCH 2, fills it by its width and stands a little lower).
     top = cap * 0.7
     with open(path, "w") as f:
         f.write('<?xml version="1.0" encoding="utf-8"?>\n'
@@ -368,7 +369,8 @@ def main():
     os.makedirs(os.path.join(out, "logos"), exist_ok=True)
     for name, draw in (("ports", ports), ("pc", pc), ("tools", tools), ("switch2", switch2)):
         save(draw(), alpha, os.path.join(out, "artwork-default", name + ".png"))
-    pc_logo(os.path.join(out, "logos", "pc.svg"))
+    for name, text in (("pc", "PC"), ("switch", "SWITCH"), ("switch2", "SWITCH 2")):
+        wordmark(text, os.path.join(out, "logos", name + ".svg"))
 
 
 if __name__ == "__main__":

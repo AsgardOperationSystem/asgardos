@@ -1,8 +1,8 @@
 # spec: HOME-3
 # requires: cmd:python3
 """Run: python -I test_system_art.py  (no Thor): Asgard's own console art. The theme package installs art/ over Art Book
-Next's after it made the Switch 2 logo, so these win: Ports, PC, Tools and Switch 2 artwork in the theme's format (454x1080,
-RGBA with its slanted strip) and PC's logo (paths, no text, so no font is needed). With Pillow and fontTools, asgard-art.py
+Next's, so these win: Ports, PC, Tools and Switch 2 artwork in the theme's format (454x1080, RGBA with its slanted strip)
+and the PC, Switch and Switch 2 logos, plain wordmarks (paths, no text, so no font is needed). With Pillow and fontTools, asgard-art.py
 draws them again and the pixels must match what's committed: the art is its script's, not a hand-edited file."""
 import os
 import struct
@@ -25,20 +25,21 @@ def png_header(path):
     return width, height, depth, colour
 
 
-# installed over the theme's, after switch2-art.sh (which no longer copies the Switch's artwork to switch2)
+# installed over the theme's
 mk = open(f"{THEME}/package.mk").read()
 art_cp = mk.index("cp ${PKG_DIR}/art/artwork-default/*.png ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems/artwork-default/")
 logo_cp = mk.index("cp ${PKG_DIR}/art/logos/*.svg ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems/logos/")
-assert mk.index("scripts/switch2-art.sh") < art_cp and mk.index("cp -rf *") < art_cp < logo_cp
-assert "artwork-default/switch2.png" not in open(f"{THEME}/scripts/switch2-art.sh").read()
+assert mk.index("cp -rf *") < art_cp < logo_cp
 
 # the theme's format: 454x1080, 8-bit RGBA
 assert sorted(os.listdir(f"{ART}/artwork-default")) == sorted(n + ".png" for n in NAMES), os.listdir(f"{ART}/artwork-default")
 for n in NAMES:
     assert png_header(f"{ART}/artwork-default/{n}.png") == (454, 1080, 8, 6), (n, png_header(f"{ART}/artwork-default/{n}.png"))
-assert os.listdir(f"{ART}/logos") == ["pc.svg"], os.listdir(f"{ART}/logos")
-logo = open(f"{ART}/logos/pc.svg").read()
-assert "<path" in logo and "<text" not in logo and "font" not in logo and "fill: rgb(255, 255, 255)" in logo, logo[:300]
+LOGOS = ("pc", "switch", "switch2")
+assert sorted(os.listdir(f"{ART}/logos")) == sorted(n + ".svg" for n in LOGOS), os.listdir(f"{ART}/logos")
+logos = {n: open(f"{ART}/logos/{n}.svg").read() for n in LOGOS}
+for n, logo in logos.items():
+    assert "<path" in logo and "<text" not in logo and "font" not in logo and "fill: rgb(255, 255, 255)" in logo, (n, logo[:300])
 
 # drawn by the script: the same pixels again (the theme's alpha comes from its ports.png, which our ports.png carries)
 try:
@@ -55,5 +56,6 @@ with tempfile.TemporaryDirectory() as tmp:
         a = Image.open(f"{ART}/artwork-default/{n}.png").convert("RGBA")
         b = Image.open(f"{tmp}/out/artwork-default/{n}.png").convert("RGBA")
         assert a.tobytes() == b.tobytes(), f"{n}.png isn't what asgard-art.py draws"
-    assert open(f"{tmp}/out/logos/pc.svg").read() == logo
+    for n, logo in logos.items():
+        assert open(f"{tmp}/out/logos/{n}.svg").read() == logo, f"{n}.svg isn't what asgard-art.py draws"
 print("ok")

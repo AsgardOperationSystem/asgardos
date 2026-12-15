@@ -16,10 +16,8 @@ makeinstall_target() {
     cp -rf * ${INSTALL}/usr/share/themes/${PKG_NAME}
     rm -rf ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems/{artwork-circuit,artwork-classic,artwork-nintendont,artwork-noir,artwork-outline}
     sed -i '/<include name="\(noir\|nintendont\|circuit\|outline\)"/d' ${INSTALL}/usr/share/themes/${PKG_NAME}/theme.xml
-    # Asgard's Switch 2 system has no art in the theme: made from the Switch's
-    ${PKG_DIR}/scripts/switch2-art.sh ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems
-    # Asgard's own art where the theme's doesn't fit the system (HOME-2): Ports, PC, Tools and Switch 2, and PC's logo
-    # (scripts/asgard-art.py draws them)
+    # Asgard's own art where the theme has none or it doesn't fit the system (HOME-3): Ports, PC, Tools and Switch 2,
+    # and the PC, Switch and Switch 2 logos (scripts/asgard-art.py draws them)
     cp ${PKG_DIR}/art/artwork-default/*.png ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems/artwork-default/
     cp ${PKG_DIR}/art/logos/*.svg ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems/logos/
     sed -i '/<\/theme>/i\
