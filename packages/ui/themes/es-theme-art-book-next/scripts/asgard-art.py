@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026-present Asgard OS
-"""Draws Asgard's own artwork for the systems whose Art Book Next art doesn't fit them: Ports, PC, Tools and Switch 2.
+"""Draws Asgard's own artwork for the systems whose Art Book Next art doesn't fit them: Ports, PC, Tools, Switch and Switch 2.
 Original pixel-art scenes, drawn at 152x360 and scaled 3x with hard edges, in the theme's format: 454x1080, with the
 theme's slanted-strip alpha (taken from its own ports.png). Home crops a system's art to its middle (the tile's square,
 the card's band, the blurred backdrop), so each scene's subject sits in rows ~135-225 of 360, columns ~30-121 of 152.
@@ -329,6 +329,63 @@ def switch2():
     return c
 
 
+# --- Switch: a bright day over rolling hills, a path winding up to a windmill -------------------------------------------
+def switch():
+    c = Canvas()
+    c.gradient(0, 200, [(0, hexc("#2a6fdb")), (0.55, hexc("#5aa8f0")), (1, hexc("#bfe6ff"))])
+    c.disc(118, 92, 11, hexc("#fff6c8"))
+    c.disc(118, 92, 8, hexc("#ffffff"))
+    c.tint(80, 50, W, 140, hexc("#ffffff"), 0.35, lambda x, y: max(0, 1 - math.hypot(x - 118, y - 92) / 40))
+    rnd = random.Random(21)
+    for cx, cy, n in ((30, 70, 6), (96, 130, 5), (20, 150, 4), (70, 40, 4), (140, 160, 4)):   # clouds
+        for i in range(n):
+            x, y, r = cx + rnd.randrange(-10, 11), cy + rnd.randrange(-2, 3), rnd.randrange(4, 8)
+            c.disc(x, y + 1, r, hexc("#cfe6fa"))
+            c.disc(x, y, r, hexc("#ffffff"))
+    # far blue hills, then three green ridges, lighter at their crests
+    for x in range(W):
+        h = 22 + 8 * math.sin(x / 11 + 1) + 4 * math.sin(x / 5)
+        c.rect(x, int(200 - h), x + 1, 200, hexc("#7fa8d8"))
+    ridges = ((196, 14, 17, 0.0, "#5fbf5a", "#8ee070"), (212, 12, 13, 2.0, "#3fa24e", "#6fd060"),
+              (230, 10, 9, 4.0, "#2a8240", "#4fb052"))
+    for base, amp, per, ph, col, hi in ridges:
+        for x in range(W):
+            top = int(base - amp * (0.6 + 0.4 * math.sin(x / per + ph)))
+            c.rect(x, top, x + 1, H, hexc(col))
+            c.put(x, top, hexc(hi))
+            if (x * 7 + base) % 11 == 0:   # tufts of grass
+                c.put(x, top + 3, hexc(hi))
+    # the path, winding from the front up the middle ridge
+    for y in range(206, H):
+        t = (y - 206) / (H - 206)
+        cx = 76 + 18 * math.sin(t * 5.5)
+        half = 2 + t * 16
+        c.rect(int(cx - half), y, int(cx + half) + 1, y + 1, hexc("#e8d49a"))
+        c.put(int(cx - half), y, hexc("#c8b070")); c.put(int(cx + half), y, hexc("#c8b070"))
+    # the windmill on the ridge
+    c.poly([(98, 196), (102, 168), (110, 168), (114, 196)], hexc("#f2ece4"))
+    c.poly([(108, 168), (110, 168), (114, 196), (111, 196)], hexc("#d0c8bc"))
+    c.poly([(99, 168), (106, 160), (113, 168)], hexc("#d8344a"))
+    c.rect(104, 186, 108, 196, hexc("#7a4a2a"))
+    for a in (0.35, 0.35 + math.pi / 2, 0.35 + math.pi, 0.35 + 3 * math.pi / 2):   # its sails
+        ex, ey = 106 + math.cos(a) * 17, 166 + math.sin(a) * 17
+        c.line(106, 166, ex, ey, hexc("#7a4a2a"), 1)
+        px, py = -math.sin(a) * 3, math.cos(a) * 3
+        c.poly([(106 + math.cos(a) * 5, 166 + math.sin(a) * 5), (ex, ey), (ex + px, ey + py),
+                (106 + math.cos(a) * 5 + px, 166 + math.sin(a) * 5 + py)], hexc("#fff6e8"))
+    c.disc(106, 166, 1.5, hexc("#3a2a20"))
+    # trees on the near ridges
+    for tx, ty in ((34, 204), (42, 208), (126, 222), (20, 226)):
+        c.rect(tx, ty, tx + 2, ty + 6, hexc("#5a3a2a"))
+        c.disc(tx + 1, ty - 3, 5, hexc("#2a7a3c")); c.disc(tx, ty - 5, 3.5, hexc("#4fb052"))
+    # flowers in the front grass
+    for _ in range(60):
+        x, y = rnd.randrange(W), rnd.randrange(236, H)
+        if c.get(x, y) not in (hexc("#e8d49a"), hexc("#c8b070")):
+            c.put(x, y, rnd.choice([hexc("#ffffff"), hexc("#ffd84a"), hexc("#ff6a8a")]))
+    return c
+
+
 def save(canvas, alpha, path):
     big = canvas.im.resize((W * SCALE, H * SCALE), Image.NEAREST).crop((1, 0, 455, 1080))
     out = big.convert("RGBA")
@@ -367,7 +424,7 @@ def main():
     alpha = Image.open(os.path.join(systems, "artwork-default/ports.png")).split()[3]
     os.makedirs(os.path.join(out, "artwork-default"), exist_ok=True)
     os.makedirs(os.path.join(out, "logos"), exist_ok=True)
-    for name, draw in (("ports", ports), ("pc", pc), ("tools", tools), ("switch2", switch2)):
+    for name, draw in (("ports", ports), ("pc", pc), ("tools", tools), ("switch", switch), ("switch2", switch2)):
         save(draw(), alpha, os.path.join(out, "artwork-default", name + ".png"))
     for name, text in (("pc", "PC"), ("switch", "SWITCH"), ("switch2", "SWITCH 2")):
         wordmark(text, os.path.join(out, "logos", name + ".svg"))

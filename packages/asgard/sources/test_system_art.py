@@ -1,7 +1,7 @@
 # spec: HOME-3
 # requires: cmd:python3
 """Run: python -I test_system_art.py  (no Thor): Asgard's own console art. The theme package installs art/ over Art Book
-Next's, so these win: Ports, PC, Tools and Switch 2 artwork in the theme's format (454x1080, RGBA with its slanted strip)
+Next's, so these win: Ports, PC, Tools, Switch and Switch 2 artwork in the theme's format (454x1080, RGBA with its slanted strip)
 and the PC, Switch and Switch 2 logos, plain wordmarks (paths, no text, so no font is needed). With Pillow and fontTools, asgard-art.py
 draws them again and the pixels must match what's committed: the art is its script's, not a hand-edited file."""
 import os
@@ -14,7 +14,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 THEME = os.path.abspath(os.path.join(HERE, "../../ui/themes/es-theme-art-book-next"))
 ART = f"{THEME}/art"
-NAMES = ("ports", "pc", "tools", "switch2")
+NAMES = ("ports", "pc", "tools", "switch", "switch2")
 
 
 def png_header(path):
