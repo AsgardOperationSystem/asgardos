@@ -83,6 +83,7 @@ signals:
 
 private:
     void scan();
+    void moveDesktopTiles();
     void moveSteamToTools();
     void readPlaytime();
     void readStatus();
@@ -104,6 +105,7 @@ private:
     QProcessEnvironment m_gameEnv;  // the environment we were started with, without our own Qt settings
     QVariantList m_systems, m_recent;
     QHash<QString, QVariantList> m_games;
+    QHash<QString, QVariantMap> m_spare;   // systems with no games of their own, by name (moveDesktopTiles)
     QHash<QString, QVariantMap> m_byPath;
     bool m_screensOff = false;
     int m_battery = -1;

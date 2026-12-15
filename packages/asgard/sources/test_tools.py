@@ -1,4 +1,4 @@
-# spec: TOOL-1
+# spec: TOOL-1 PORT-4
 # requires: file:build/AsgardOS-SM8550.aarch64/toolchain/usr/local/qt6/lib/libQt6Quick.so cmd:cmake
 """Run: python -I test_tools.py  (no Thor): the Tools. Asgard Files' copy, move, rename and delete, run for real across a fake
 root's SD card, ROMs and internal storage. Asgard Music's playlists with a fake mpv. Home listing the Tools and starting them.
@@ -128,6 +128,40 @@ with Root() as r:       # Steam was PC's only entry: no empty PC system left
     r.write("storage/.local/share/applications/Steam.desktop", "[Desktop Entry]\nName=Steam\nExec=steam\n")
     home = r.run("", ms=300)
     assert home.shows("Tools") and not home.shows("PC"), home.texts
+
+# ---- PORT-4: a PC app with X-Asgard-System sits in that tile (Ports, or Switch 2 with no games of its own), started as
+# the PC's; the ones without it stay in PC, and a PC left empty is gone
+def tile(name, full):
+    return (f"<system><name>{name}</name><fullname>{full}</fullname><path>/storage/roms/{name}</path><extension>.sh"
+            f'</extension><emulators><emulator name="x"><cores><core default="true">x</core></cores></emulator>'
+            "</emulators></system>")
+TILE_SYSTEMS = STEAM_SYSTEMS.replace("<systemList>", "<systemList>" + tile("ports", "Ports") + tile("switch2", "Switch 2"))
+APPS = "storage/.local/share/applications"
+with Root() as r:
+    r.write("usr/config/emulationstation/es_systems.cfg", TILE_SYSTEMS)
+    r.write("storage/.config/gmu/playlists/Files.sh", "#!/bin/sh\n")
+    r.write("storage/roms/ports/Doom.sh", "#!/bin/sh\n")
+    os.makedirs(f"{r.path}/storage/roms/switch2")
+    r.write(f"{APPS}/Gen1 Recomp.desktop", "[Desktop Entry]\nName=Gen1\nExec=/x/gen1.sh\nX-Asgard-System=ports\n")
+    r.write(f"{APPS}/Ocarina.desktop", "[Desktop Entry]\nName=Oot\nExec=/x/oot.sh\nX-Asgard-System=switch2\n")
+    r.write(f"{APPS}/Hollow Knight.desktop", "[Desktop Entry]\nName=HK\nExec=/x/hk.sh\n")
+    r.write(f"{APPS}/Nowhere.desktop", "[Desktop Entry]\nName=N\nExec=/x/n.sh\nX-Asgard-System=nosuch\n")
+    home = r.run("", ms=300)
+    assert home.texts.count("SWITCH2") == 1 and "PORTS" in home.texts and "STEAM" in home.texts, home.texts   # es order
+    ports = r.run("a", ms=300).window("Asgard Home")
+    assert "Doom" in ports and "Gen1 Recomp" in ports and "Hollow Knight" not in ports, ports
+    log = r.run("a right a", ms=300).log
+    assert f"launch /{APPS}/Gen1 Recomp.desktop (steam)" in log, log      # still the PC's: its settings and saves stay
+    switch2 = r.run("right a", ms=300).window("Asgard Home")
+    assert "Ocarina" in switch2 and "Gen1 Recomp" not in switch2, switch2
+    pc = r.run("right right right a", ms=300).window("Asgard Home")
+    assert "Hollow Knight" in pc and "Nowhere" in pc and "Ocarina" not in pc and "Gen1 Recomp" not in pc, pc
+with Root() as r:       # every PC app has a tile: no PC left, and Switch 2 stays hidden with nothing in it
+    r.write("usr/config/emulationstation/es_systems.cfg", TILE_SYSTEMS)
+    r.write("storage/.config/gmu/playlists/Files.sh", "#!/bin/sh\n")
+    r.write(f"{APPS}/Gen1 Recomp.desktop", "[Desktop Entry]\nName=Gen1\nExec=/x/gen1.sh\nX-Asgard-System=ports\n")
+    home = r.run("", ms=300)
+    assert "PORTS" in home.texts and "STEAM" not in home.texts and "SWITCH2" not in home.texts, home.texts
 
 # ---- The start scripts: each entry is made at boot, its windows go where they should
 tuning = open(os.path.join(HERE, "../autostart/090-asgard-tuning")).read()

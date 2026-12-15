@@ -147,6 +147,7 @@ void Backend::rescan()
     m_systems.clear();
     m_games.clear();
     m_byPath.clear();
+    m_spare.clear();
     scan();
     readPlaytime();
 }
@@ -158,6 +159,7 @@ void Backend::scan()
         return;
     QXmlStreamReader x(&f);
     QVariantMap sys;
+    int order = 0;   // es_systems.cfg's, for a tile that appears later (moveDesktopTiles)
     while (!x.atEnd()) {
         x.readNext();
         if (x.isStartElement() && x.name() == u"system") {
@@ -266,18 +268,6 @@ void Backend::scan()
                 games << g;
                 m_byPath[g["path"].toString()] = g;
             }
-            if (games.isEmpty())
-                continue;
-            std::sort(games.begin(), games.end(), [](const QVariant &a, const QVariant &b) {
-                return a.toMap()["name"].toString().compare(b.toMap()["name"].toString(), Qt::CaseInsensitive) < 0;
-            });
-            sys["count"] = games.size();
-            // Backdrop: the first game that has a screenshot (the first one alphabetically often has none: 3DS).
-            for (const QVariant &g : games)
-                if (!g.toMap()["shot"].toString().isEmpty()) {
-                    sys["cover"] = g.toMap()["shot"];
-                    break;
-                }
             // ROCKNIX's Steam system (the .desktop files in ~/.local/share/applications) holds Steam and other PC
             // apps (Gen1 Recomp...): shown as PC, with the theme's PC art. Steam itself stays an entry inside.
             if (name == "steam") {
@@ -291,12 +281,89 @@ void Backend::scan()
                 sys["art"] = QUrl::fromLocalFile(art + "artwork-default/" + theme + ".png").toString();
             if (QFile::exists(art + "logos/" + theme + ".svg"))
                 sys["logo"] = QUrl::fromLocalFile(art + "logos/" + theme + ".svg").toString();
+            sys["order"] = order++;
+            if (games.isEmpty()) {
+                m_spare[name] = sys;   // no games of its own: a PC app may still name its tile (moveDesktopTiles)
+                continue;
+            }
+            std::sort(games.begin(), games.end(), [](const QVariant &a, const QVariant &b) {
+                return a.toMap()["name"].toString().compare(b.toMap()["name"].toString(), Qt::CaseInsensitive) < 0;
+            });
+            sys["count"] = games.size();
+            // Backdrop: the first game that has a screenshot (the first one alphabetically often has none: 3DS).
+            for (const QVariant &g : games)
+                if (!g.toMap()["shot"].toString().isEmpty()) {
+                    sys["cover"] = g.toMap()["shot"];
+                    break;
+                }
             m_games[name] = games;
             m_systems << sys;
         }
     }
+    moveDesktopTiles();
     moveSteamToTools();
     emit libraryChanged();
+}
+
+// A PC app (.desktop) that names another system's tile with X-Asgard-System= is listed in that tile: a console game's
+// native port in Ports, a Switch 2 game's port in Switch 2 (PORT-4). It stays the PC system's entry underneath (sys
+// "steam", the same path), as Steam does in Tools: it starts, and keeps its settings, save profiles and play time, exactly
+// as before. A tile with no games of its own (Switch 2 with no ROM) appears for it, where es_systems.cfg puts it.
+void Backend::moveDesktopTiles()
+{
+    if (!m_games.contains("steam"))
+        return;
+    const auto byName = [](const QVariant &a, const QVariant &b) {
+        return a.toMap()["name"].toString().compare(b.toMap()["name"].toString(), Qt::CaseInsensitive) < 0;
+    };
+    QVariantList pc;
+    QSet<QString> touched;
+    for (const QVariant &v : m_games["steam"]) {
+        QVariantMap g = v.toMap();
+        const QString to = desktopKey(path(g["path"].toString()), "X-Asgard-System");
+        if (to.isEmpty() || to == "steam" || (!m_games.contains(to) && !m_spare.contains(to))) {
+            pc << g;
+            continue;
+        }
+        if (!m_games.contains(to)) {   // its tile, empty until now
+            const QVariantMap sys = m_spare.take(to);
+            int k = 0;
+            while (k < m_systems.size() && m_systems[k].toMap()["order"].toInt() < sys["order"].toInt())
+                k++;
+            m_systems.insert(k, sys);
+            m_games[to] = {};
+        }
+        for (const QVariant &s : std::as_const(m_systems))
+            if (s.toMap()["name"].toString() == to)
+                g["tileName"] = s.toMap()["fullname"];   // the game card's line; sysName stays PC (its settings')
+        m_games[to] << g;
+        m_byPath[g["path"].toString()] = g;
+        touched << to;
+    }
+    if (touched.isEmpty())
+        return;
+    m_games["steam"] = pc;
+    for (int k = m_systems.size() - 1; k >= 0; k--) {
+        QVariantMap sys = m_systems[k].toMap();
+        const QString n = sys["name"].toString();
+        if (n == "steam" && pc.isEmpty()) {   // every PC app went elsewhere: no empty PC tile
+            m_systems.removeAt(k);
+            m_games.remove("steam");
+            continue;
+        }
+        if (n != "steam" && !touched.contains(n))
+            continue;
+        QVariantList &list = m_games[n];
+        std::sort(list.begin(), list.end(), byName);
+        sys["count"] = list.size();
+        sys.remove("cover");   // the backdrop: again the first game with a screenshot, of what the tile holds now
+        for (const QVariant &g : std::as_const(list))
+            if (!g.toMap()["shot"].toString().isEmpty()) {
+                sys["cover"] = g.toMap()["shot"];
+                break;
+            }
+        m_systems[k] = sys;
+    }
 }
 
 // Steam itself (the client, Steam.desktop with Exec=steam) is a tool, not a PC game: Tools lists it. It stays the PC

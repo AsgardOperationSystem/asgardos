@@ -106,7 +106,7 @@ Item {
                     font.family: Theme.font; font.pixelSize: 32; font.weight: Font.Bold; color: Theme.textDim
                     text: hero.ach ? hero.ach.description
                         : hero.ra ? hero.ra.earned + " / " + hero.ra.total + " achievements  ·  " + hero.ra.points + " points"
-                        : hero.game ? [hero.game.sysName, hero.game.developer, hero.game.year].filter(s => s).join("  ·  ") : ""
+                        : hero.game ? [hero.game.tileName || hero.game.sysName, hero.game.developer, hero.game.year].filter(s => s).join("  ·  ") : ""
                 }
                 Text {  // achievement: points and when it was unlocked
                     visible: !!hero.ach
@@ -184,7 +184,7 @@ Item {
                 Text {
                     width: parent.width; elide: Text.ElideRight
                     font.family: Theme.font; font.pixelSize: 30; font.weight: Font.Bold; color: Theme.textDim
-                    text: hero.game ? [hero.game.sysName, hero.game.developer, hero.game.year, hero.game.genre].filter(s => s).join("  ·  ") : ""
+                    text: hero.game ? [hero.game.tileName || hero.game.sysName, hero.game.developer, hero.game.year, hero.game.genre].filter(s => s).join("  ·  ") : ""
                 }
                 Text {
                     width: parent.width
