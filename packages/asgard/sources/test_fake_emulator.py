@@ -1,4 +1,4 @@
-# spec: GAME-1 GAME-2 GAME-4 GAME-5 GAME-6 GAME-7 GAME-10 MENU-6 OVR-3 OVR-5 PORT-2 XFER-3
+# spec: GAME-1 GAME-2 GAME-4 GAME-5 GAME-6 GAME-7 GAME-10 GAME-12 MENU-6 OVR-3 OVR-5 PORT-2 XFER-3
 # requires: file:build/AsgardOS-SM8550.aarch64/toolchain/usr/local/qt6/lib/libQt6Quick.so cmd:cmake
 """The fake emulator (docs/testing.md, TEST-8): Asgard Home offscreen starting a script that follows the launcher contract and
 exits with any code, crashes or hangs. Home's half of each rule: GAME-1 the command line and what it does for .desktop apps;
@@ -63,6 +63,9 @@ class Rig:
             "ASGARD_RUNEMU": f"{self.dir}/runemu", "ASGARD_KILL_DATA": f"{self.dir}/kill-data",
             "ASGARD_CMD_FIFO": f"{self.dir}/cmd", "FAKE_DIR": self.dir, "FAKE_KILL": self.kill,
             "EXEC_LOG": f"{self.dir}/exec.log", "BASH_ENV": f"{self.dir}/bash_env",
+            # a .desktop app's scope (GAME-12), the real script, without systemd: never the host's own systemd-run
+            "ASGARD_GAME_SCOPE": os.path.join(os.path.dirname(os.path.abspath(__file__)), "asgard-game-scope.sh"),
+            "SYSTEMD_DIR": f"{self.dir}/no-systemd",
             "PATH": f"{self.dir}/bin:" + os.environ["PATH"], **self.ra_port})
 
     def trace(self):
@@ -302,6 +305,7 @@ with Root() as r:
 source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../asgard-home/src/backend.cpp")).read()
 branch = source[source.index('if (rom.endsWith(".desktop"))'):source.index("// playlog.py around ROCKNIX's runemu.sh")]
 code = "\n".join(line for line in branch.splitlines() if not line.lstrip().startswith("//"))
-for piece in ('asgard-perf-profile.sh apply', 'asgard-perf-profile.sh restore', 'asgard-crashlog.sh'):
+for piece in ('asgard-perf-profile.sh apply', 'asgard-perf-profile.sh restore', 'asgard-crashlog.sh',
+              'asgard-game-scope.sh'):   # GAME-12: in a games.slice scope of its own
     assert piece in code, piece
 print("ok")

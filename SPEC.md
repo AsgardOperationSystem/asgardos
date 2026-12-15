@@ -88,6 +88,7 @@ A game behaves the same whichever emulator runs it: the same launch, quit, crash
 - **GAME-9** Games see InputPlumber's virtual DualSense. The raw Thor pad is hidden from them.
 - **GAME-11** Emulators map that pad by the Thor's printed letters: the emulated A is the Thor's A (east), B is B (south), X is X (north) and Y is Y (west), and a PlayStation's Cross is the south button, as on a DualSense. Configs are numbered for the virtual DualSense, not the raw Thor pad. Home alone is Asgard's (MENU-1), so no emulator binds it alone.
 - **GAME-10** The main window is full screen on the top screen. With nothing to show on the bottom screen, it goes off shortly after launch. A window that reaches into the bottom panel counts as something to show, such as RetroArch spanning both screens for a DS game (COMP-5).
+- **GAME-12** Every game runs in a scope of its own in `games.slice`: emulators through `runemu.sh`, `.desktop` apps through `asgard-game-scope.sh`. When memory runs out, `systemd-oomd` (or the kernel) closes the game there, not Home, sway or the network, and the Thor stays usable; the launch ends with 250 and keeps its log (GAME-3). Sleep freezes the slice with the game.
 
 ### Home button and in-game menu
 
