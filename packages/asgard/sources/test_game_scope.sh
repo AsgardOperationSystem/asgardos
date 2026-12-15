@@ -18,12 +18,17 @@ shift
 exec "$@"
 EOF
 printf '#!/bin/sh\necho "systemctl $*" >>"${LOG}"\n' >"${T}/bin/systemctl"
-# systemd-oomd's line, for the scope just run (OOMD=own) or another one (OOMD=other)
+# systemd-oomd's kill, for the scope just run (OOMD=own: oomd's own line, as on a Thor; OOMD=own-systemd: systemd's form)
+# or for another scope (OOMD=other)
 cat >"${T}/bin/journalctl" <<'EOF'
 #!/bin/sh
+u=$(cat "${LOG}.unit")
 case "${OOMD}" in
-own) echo "$(cat "${LOG}.unit").scope: systemd-oomd killed 3 process(es) in this unit." ;;
-other) echo "game-1.scope: systemd-oomd killed 3 process(es) in this unit." ;;
+own) printf '%s\n' "Considered 1 cgroups for killing, top candidates were:" "	Path: /games.slice/${u}.scope" \
+    "Marked /games.slice/${u}.scope for killing due to memory used (11710836736) / total (12001333248) and swap used (5837025280) / total (6442446848) being more than 90.00%" ;;
+own-systemd) echo "${u}.scope: systemd-oomd killed 3 process(es) in this unit." ;;
+other) printf '%s\n' "	Path: /games.slice/${u}.scope" "Marked /games.slice/game-1.scope for killing due to memory pressure" \
+    "game-1.scope: systemd-oomd killed 3 process(es) in this unit." ;;
 esac
 EOF
 chmod +x "${T}/bin/"*
@@ -61,6 +66,8 @@ OOMD=other run 'kill -9 $$'
 [ "${rc}" = 137 ] || fail "another scope's oomd kill counted: rc ${rc}"
 OOMD=own run 'kill -9 $$'
 [ "${rc}" = 250 ] || fail "oomd kill: rc ${rc}, want 250"
+OOMD=own-systemd run 'kill -9 $$'
+[ "${rc}" = 250 ] || fail "oomd kill, systemd's line: rc ${rc}, want 250"
 
 # no systemd (an image without it, a desktop): the command just runs, nothing asks systemd
 rm -rf "${SYSTEMD_DIR}" "${LOG}"

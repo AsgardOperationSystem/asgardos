@@ -26,9 +26,13 @@ start=$(date +%s)
 )
 rc=$?
 systemctl stop "${unit}.scope" 2>/dev/null   # helpers the app left behind
-if [ "${rc}" = 137 ]; then   # SIGKILL: Home's Quit, or a memory kill (the kernel's in the slice, or systemd-oomd's)
+# SIGKILL is Home's Quit, or a memory kill: the kernel's in the slice (its oom_kill count), or systemd-oomd's. oomd says so
+# under its own tag ("Marked /games.slice/game-N.scope for killing due to ...", its swap rule on a Thor, 2026-12-15);
+# some versions also have systemd log "game-N.scope: systemd-oomd killed ..." (what runemu.sh looks for).
+if [ "${rc}" = 137 ]; then
     if [ "$(kills)" != "${before}" ] ||
-        journalctl -q -o cat -t systemd --since "@${start}" 2>/dev/null | grep -qF "${unit}.scope: systemd-oomd killed"; then
+        journalctl -q -o cat -t systemd-oomd -t systemd --since "@${start}" 2>/dev/null |
+        grep -qF -e "/games.slice/${unit}.scope for killing" -e "${unit}.scope: systemd-oomd killed"; then
         echo "asgard-game-scope: ${desc} was closed because the Thor ran out of memory" >&2
         rc=250
     fi
