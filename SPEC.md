@@ -242,6 +242,7 @@ Motion aiming for the games that use it, and stick lights as a personal touch or
 
 - **INP-1** The gyro serves both as the DualSense's motion and as a DSU server on `127.0.0.1:26760`. It needs a HexagonFS root in `/storage/.config/asgard/sensors-root/`, because Android's blobs and the unit's calibration can't ship. Asgard builds it once at boot from the Thor's own Android partitions (`dsp`, `persist`, and `vendor` and `odm` inside `super`), mounted read-only, so the gyro needs no files copied by hand while Android is there; a root that already exists is never replaced.
 - **INP-2** Stick lights offer colour, brightness or battery level.
+- **INP-3** Games built on SDL2 get touch, the keyboard and window focus (so the pad's input too) under Wayland from sway's first seat, seat0. A second seat, such as ROCKNIX's empty seat1, doesn't take them away.
 
 ## 7. Sound
 

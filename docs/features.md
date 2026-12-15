@@ -55,6 +55,7 @@ User guides for each feature are in the [wiki](https://github.com/AsgardOperatio
 | Matched screen colours | ✅ | Per-screen white balance in the display hardware (`asgard-gamma`); the bottom defaults to tint +3, chosen by eye to sit close to the top (not an exact match: matching the top's white measured at tint +10), and contrast 0, the panel's own gamma 2.2 (colorimeter, 2026-12-13). Adjustable per screen in Settings > Display. |
 | OLED Ultra Black, idle blank | ✅ | Ultra Black is on the top panel only and applies after the screen cycles. Burn-in protection: screens off after a timeout, and X turns both off. |
 | Touch on both screens | ✅ | Calibrated for the rotated panels. |
+| Touch and pad in SDL2 games | 🧪 | SDL2 kept only the last Wayland seat sway announced, ROCKNIX's empty seat1, so SDL2 games (VCMI's Heroes III) got no touch, keyboard or focus, and dropped the pad's input. Patched to keep seat0 (INP-3). Host-tested; the patched image isn't built or checked on a Thor yet. |
 | Top screen hang at game launch | ⚠️ | Intermittent. Fewer modesets at launch make it rarer, not proven gone. |
 | Bottom screen flicker | ⚠️ | Android's panel timings (`9046`) didn't cure it. |
 | Stick lights, fan | ✅ | Fan modes and fixed speeds survive game launches. |

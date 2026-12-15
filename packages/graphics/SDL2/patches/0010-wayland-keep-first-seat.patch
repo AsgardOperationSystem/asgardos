@@ -1,0 +1,18 @@
+Asgard: keep the first Wayland seat (INP-3). See the comment in the hunk.
+
+--- a/src/video/wayland/SDL_waylandevents.c
++++ b/src/video/wayland/SDL_waylandevents.c
+@@ -2536,6 +2536,13 @@
+ {
+     struct SDL_WaylandInput *input = d->input;
+ 
++    /* SDL2 has one input for one seat. A second wl_seat (sway's empty seat1 on the AYN Thor) would replace the first,
++     * and its capabilities event would then remove the touch, keyboard and pointer set up from the first: keep the
++     * first seat the compositor announces (seat0, the default seat). */
++    if (input->seat) {
++        return;
++    }
++
+     input->seat = wl_registry_bind(d->registry, id, &wl_seat_interface, SDL_min(SDL_WL_SEAT_VERSION, version));
+ 
+     if (d->data_device_manager) {
