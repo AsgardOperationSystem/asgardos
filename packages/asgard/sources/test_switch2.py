@@ -1,7 +1,8 @@
 # spec: EMU-1 HOME-2
 # requires: file:build/AsgardOS-SM8550.aarch64/toolchain/usr/local/qt6/lib/libQt6Quick.so cmd:cmake cmd:bash
 """Run: python -I test_switch2.py  (no Thor): the Switch 2 system. Its ES system (switch2, /storage/roms/switch2) is
-registered with Lichii as its emulator; the theme package makes its art from the Switch's (Art Book Next has none); and
+registered with Lichii as its emulator; the theme package makes its logo from the Switch's (Art Book Next has none; its
+artwork is Asgard's own, test_system_art.py); and
 Home, offscreen, lists it as Nintendo Switch 2 with its games but not their updates or DLC, as it does for the Switch."""
 import os
 import re
@@ -23,7 +24,7 @@ meta = open(f"{REPO}/packages/virtual/emulators/package.mk").read()
 assert re.search(r"^\s*add_emu_core switch2 lichii lichii-sa true$", meta, re.M)
 assert re.search(r"^\s*add_es_system switch2$", meta, re.M)
 
-# Its art: the theme package runs the script on its systems folder; the logo is the Switch's with the 2 added
+# Its logo: the theme package runs the script on its systems folder; the Switch's with the 2 added
 theme = f"{REPO}/packages/ui/themes/es-theme-art-book-next"
 assert "${PKG_DIR}/scripts/switch2-art.sh ${INSTALL}/usr/share/themes/${PKG_NAME}/_inc/systems" in open(f"{theme}/package.mk").read()
 with tempfile.TemporaryDirectory() as tmp:
@@ -34,7 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
            '    <path d="M 1 1 Z" style="fill: rgb(255, 255, 255);"/>\n  </g>\n</svg>')
     open(f"{tmp}/logos/switch.svg", "w").write(svg)
     subprocess.run(["bash", f"{theme}/scripts/switch2-art.sh", tmp], check=True)
-    assert open(f"{tmp}/artwork-default/switch2.png", "rb").read() == b"\x89PNG switch art"
+    assert not os.path.exists(f"{tmp}/artwork-default/switch2.png")   # its artwork is drawn, not the Switch's copied
     two = open(f"{tmp}/logos/switch2.svg").read()
     assert 'viewBox="0 0 304 74"' in two and two.count("<path") == 2 and two.index("M 1326") < two.index("  </g>"), two
     assert "M 1 1 Z" in two and open(f"{tmp}/logos/switch.svg").read() == svg       # the Switch's own logo is left alone
