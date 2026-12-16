@@ -27,6 +27,16 @@ SAVES="${CONFIGDIR}/Saves"
     cp -f "/usr/config/openbor/master.cfg" "${CONFIGDIR}/"
   fi
 
+# OpenBOR v7533 added an int (fpslimit) after vsync in its settings file, and reads a
+# 320-byte file from older builds with every later field shifted (OpenGL scale becomes ~0).
+# Insert it (on, the engine's default) into old files before the engine reads them.
+  for cfg in "${CONFIGDIR}/master.cfg" "${SAVES}"/*.cfg; do
+    [ -f "${cfg}" ] && [ ! -L "${cfg}" ] || continue
+    [ "$(stat -c %s "${cfg}")" = 320 ] || continue
+    [ "$(od -An -tx4 -N4 "${cfg}" | tr -d ' ')" = 00033748 ] || continue
+    { head -c 308 "${cfg}"; printf '\001\000\000\000'; tail -c +309 "${cfg}"; } > "${cfg}.new" && mv -f "${cfg}.new" "${cfg}"
+  done
+
 # Clear PAKS folder to avoid getting the launcher on next run
   rm -rf ${PAKS}/*
 

@@ -2,11 +2,10 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="openbor"
-PKG_VERSION="b8303cce992a0db93c3a465df3c943942fe322f8"
-PKG_SHA256="8a21e40b31bf04fd5212d1bb86452f1843fcd0e8a54d073e474e51f4fc130973"
+PKG_VERSION="5c8261444de6b61f8e2ce6e79e3d86a2949e55bd" # tag v7533
 PKG_SITE="https://github.com/DCurrent/openbor"
 PKG_URL="${PKG_SITE}.git"
-PKG_DEPENDS_TARGET="toolchain SDL2 libogg libvorbisidec libvpx libpng"
+PKG_DEPENDS_TARGET="toolchain SDL2 SDL2_gfx libogg libvorbisidec libvpx libpng"
 PKG_LONGDESC="OpenBOR is the ultimate 2D side scrolling engine for beat em' ups, shooters, and more!"
 PKG_TOOLCHAIN="make"
 
