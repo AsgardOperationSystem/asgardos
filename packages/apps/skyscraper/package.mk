@@ -5,8 +5,8 @@
 # against the image's Qt 6 (core, network, sql, xml), the way moonlight-qt is.
 
 PKG_NAME="skyscraper"
-PKG_VERSION="3.21.1"
-PKG_SHA256="8f81cbd9f84b707ee107a50febbc3a5d7dc5b4e5d0bdecb00c37b3d6f2237852"
+PKG_VERSION="3.21.2"
+PKG_SHA256="a3d0dd06a92170f60533026857ec552f546dbfd2713d060b17ad91f4e680391b"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/Gemba/skyscraper"
 PKG_URL="${PKG_SITE}/archive/refs/tags/${PKG_VERSION}.tar.gz"
