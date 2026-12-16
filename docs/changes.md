@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| faad2 2.11.4 (2026-12-16) | The AAC decoder faad2 (in melonDS) was 2.11.2; 2.11.4 fixes many memory-safety bugs with malformed files. Not yet built. |
 | Terminal (QTerminal) 2.5 (2026-12-16) | QTerminal, qtermwidget and lxqt-build-tools were 2.2; 2.5 brings OSC-8 links, a visual bell and a bracketed-paste security fix. A small patch keeps it building with the image's layer-shell-qt 6.4. Not yet built or checked on a Thor. |
 | PortMaster 2026.12.16 (2026-12-16) | New installs start on PortMaster 2026.12.16 (was 2026.09.13), with its new message window for ports; existing installs update themselves as before. Not yet built. |
 | WirePlumber 0.5.21 (2026-12-16) | WirePlumber was 0.5.15; 0.5.21 fixes Bluetooth headset switching, the default output and recovery after ALSA errors. The EQ filter is no longer itself the default output (the speaker or headphones are), which the volume script and asgard-eq already handle; one-volume works unchanged. Worth checking: headphones still take over when plugged, and sound after sleep. Not yet built or checked on a Thor. |
