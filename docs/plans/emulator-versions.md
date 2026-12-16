@@ -24,7 +24,7 @@ Exceptions:
 | Eden | `eden-sa` | nightly v1795656132.1cd2ecd562 (2026-11-26; checked on a Thor 2026-11-30) | v0.2.1 (2026-06-01) is still the latest release | ✅ newer than the release; Eden Duo 1.4.1's base |
 | Eden Duo | `eden-duo-sa` | 1.4.1 (checked on a Thor 2026-11-30) | v1.4.1 (2026-11-27) | ✅ |
 | Lichii | `lichii-sa` | nx2 39bcd3604d (2026-12-07; from our fork) | build-457 (2026-12-01); nx2 moves daily | ✅ newer than the release |
-| Dolphin | `dolphin-sa` | 2609 (2026-09-23) | 2609a | ⚠️ point release behind |
+| Dolphin | `dolphin-sa` | 2609b (2026-12-16; built, not yet run on a Thor) | 2609b | ✅ current |
 | PPSSPP | `ppsspp-sa` | v2.0 (2026-12-16; built, not yet run on a Thor) | v2.0 (2026-12-09) | ✅ current (the libretro core `ppsspp-lr` stays on v1.20.4: four of its patches need rework for 2.0) |
 | ARMSX2 | `armsx2-sa` | 3.0.3 (2026-12-16; built, not yet run on a Thor) | 3.0.3 (2026-12-10) | ✅ current |
 | DuckStation | `duckstation-sa` | 0.1-13173 (2026-12-16; built, not yet run on a Thor) | 0.1-13173 | ✅ current (pins the rolling `latest` AppImage: rebump when upstream replaces it) |
