@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| RPCS3 v0.0.44 (2026-12-16) | RPCS3 was an August 2026 snapshot; v0.0.44 brings three months of compatibility and speed fixes. Its VSync, Shader mode and Texture streaming options never reached RPCS3 (renamed keys, wrong value names); they now do. Not yet built or run on a Thor. |
 | DuckStation 0.1-13173 (2026-12-16) | DuckStation was build 10998; 13173 brings about 2,000 builds of fixes. Its Integer scaling option did nothing (DuckStation never read the key Asgard wrote); it now sets DuckStation's integer scaling. Not yet run on a Thor. |
 | Amiberry 8.5.0 (2026-12-16) | Amiberry was a December 2023 build (5.6.5); 8.5.0 brings SDL3, a new built-in menu and more accurate Amiga emulation. Its pad mapping moved to SDL3's button names (the old ones would be ignored), and d-pad up now reaches the joystick port like the other directions. Everything stays in /storage/.config/amiberry, with no Migration prompt. Existing installs keep their WHDLoad; on a fresh install, WHDLoad (.lha) games need WHDLoad downloaded once (amiberry --download-whdboot), because Amiberry may no longer include it. Not yet built or run on a Thor. |
 | SDL3_image 3.4.10 (2026-12-16) | A new library package: Amiberry 8.5 loads images through SDL3_image, which the tree didn't have. Not yet built. |

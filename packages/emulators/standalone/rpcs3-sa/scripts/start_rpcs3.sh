@@ -56,11 +56,11 @@ else
   sed -i "s#Aspect ratio:.*\$#Aspect ratio: 16:9#g" "${CONFIG_YML}"
 fi
 
-#Asynchronous Texture Streaming
+#Asynchronous Texture Streaming (the key was "Asynchronous Texture Streaming 2" in old configs)
 if [ "${ATEXTURE}" = "true" ]; then
-  sed -i "s#Asynchronous Texture Streaming 2:.*\$#Asynchronous Texture Streaming 2: true#g" "${CONFIG_YML}"
+  sed -i "s#Asynchronous Texture Streaming\( 2\)\?:.*\$#Asynchronous Texture Streaming: true#g" "${CONFIG_YML}"
 else
-  sed -i "s#Asynchronous Texture Streaming 2:.*\$#Asynchronous Texture Streaming 2: false#g" "${CONFIG_YML}"
+  sed -i "s#Asynchronous Texture Streaming\( 2\)\?:.*\$#Asynchronous Texture Streaming: false#g" "${CONFIG_YML}"
 fi
 
 #Graphics Backend
@@ -141,11 +141,11 @@ else
   sed -i "s#Write Color Buffers:.*\$#Write Color Buffers: false#g" "${CONFIG_YML}"
 fi
 
-#Vsync
+#Vsync (RPCS3 reads "VSync Mode: Disabled|Adaptive|Full"; old configs had "VSync: true|false")
 if [ "${VSYNC}" = "true" ]; then
-  sed -i "s#VSync:.*\$#VSync: true#g" "${CONFIG_YML}"
+  sed -i "s#VSync\( Mode\)\?:.*\$#VSync Mode: Full#g" "${CONFIG_YML}"
 else
-  sed -i "s#VSync:.*\$#VSync: false#g" "${CONFIG_YML}"
+  sed -i "s#VSync\( Mode\)\?:.*\$#VSync Mode: Disabled#g" "${CONFIG_YML}"
 fi
 
 #Zcull Accuracy
@@ -173,12 +173,13 @@ case "${STRETCH}" in
   1) sed -i "s#Stretch To Display Area:.*\$#Stretch To Display Area: true#" "${CONFIG_YML}" ;;
   0) sed -i "s#Stretch To Display Area:.*\$#Stretch To Display Area: false#" "${CONFIG_YML}" ;;
 esac
+# The values are RPCS3's own names for its shader modes (Emu/system_config_types.cpp)
 SHADER_MODE=$(get_setting shader_mode "${PLATFORM}" "${GAME}")
 case "${SHADER_MODE}" in
-  0) sed -i "s#Shader Mode:.*\$#Shader Mode: Async Shader Recompiler#" "${CONFIG_YML}" ;;
-  1) sed -i "s#Shader Mode:.*\$#Shader Mode: Async with Shader Interpreter#" "${CONFIG_YML}" ;;
+  0) sed -i "s#Shader Mode:.*\$#Shader Mode: Async Recompiler (multi-threaded)#" "${CONFIG_YML}" ;;
+  1) sed -i "s#Shader Mode:.*\$#Shader Mode: Async Recompiler with Shader Interpreter#" "${CONFIG_YML}" ;;
   2) sed -i "s#Shader Mode:.*\$#Shader Mode: Shader Interpreter only#" "${CONFIG_YML}" ;;
-  3) sed -i "s#Shader Mode:.*\$#Shader Mode: Legacy Recompiler#" "${CONFIG_YML}" ;;
+  3) sed -i "s#Shader Mode:.*\$#Shader Mode: Legacy Recompiler (single-threaded)#" "${CONFIG_YML}" ;;
 esac
 
 #Set the cores to use

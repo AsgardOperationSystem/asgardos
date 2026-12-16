@@ -28,7 +28,7 @@ Exceptions:
 | PPSSPP | `ppsspp-sa` | v1.20.2 | v1.20.4 (2026-05) | ⚠️ 2 patch releases behind |
 | ARMSX2 | `armsx2-sa` | 3.0.3 (2026-12-16; built, not yet run on a Thor) | 3.0.3 (2026-12-10) | ✅ current |
 | DuckStation | `duckstation-sa` | 0.1-13173 (2026-12-16; built, not yet run on a Thor) | 0.1-13173 | ✅ current (pins the rolling `latest` AppImage: rebump when upstream replaces it) |
-| RPCS3 | `rpcs3-sa` | commit of 2026-08-10 | v0.0.43 (2026-09-30) | ❌ 787 commits behind |
+| RPCS3 | `rpcs3-sa` | v0.0.44 (2026-12-16; built, not yet run on a Thor) | v0.0.44 (2026-11-30) | ✅ current |
 | Vita3K | `vita3k-sa` | commit of 2026-04-06 | continuous (2026-10-30) | ❌ 299 commits behind |
 | Cemu | `cemu-sa` | commit of 2026-04-22 | v2.6, plus master | ❌ 199 commits behind |
 | xemu | `xemu-sa` | commit of 2026-08-01 | v0.8.139 (2026-10-21) | ⚠️ 71 commits behind |

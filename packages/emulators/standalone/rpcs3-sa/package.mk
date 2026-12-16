@@ -2,7 +2,7 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="rpcs3-sa"
-PKG_VERSION="2f4034590f261cc2aafbc10139744c68a146b5a4"
+PKG_VERSION="999876cf23b3d20f0670eaf032a50b447ce6f903" # tag v0.0.44
 PKG_LICENSE="GPL-2.0-or-later.txt"
 PKG_SITE="https://github.com/RPCS3/rpcs3"
 PKG_URL="${PKG_SITE}.git"
@@ -37,7 +37,7 @@ PKG_CMAKE_OPTS_TARGET+=" -DWITH_LLVM=ON \
                          -DUSE_SYSTEM_LIBUSB=ON \
                          -DUSE_SYSTEM_OPENAL=ON \
                          -DUSE_SYSTEM_MINIUPNPC=ON \
-                         -DUSE_SYSTEM_OPENCV=OFF"
+                         -DUSE_OPENXR=OFF"
 
 pre_configure_target() {
   # llvm is linked from the sysroot, drop its build tree to free disk for rpcs3

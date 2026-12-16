@@ -32,7 +32,7 @@ Core:
   MFC Commands Timeout: 0
   MFC Commands Shuffling In Steps: false
   Enable TSX: Disabled
-  XFloat Accuracy: Approximate
+  SPU XFloat Accuracy: Approximate
   Accurate PPU 128-byte Reservation Op Max Length: 0
   Stub PPU Traps: 0
   Full Width AVX-512: true
@@ -75,7 +75,7 @@ Video:
   Frame limit: 30
   Second Frame Limit: 0
   MSAA: Auto
-  Shader Mode: Async Shader Recompiler
+  Shader Mode: Async Recompiler (multi-threaded)
   Shader Precision: Low
   Write Color Buffers: true
   Write Depth Buffer: false
@@ -83,7 +83,7 @@ Video:
   Read Depth Buffer: false
   Handle RSX Memory Tiling: false
   Log shader programs: false
-  VSync: false
+  VSync Mode: Disabled
   Debug output: false
   Debug overlay: false
   Renderdoc Compatibility Mode: false
@@ -127,7 +127,7 @@ Video:
     Force FIFO present mode: false
     Force primitive restart flag: false
     Exclusive Fullscreen Mode: Automatic
-    Asynchronous Texture Streaming 2: false
+    Asynchronous Texture Streaming: false
     FidelityFX CAS Sharpening Intensity: 50
     Asynchronous Queue Scheduler: Safe
     VRAM allocation limit (MB): 65536
