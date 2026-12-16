@@ -9,12 +9,12 @@
   is left alone, so ROCKNIX's hotkey combos (it's their modifier) keep working.
   - RetroArch: Asgard Home's in-game menu too (it has a "RetroArch menu" entry); RetroArch's own menu
     (MENU_TOGGLE over its network command port, enabled by runemu.sh on dual-screen devices) without a frontend.
-  - PPSSPP, ARMSX2, AetherSX2: Esc (their pause menus); Flycast: F1 (its menu, bound by start_flycast.sh), from a
-    small uinput keyboard.
+  - PPSSPP, AetherSX2: Esc (their pause menus); Flycast: F1 (its menu, bound by start_flycast.sh), from a small
+    uinput keyboard. ARMSX2 gets Asgard Home's menu, which has an "ARMSX2 menu" entry (Esc).
   - Steam: InputPlumber turns Home into F20 on its keyboard while Steam runs (steam-pad-profile.py), so Steam
     never sees it; F20 opens Asgard Home's in-game menu (Steam overlay / Quick Access entries), or Steam's own
     overlay without a frontend.
-  - anything else (Azahar, melonDS, Dolphin, ...): Asgard Home's in-game menu (paused, save/load, quit...), through
+  - anything else (Azahar, melonDS, Dolphin, ARMSX2, ...): Asgard Home's in-game menu (paused, save/load, quit...), through
     its command FIFO; exit (SIGTERM, then SIGKILL after EXIT_GRACE_S) if the frontend isn't there to show it.
 """
 import fcntl
@@ -37,7 +37,7 @@ PANEL = ["asgard-panel", "--panel"]
 HOME_BOTTOM_Q = '[title="^Asgard Home .Bottom.$"]'
 EVENT_FMT = "llHHi"
 EVENT_SIZE = struct.calcsize(EVENT_FMT)
-MENU_KEYS = {"ppsspp": KEY_ESC, "armsx2-qt": KEY_ESC, "aethersx2": KEY_ESC, "flycast": KEY_F1}  # their menu keys
+MENU_KEYS = {"ppsspp": KEY_ESC, "aethersx2": KEY_ESC, "flycast": KEY_F1}  # their menu keys
 MENU_FIFO = "/run/asgard-home.cmd"
 FPS_FILE = "/run/thor-fps"         # the game's FPS just before the panel froze it; thor_panel.py shows it meanwhile
 OSK_PID = "/run/asgard-osk.pid"     # start_firefox.sh: its touch keyboard (wvkbd) on the bottom screen

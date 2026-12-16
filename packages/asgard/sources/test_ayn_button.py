@@ -148,12 +148,12 @@ class Keys:
 
 btn.frontend_menu = lambda: opened.append(1) or True
 btn.subprocess.run = lambda *a, **k: Completed()
-for name, key in (("ppsspp", btn.KEY_ESC), ("armsx2-qt", btn.KEY_ESC), ("aethersx2", btn.KEY_ESC), ("flycast", btn.KEY_F1)):
+for name, key in (("ppsspp", btn.KEY_ESC), ("aethersx2", btn.KEY_ESC), ("flycast", btn.KEY_F1)):
     pressed.clear()
     game[:] = [name]
     real_guide_tap(Keys())
     assert pressed == [key] and not opened, name
-for name in ("azahar", "melonds", "eden", "retroarch"):
+for name in ("azahar", "melonds", "eden", "retroarch", "armsx2-qt"):   # ARMSX2: Home's menu has its own (MENU-2)
     pressed.clear()
     opened.clear()
     game[:] = [name]

@@ -46,6 +46,8 @@ ARMSX2_SETTINGS="python3 /usr/share/asgard/armsx2_settings.py"
 for KEY in $(${ARMSX2_SETTINGS} names); do
   printf '%s=' "${KEY}"; get_setting "${KEY}" "${PLATFORM}" "${GAME}"; printf '\n'
 done | ${ARMSX2_SETTINGS} apply
+# The keys Asgard's in-game menu presses (quick save and load, screenshot, reset, ARMSX2's menu): bound where missing
+${ARMSX2_SETTINGS} hotkeys
 
 #Set the cores to use
 CORES=$(get_setting "cores" "${PLATFORM}" "${GAME}")

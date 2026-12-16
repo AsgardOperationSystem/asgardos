@@ -14,6 +14,7 @@ game's or a system's Emulator options, written into ARMSX2's PCSX2.ini before ea
   in ARMSX2's own menu meanwhile is kept: it's ARMSX2's own value now.
 * set <section> <key> <value>: one more write for this launch, recorded the same way (the launcher's scan-out scale).
 * restore: puts back what the last apply wrote.
+* hotkeys: the keyboard keys Asgard's in-game menu presses, bound to ARMSX2's hotkeys (HOTKEYS).
 * migrate: post-update, at each update: the 13 rows ARMSX2 had before carry their values over (LEGACY), once.
 * es-features: the <emulator name="armsx2"> block of es_features.cfg (test_armsx2_settings.py checks the file has it).
 
@@ -926,6 +927,26 @@ def apply(values):
     return picked
 
 
+# Asgard's in-game menu presses these (GameMenu.qml, backend.gameKeys): a binding each of ARMSX2's hotkeys takes beside
+# its pad ones. ARMSX2 reads every line of a hotkey, so a line is added where it's missing and none is replaced.
+HOTKEYS = [("OpenPauseMenu", "Keyboard/Escape"), ("SaveStateToSlot", "Keyboard/F1"), ("LoadStateFromSlot", "Keyboard/F7"),
+           ("Screenshot", "Keyboard/F9"), ("ResetVM", "Keyboard/F6")]
+
+
+def hotkeys(path=INI):
+    lines = ini_read(path)
+    start, end = _span(lines, "Hotkeys")
+    if start is None:
+        lines += ["", "[Hotkeys]"]
+        start, end = len(lines) - 1, len(lines)
+    have = {(k.strip(), v.strip()) for k, _, v in (lines[i].partition("=") for i in range(start + 1, end))}
+    missing = [f"{k} = {v}" for k, v in HOTKEYS if (k, v) not in have]
+    if missing:
+        lines[start + 1:start + 1] = missing
+        ini_write(lines, path)
+    return missing
+
+
 def set_one(section, key, value):
     lines = ini_read()
     entries = load_applied()
@@ -1010,6 +1031,8 @@ def main(argv):
             print(f"ARMSX2: {row.label} = {value}")
     elif cmd == "set" and len(argv) == 5:
         set_one(*argv[2:5])
+    elif cmd == "hotkeys":
+        hotkeys()
     elif cmd == "restore":
         restore()
     elif cmd == "get" and len(argv) == 4:   # the launcher reads the value ARMSX2 will start with

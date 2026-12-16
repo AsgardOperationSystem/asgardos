@@ -25,11 +25,13 @@ const backend = { retroarch: log("ra"), gameKeys: log("key"), padChord: log("cho
 function menuFor(game, launched) {
     const lichii = game.includes("lichii"), azahar = game.includes("azahar") || game.includes("azahar-rf"), eden = game.includes("eden") || lichii, edenDuo = game.includes("eden-duo-cli"), retroarch = game.includes("retroarch"),
           steam = game.includes("steam"), wwhd = game.includes("wwhd"), gbaDs = game.includes("gba-ds"),
-          pocketNative = game.includes("pocket-native"), peanuts = game.includes("peanuts-linux"), banana = game.includes("banana-linux"), hookshot = game.includes("hookshot"), longshot = game.includes("longshot-game")
+          pocketNative = game.includes("pocket-native"), peanuts = game.includes("peanuts-linux"), banana = game.includes("banana-linux"), hookshot = game.includes("hookshot"), longshot = game.includes("longshot-game"),
+          armsx2 = game.includes("armsx2-qt")
     const peanutsPage = () => []   // its rows: test_game_menu_peanuts.py
     const bananaPage = () => []   // its rows: test_game_menu_banana.py
     const hookshotPage = () => []   // its rows: test_game_menu_hookshot.py
     const longshotPage = () => []   // its rows: test_game_menu_longshot.py
+    const armsx2Tile = () => ({ title: "ARMSX2 settings", items: [] })   // its pages: test_game_menu_armsx2.py
     const hasPerf = () => false
     const networkTile = () => ({ title: "Wi-Fi and Bluetooth", items: [{ title: "Wi-Fi" }, { title: "Bluetooth" }] })  // MENU-6
     const settings = {}, soundTile = { title: "Sound", page: () => [] }  // SND-7: its page is test_game_menu_sound.py
@@ -44,7 +46,7 @@ function menuFor(game, launched) {
     return show(items)
 }
 const out = {}
-for (const g of ["azahar", "azahar-rf", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "peanuts-linux", "banana-linux", "hookshot", "longshot-game", "melonds", "lichii"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
+for (const g of ["azahar", "azahar-rf", "eden", "eden-duo-cli", "retroarch", "steam", "wwhd", "gba-ds", "pocket-native", "peanuts-linux", "banana-linux", "hookshot", "longshot-game", "armsx2-qt", "melonds", "lichii"]) out[g] = menuFor([g], { path: "/r/x", sys: "s" })
 out.tool = menuFor([], {})
 console.log(JSON.stringify(out))
 """ % (resume, list_src)
@@ -78,7 +80,8 @@ OWN = {"retroarch": {"RetroArch menu", "Quick save", "Quick load", "Screenshot",
        "peanuts-linux": {"Peanuts Native"},
        "banana-linux": {"Banana Native"},
        "hookshot": {"Hookshot", "Hookshot menu"},
-       "longshot-game": {"Longshot", "Longshot menu"}}
+       "longshot-game": {"Longshot", "Longshot menu"},
+       "armsx2-qt": {"ARMSX2 menu", "ARMSX2 settings", "Quick save", "Quick load", "Screenshot", "Restart"}}
 for name, items in OWN.items():
     assert items <= titles(name), (name, items - titles(name))
 assert not any(items <= titles("melonds") for items in OWN.values())
@@ -113,6 +116,11 @@ sends("steam", "Quick Access", ["chord", ["Gamepad:Button:QuickAccess"]])
 sends("wwhd", "Wind Waker HD settings", ["key", "F1"])
 sends("hookshot", "Hookshot menu", ["key", "F1"])                  # its own menu (F1 in every Menu shortcut choice)
 sends("longshot-game", "Longshot menu", ["key", "F1"])             # its own menu (F1 always opens it)
+sends("armsx2-qt", "ARMSX2 menu", ["key", "Esc"])                  # its own menu: Esc (start_armsx2.sh binds the rest)
+sends("armsx2-qt", "Quick save", ["key", "F1"])
+sends("armsx2-qt", "Quick load", ["key", "F7"])
+sends("armsx2-qt", "Screenshot", ["key", "F9"])
+sends("armsx2-qt", "Restart", ["key", "F6"])
 sends("gba-ds", "GBA DS menu", ["key", "F1"])                       # its Home, as a key (patch 0001)
 sends("gba-ds", "Quick save", ["key", "F1+S"])                      # Home+R
 sends("gba-ds", "Quick load", ["key", "F1+A"])                      # Home+L

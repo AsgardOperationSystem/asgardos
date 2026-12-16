@@ -29,7 +29,7 @@ Small, and the rule is right.
 | Rule | What it takes | Test |
 |---|---|---|
 | HOME-2 | A Recently played row on the home tab. `backend.recent` already has the data, and no QML reads it. Needs a design choice on where it sits, and a device check of how it looks. | `test_home_recently_played.py` |
-| MENU-5 | Decide how Home's menu reaches PPSSPP, ARMSX2, AetherSX2 and Flycast, which open their own (MENU-3). Then change MENU-3 and add a test: this row has none. | None yet |
+| MENU-5 | Decide how Home's menu reaches PPSSPP, AetherSX2 and Flycast, which open their own (MENU-3); ARMSX2 has Home's menu since 2026-12-16. Then change MENU-3 and add a test: this row has none. | None yet |
 
 ## Probably change the rule
 

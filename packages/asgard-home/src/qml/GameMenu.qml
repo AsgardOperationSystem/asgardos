@@ -31,6 +31,7 @@ Item {
     readonly property bool banana: game.indexOf("banana-linux") >= 0         // a Switch 2 game run natively (Banana Native, a user port)
     readonly property bool hookshot: game.indexOf("hookshot") >= 0           // Ocarina of Time for the Switch 2 recompiled (Hookshot, a user port)
     readonly property bool longshot: game.indexOf("longshot-game") >= 0      // the same through Longshot, Hookshot's continuation (a user port)
+    readonly property bool armsx2: game.indexOf("armsx2-qt") >= 0            // PS2: the hotkeys start_armsx2.sh binds, and its settings
 
     property real openedAt: 0
     onOpenChanged: {
@@ -133,6 +134,45 @@ Item {
             const step = d => { r.step(d); longshotChanged = true }
             return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
         })
+    }
+    // ARMSX2's settings (OVR-6): the game's rows of its Emulator options' ARMSX2 submenu, laid out the same way (each feature's
+    // group under "ARMSX2/"): a section with sections in it is a sub-grid, one with only rows a page. Saved to the game's keys like
+    // any row; start_armsx2.sh writes them into ARMSX2's settings at its next start, so nothing is handed to the running game.
+    function armsx2Page(keys) {
+        settings.rev
+        const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, keys)
+        if (!rows) return [{ icon: "refresh", title: "Loading…", sub: "", run: () => {} }]
+        return rows.map(r => ({ icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: r.step, run: () => r.step(1) }))
+    }
+    function armsx2Section(path) {           // the tile of the section `path` ("ARMSX2/Graphics/Display")
+        const feats = settings.features(perfEmu(), perfCore()) || []
+        const depth = path.split("/").length
+        const rows = [], subs = []
+        for (const f of feats) {
+            if (f.group === path) rows.push(f.key)
+            else if (f.group && f.group.startsWith(path + "/") && subs.indexOf(f.group.split("/")[depth]) < 0)
+                subs.push(f.group.split("/")[depth])
+        }
+        const title = path.split("/").pop()
+        const note = "Saved for this game · ARMSX2 takes it at its next start"
+        const page = { icon: "gear", title: subs.length ? "General" : title, sub: rows.length + " settings",
+                       page: () => armsx2Page(rows), note: note }
+        if (!subs.length) return page
+        return { icon: "list", title: title, sub: subs.join(", "), get items() {
+            settings.rev
+            return (rows.length ? [page] : []).concat(subs.map(n => armsx2Section(path + "/" + n)))
+        } }
+    }
+    function armsx2Tile() {
+        return { icon: "gear", title: "ARMSX2 settings", sub: "Every setting, for this game", get items() {
+            settings.rev
+            const feats = settings.features(perfEmu(), perfCore())
+            if (!feats) return [{ icon: "refresh", title: "Loading…", sub: "", run: () => {} }]
+            const tops = []
+            for (const f of feats)
+                if (f.group && f.group.startsWith("ARMSX2/") && tops.indexOf(f.group.split("/")[1]) < 0) tops.push(f.group.split("/")[1])
+            return tops.map(n => armsx2Section("ARMSX2/" + n))
+        } }
     }
     function topScreenPage() { return screenPage(["top_refresh", "top_brightness", "top_ultra_black"]).concat([colourTile("top")]) }
     function bottomScreenPage() { return screenPage(["bottom_refresh", "bottom_brightness"]).concat([colourTile("bottom")]) }
@@ -314,7 +354,16 @@ Item {
         { icon: "list", title: "Longshot menu", sub: "Opens on the top screen", run: () => resume(["F1"]) },
         { icon: "gear", title: "Longshot", sub: "Frame rate, resolution, detail, effects", page: longshotPage,
           note: "Applies when you leave · Saved for this game" }
-    ], null, quitGame) : withExit([
+    ], null, quitGame) : armsx2 ? withExit([
+        // ARMSX2: keyboard keys start_armsx2.sh binds to its hotkeys (armsx2_settings.py HOTKEYS): F1 save, F7 load, F9 screenshot,
+        // F6 reset (Restart), Esc its own menu. The pad's Home is this menu (thor_ayn_button.py).
+        { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
+        { icon: "save", title: "Quick save", sub: "Save state to the current slot", run: () => resume(["F1"]) },
+        { icon: "load", title: "Quick load", sub: "Load the current slot", run: () => resume(["F7"]) },
+        { icon: "list", title: "ARMSX2 menu", sub: "Opens on the top screen", run: () => resume(["Esc"]) },
+        armsx2Tile(),
+        { icon: "sparkle", title: "Screenshot", sub: "Saved by ARMSX2", run: () => resume(["F9"]) }
+    ], restartKey, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }
     ], null, quitGame)
 

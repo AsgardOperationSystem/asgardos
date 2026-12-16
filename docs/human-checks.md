@@ -30,7 +30,8 @@ coverage, but a row here is a check waiting to be done, not a pass.
 | TRO-1 | Sign in with a real account and web API key: games with sets show the right progress in Trophies, and opening one lists its achievements. | |
 | GAME-5 | In a RetroArch game, an Azahar game and an Eden Duo game, tap Home: the picture stops while the menu is open and carries on from there after Resume. | |
 | MENU-1 | In a game, tap Home: the menu opens on the bottom screen, with the screens swapped too. Hold Home and press a hotkey: no menu opens and the hotkey works. | |
-| MENU-3 | Tap Home in PPSSPP, ARMSX2, AetherSX2 and Flycast: each opens its own menu, on top of the game. | |
+| MENU-3 | Tap Home in PPSSPP, AetherSX2 and Flycast: each opens its own menu, on top of the game. | |
+| MENU-2 | In an ARMSX2 game, tap Home: Asgard's menu opens. Quick save, then Quick load: the game goes back to the save. ARMSX2 menu opens ARMSX2's own on the top screen; Screenshot saves one; Restart resets the game. ARMSX2 settings > Graphics > Rendering: set Internal resolution, quit and start the game again: it runs at that resolution, and another PS2 game doesn't. | |
 | PANEL-1 | In a game, press AYN: the panel fills the bottom screen and the game stops. Press AYN again: the game carries on. | |
 | PANEL-2 | Open the panel on a Thor: the readings change with the load, and the page 2 sliders change the volume and each screen's brightness, together when locked. | |
 | PANEL-4 | Press each quick toggle: Wi-Fi, Airplane mode, Vibration, Ambient LED, Screenshot and Clean memory do what they say, Quit game ends the game, and the rate tile switches the top screen. | |
