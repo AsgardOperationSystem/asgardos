@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| Hypseus Singe v2.12.1 (2026-12-16) | The Daphne/Singe emulator moves to v2.12.1 (v3 needs SDL3_mixer, which Asgard doesn't have). Not yet built. |
 | touchHLE v0.3.0 (2026-12-16) | The iOS emulator touchHLE moves to v0.3.0; the recipe installs all its fonts, whose absence makes it panic. Not yet built. |
 | gopher64 v1.2.4 (2026-12-16) | The N64 emulator gopher64 was v1.1.42; v1.2.4 is its latest. Not yet built. |
 | xemu v0.8.141 (2026-12-16) | xemu was an August 2026 snapshot; v0.8.141 brings many graphics accuracy fixes. Its DSP JIT is now off by default: worth checking audio and speed. Not yet built or run on a Thor. |
