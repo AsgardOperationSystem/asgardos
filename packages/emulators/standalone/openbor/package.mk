@@ -17,7 +17,7 @@ pre_make_target() {
   PKG_MAKE_OPTS_TARGET="BUILD_LINUX_${ARCH}=1 -C ${PKG_BUILD}/engine SDKPATH=${SYSROOT_PREFIX} PREFIX=${TARGET_NAME}"
 
   cd ${PKG_BUILD}/engine
-    ./version.sh
+    bash ./version.sh  # v7533 ships it without the executable bit
 }
 
 makeinstall_target() {
