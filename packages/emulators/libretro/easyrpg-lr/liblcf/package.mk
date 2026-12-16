@@ -18,7 +18,7 @@
 ################################################################################
 
 PKG_NAME="liblcf"
-PKG_VERSION="92c4450a1bc1acb58bd02bbb99b57e5036919cdf"
+PKG_VERSION="98460e4ff509fd0cc29cc2e60d6c6fd92cbb4c77"
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/EasyRPG/liblcf"
 PKG_URL="${PKG_SITE}.git"

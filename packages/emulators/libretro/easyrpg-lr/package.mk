@@ -2,7 +2,7 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="easyrpg-lr"
-PKG_VERSION="212f3466c9f276ff7cade5a5ead78d3a151343ac"
+PKG_VERSION="79bf7b00b9a7dc1d349f220b017f868f6f718375"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/easyrpg/player"
 PKG_URL="${PKG_SITE}.git"
