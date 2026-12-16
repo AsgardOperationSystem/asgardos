@@ -1,0 +1,21 @@
+From: Asgard OS
+Subject: backend/libinput: ignore switch types wlroots does not know
+
+libinput 1.33 added LIBINPUT_SWITCH_CAMERA_LENS_COVER. wlroots 0.20.3 builds
+with -Werror and -Wswitch, so its switch over libinput_switch failed to
+compile against it. A switch wlroots has no type for is not exposed, as
+before the enum grew.
+
+--- a/backend/libinput/switch.c
++++ b/backend/libinput/switch.c
+@@ -37,6 +37,10 @@
+ 		*out = WLR_SWITCH_TYPE_KEYPAD_SLIDE;
+ 		return true;
+ #endif
++	default:
++		/* A switch libinput has and wlroots doesn't (libinput 1.33's
++		 * LIBINPUT_SWITCH_CAMERA_LENS_COVER): not exposed. */
++		break;
+ 	}
+ 	return false;
+ }
