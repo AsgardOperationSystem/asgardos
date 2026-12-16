@@ -24,7 +24,9 @@ make_target() {
   unset CMAKE
   export RUSTFLAGS="-C link-arg=-lasound"
   export CMAKE_POLICY_VERSION_MINIMUM="3.5"
-  export CFLAGS="${CFLAGS} -std=gnu11"
+  # rust-sdl2's bundled SDL2 passes a pw_proxy* where PipeWire 1.6's pw_node_enum_params() wants a pw_node*
+  # (the same object): an error by default since GCC 14
+  export CFLAGS="${CFLAGS} -std=gnu11 -Wno-error=incompatible-pointer-types"
   export CMAKE_ARGS="${CMAKE_ARGS} -DALSOFT_BACKEND_JACK=OFF"
 
   cargo build \
