@@ -22,7 +22,7 @@ through the existing boot-time installer (`packages/sysutils/busybox/scripts/ini
 
 - **A tag** `vX.Y.Z`. Other tags (the old `v20261120`) are ignored.
 - **The files:** `AsgardOS-<DEVICE>.<ARCH>-X.Y.Z.tar`, its `.sha256` and its `.sig`.
-- **The signature** is Ed25519 over the `.tar`, made with `openssl pkeyutl -sign -rawin`. openssl 3.6.3 and curl
+- **The signature** is Ed25519 over the `.tar`, made with `openssl pkeyutl -sign -rawin`. openssl (3.6.x) and curl
   are already in the image, so this needs no new dependency.
 - **The private key** stays on the build node, outside the repo and backed up off it. The public key ships in the
   image as `/usr/share/asgard/release-key.pem`.
