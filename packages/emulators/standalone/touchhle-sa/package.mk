@@ -3,7 +3,7 @@
 
 PKG_NAME="touchhle-sa"
 PKG_LICENSE="MPL-2.0"
-PKG_VERSION="3c5850585ba55615b17a58c58331b6d6f52d4a9d"
+PKG_VERSION="8eb3418b3343bc1e3d1a330b55cb1d708a015721" # v0.3.0
 PKG_SITE="https://github.com/touchHLE/touchHLE"
 PKG_URL="${PKG_SITE}.git"
 PKG_DEPENDS_TARGET="toolchain cargo:host cargo rust SDL2 sndio libsamplerate"
@@ -38,10 +38,10 @@ makeinstall_target() {
     cp -a ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin
 
   mkdir -p ${INSTALL}/usr/lib/touchHLE/touchHLE_dylibs
-    cp -a ${PKG_BUILD}/touchHLE_dylibs/lib* ${INSTALL}/usr/lib/touchHLE/touchHLE_dylibs
+    cp -a ${PKG_BUILD}/touchHLE_dylibs/lib* ${PKG_BUILD}/touchHLE_dylibs/COPYING.* ${INSTALL}/usr/lib/touchHLE/touchHLE_dylibs
 
   mkdir -p ${INSTALL}/usr/lib/touchHLE/touchHLE_fonts
-    cp -a ${PKG_BUILD}/touchHLE_fonts/LiberationSans-* ${INSTALL}/usr/lib/touchHLE/touchHLE_fonts
+    cp -a ${PKG_BUILD}/touchHLE_fonts/*.ttf ${PKG_BUILD}/touchHLE_fonts/*.otf ${PKG_BUILD}/touchHLE_fonts/LICENSE.* ${INSTALL}/usr/lib/touchHLE/touchHLE_fonts
     cp -a ${PKG_BUILD}/touchHLE_default_options.txt ${INSTALL}/usr/lib/touchHLE
 
   mkdir -p ${INSTALL}/usr/config/touchHLE
