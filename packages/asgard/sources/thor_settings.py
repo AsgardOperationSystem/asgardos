@@ -169,6 +169,8 @@ def default_label(name):
         return BANANA_DEFAULTS[name]
     if name in HOOKSHOT_DEFAULTS:   # Hookshot's launcher (hookshot.sh): unset = what Hookshot's own menu saved
         return HOOKSHOT_DEFAULTS[name]
+    if name in LONGSHOT_DEFAULTS:   # Longshot's launcher (longshot.sh): unset = what Longshot's own menu saved
+        return LONGSHOT_DEFAULTS[name]
     if name == "gpu driver":
         try:
             return open("/usr/share/mesa/version").read().strip()
@@ -294,6 +296,29 @@ HOOKSHOT_OPTIONS = [("handheld profile", "Profile (console mode)", _OWN), ("fram
                     ("texture detail", "Texture detail", _OWN), ("anisotropic filtering", "Anisotropic filtering", _OWN),
                     ("fps counter", "FPS counter", _OWN)]
 HOOKSHOT_DEFAULTS = {"hookshot " + n: unset for n, _, unset in HOOKSHOT_OPTIONS}
+# Longshot's settings (es_features.cfg "longshot"): "longshot <name>" is its setting <name with _>, named as its own menu (F1) names
+# the rows, set in the game through its control socket once it is up (longshot.sh). Unset leaves what Longshot's menu saved. The
+# distance rows and the effect rows are submenus of their own: 21 rows in one list is too long a page.
+LONGSHOT = "Longshot"
+_LS_OWN = "Longshot's own"
+LONGSHOT_OPTIONS = [("handheld profile", "Profile (console mode)", LONGSHOT), ("frame rate cap", "Game frame rate cap", LONGSHOT),
+                    ("dlss", "Upscaler", LONGSHOT), ("resolution", "Render resolution", LONGSHOT), ("sharpness", "Sharpness", LONGSHOT),
+                    ("game aa", "Anti-aliasing", LONGSHOT), ("anisotropic filtering", "Anisotropic filtering", LONGSHOT),
+                    ("view distance preset", "View distance preset", LONGSHOT + "/View distance"),
+                    ("lod distance", "Object detail distance", LONGSHOT + "/View distance"),
+                    ("foliage distance", "Tree and bush distance", LONGSHOT + "/View distance"),
+                    ("ground detail distance", "Ground detail distance", LONGSHOT + "/View distance"),
+                    ("grass distance", "Decorative grass distance", LONGSHOT + "/View distance"),
+                    ("shadow distance", "Sun shadow distance", LONGSHOT + "/View distance"),
+                    ("shadow resolution", "Shadow resolution", LONGSHOT + "/Effects"),
+                    ("bloom resolution", "Bloom resolution", LONGSHOT + "/Effects"),
+                    ("fog resolution limit", "Fog resolution limit", LONGSHOT + "/Effects"),
+                    ("fog preset", "Fog preset", LONGSHOT + "/Effects"),
+                    ("fog volumetric off", "Volumetric fog", LONGSHOT + "/Effects"),
+                    ("fluid simulation off", "Fluid simulation", LONGSHOT + "/Effects"),
+                    ("ground mist off", "Ground mist", LONGSHOT + "/Effects"),
+                    ("fps counter", "FPS counter", LONGSHOT)]
+LONGSHOT_DEFAULTS = {"longshot " + n: _LS_OWN for n, _, _ in LONGSHOT_OPTIONS}
 GROUPS = {"cpu cap little": HW, "cpu cap mid": HW, "cpu cap prime": HW, "gpu cap": HW, "fan mode": HW, "motion": HW, "eq speaker": HW + "/Sound EQ", "eq headphones": HW + "/Sound EQ",
           "sleep mode": HW + "/Sleep", "sleep wifi": HW + "/Sleep", "sleep bt": HW + "/Sleep",
           **{f"top {n}": HW + "/Top screen" for n in ("refresh", "brightness", "warmth", "tint", "contrast", "ultra black")},
@@ -301,7 +326,8 @@ GROUPS = {"cpu cap little": HW, "cpu cap mid": HW, "cpu cap prime": HW, "gpu cap
           **{"pn " + n: PN + "/" + section for section, rows in PN_OPTIONS.items() for n, _ in rows},
           **{"peanuts " + n: PEANUTS for n, _, _ in PEANUTS_OPTIONS},
           **{"banana " + n: BANANA for n, _, _ in BANANA_OPTIONS},
-          **{"hookshot " + n: HOOKSHOT for n, _, _ in HOOKSHOT_OPTIONS}}
+          **{"hookshot " + n: HOOKSHOT for n, _, _ in HOOKSHOT_OPTIONS},
+          **{"longshot " + n: group for n, _, group in LONGSHOT_OPTIONS}}
 
 
 def _standard(attr):
@@ -380,7 +406,8 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
           **{"pn " + n: label for rows in PN_OPTIONS.values() for n, label in rows},
           **{"peanuts " + n: label for n, label, _ in PEANUTS_OPTIONS},
           **{"banana " + n: label for n, label, _ in BANANA_OPTIONS},
-          **{"hookshot " + n: label for n, label, _ in HOOKSHOT_OPTIONS}}
+          **{"hookshot " + n: label for n, label, _ in HOOKSHOT_OPTIONS},
+          **{"longshot " + n: label for n, label, _ in LONGSHOT_OPTIONS}}
 
 
 def pretty(name):

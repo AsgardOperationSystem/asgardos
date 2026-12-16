@@ -29,6 +29,7 @@ function menuFor(game, launched) {
     const peanutsPage = () => []   // its rows: test_game_menu_peanuts.py
     const bananaPage = () => []   // its rows: test_game_menu_banana.py
     const hookshotPage = () => []   // its rows: test_game_menu_hookshot.py
+    const longshotPage = () => []   // its rows: test_game_menu_longshot.py
     const hasPerf = () => false
     const networkTile = () => ({ title: "Wi-Fi and Bluetooth", items: [{ title: "Wi-Fi" }, { title: "Bluetooth" }] })  // MENU-6
     const settings = {}, soundTile = { title: "Sound", page: () => [] }  // SND-7: its page is test_game_menu_sound.py
@@ -77,7 +78,7 @@ OWN = {"retroarch": {"RetroArch menu", "Quick save", "Quick load", "Screenshot",
        "peanuts-linux": {"Peanuts Native"},
        "banana-linux": {"Banana Native"},
        "hookshot": {"Hookshot", "Hookshot menu"},
-       "longshot-game": {"Longshot menu"}}
+       "longshot-game": {"Longshot", "Longshot menu"}}
 for name, items in OWN.items():
     assert items <= titles(name), (name, items - titles(name))
 assert not any(items <= titles("melonds") for items in OWN.values())

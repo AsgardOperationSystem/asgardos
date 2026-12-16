@@ -17,6 +17,7 @@ Item {
     property bool peanutsChanged: false      // a Peanuts Native row changed: handed to the running game the same way
     property bool bananaChanged: false       // a Banana Native row changed: the same, through banana.sh
     property bool hookshotChanged: false     // a Hookshot row changed: the same, through hookshot.sh
+    property bool longshotChanged: false     // a Longshot row changed: the same, through longshot.sh
     readonly property bool azahar: game.indexOf("azahar") >= 0 || game.indexOf("azahar-rf") >= 0   // Azahar RF: Azahar's hotkeys
     readonly property bool lichii: game.indexOf("lichii") >= 0   // an Eden fork: Eden's hotkeys, so Eden's items
     readonly property bool eden: game.indexOf("eden") >= 0 || lichii
@@ -115,6 +116,24 @@ Item {
             return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
         })
     }
+    // Longshot's page, as Hookshot's: every row of the game's Longshot options but the Profile (Longshot applies that one at the
+    // next start: it stays on the game's Settings page). longshot.sh --live sets them in the running game through its control socket.
+    readonly property var longshotKeys: ["longshot_frame_rate_cap", "longshot_dlss", "longshot_resolution", "longshot_sharpness",
+                                         "longshot_game_aa", "longshot_anisotropic_filtering", "longshot_view_distance_preset",
+                                         "longshot_lod_distance", "longshot_foliage_distance", "longshot_ground_detail_distance",
+                                         "longshot_grass_distance", "longshot_shadow_distance", "longshot_shadow_resolution",
+                                         "longshot_bloom_resolution", "longshot_fog_resolution_limit", "longshot_fog_preset",
+                                         "longshot_fog_volumetric_off", "longshot_fluid_simulation_off", "longshot_ground_mist_off",
+                                         "longshot_fps_counter"]
+    function longshotPage() {
+        settings.rev
+        const rows = settings.screenRows(perfPrefix(), perfEmu(), perfCore(), launched.sys, longshotKeys)
+        if (!rows) return [{ icon: "refresh", title: "Loading…", sub: "", run: () => {} }]
+        return rows.map(r => {
+            const step = d => { r.step(d); longshotChanged = true }
+            return { icon: "gear", title: r.title, sub: "‹  " + r.value + "  ›", step: step, run: () => step(1) }
+        })
+    }
     function topScreenPage() { return screenPage(["top_refresh", "top_brightness", "top_ultra_black"]).concat([colourTile("top")]) }
     function bottomScreenPage() { return screenPage(["bottom_refresh", "bottom_brightness"]).concat([colourTile("bottom")]) }
     function perfTiles() {
@@ -148,6 +167,11 @@ Item {
         if (hookshotChanged) {
             hookshotChanged = false
             backend.shell("p=$(pidof -s hookshot) && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^HOOKSHOT_LIVE=//p') && "
+                          + "[ -x \"$L\" ] && \"$L\" --live $p")
+        }
+        if (longshotChanged) {
+            longshotChanged = false
+            backend.shell("p=$(pidof -s longshot-game) && L=$(tr '\\0' '\\n' </proc/$p/environ | sed -n 's/^LONGSHOT_LIVE=//p') && "
                           + "[ -x \"$L\" ] && \"$L\" --live $p")
         }
     }
@@ -287,7 +311,9 @@ Item {
         // Longshot's own menu: F1 opens it (F1 always does); the pad's Home is this menu (longshot.sh sets its Controller
         // menu button to None at every start).
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() },
-        { icon: "list", title: "Longshot menu", sub: "Opens on the top screen", run: () => resume(["F1"]) }
+        { icon: "list", title: "Longshot menu", sub: "Opens on the top screen", run: () => resume(["F1"]) },
+        { icon: "gear", title: "Longshot", sub: "Frame rate, resolution, detail, effects", page: longshotPage,
+          note: "Applies when you leave · Saved for this game" }
     ], null, quitGame) : withExit([
         { icon: "gamepad", title: "Resume", sub: "Back to the game", run: () => resume() }
     ], null, quitGame)
