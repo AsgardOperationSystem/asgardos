@@ -28,7 +28,9 @@ PKG_MESON_OPTS_TARGET="-Ddefault-wallpaper=false \
 
 pre_configure_target() {
   # sway does not build without -Wno flags as all warnings being treated as errors
-  export TARGET_CFLAGS=$(echo "${TARGET_CFLAGS} -Wno-unused-variable")
+  # libinput 1.33 added LIBINPUT_CONFIG_TAP_MAP_LRN and LIBINPUT_CONFIG_SCROLL_CIRCULAR; sway 1.12 builds with
+  # -Werror and ipc-json.c switches over both enums, so those would fail. Unhandled, they only add no IPC field.
+  export TARGET_CFLAGS=$(echo "${TARGET_CFLAGS} -Wno-unused-variable -Wno-error=switch")
 }
 
 post_makeinstall_target() {
