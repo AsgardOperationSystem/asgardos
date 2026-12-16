@@ -2,7 +2,7 @@
 # Copyright (C) 2023 JELOS (https://github.com/JustEnoughLinuxOS)
 
 PKG_NAME="apitrace"
-PKG_VERSION="45a005875d348b055d5b88dca285c109dee90457"
+PKG_VERSION="18cfd388ac47a9e00978b34d6c20341f3e2cdb56" # 14.0
 PKG_LICENSE="GPL"
 PKG_SITE="https://github.com/apitrace/apitrace"
 PKG_URL="${PKG_SITE}.git"
