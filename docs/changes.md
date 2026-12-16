@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| libinput 1.33.0 (2026-12-16) | libinput (touch and input) was 1.26.2; 1.33.0 brings seven releases of fixes and device quirks. Its new Lua plugins stay off. Nothing should change for the user. Not yet built or checked on a Thor. |
 | systemd 262.2 (2026-12-16) | systemd was 261.2; 262.2 is a new major release with stricter checks and a new core-dump service Asgard leaves off. Sleep, the power button, the memory guard for games and the time zone setting are meant to work as before; two Asgard patches were moved onto the new code without changing what they do. Not yet built or run on a Thor. |
 | curl 8.24.0 (2026-12-16) | curl was 8.21.0; 8.24.0 has security fixes and drops NTLM, SMB and TLS-SRP, which nothing in Asgard uses. A server's certificate must now name it in subjectAltName (an old self-signed LAN certificate may fail). Not yet built. |
 | D-Bus 1.16.6 (2026-12-16) | D-Bus was 1.16.2; 1.16.6 has security fixes, one of which let a program fake a service's reply to get past a permission check. Nothing changes for the user. Not yet built. |

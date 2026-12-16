@@ -3,15 +3,17 @@
 # Copyright (C) 2017-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="libinput"
-PKG_VERSION="1.26.2"
-PKG_SHA256="e2dbbf515905086dc3f8c8536d326e04012f5716b8b047bb3392a17b13ca78ec"
+PKG_VERSION="1.33.0"
+PKG_SHA256="86e66f5410c3a1f8b7d476fe288784f6288ee43275445c9177a9d550939796ac"
 PKG_LICENSE="GPL"
 PKG_SITE="https://www.freedesktop.org/wiki/Software/libinput/"
 PKG_URL="https://gitlab.freedesktop.org/libinput/libinput/-/archive/${PKG_VERSION}/${PKG_NAME}-${PKG_VERSION}.tar.bz2"
 PKG_DEPENDS_TARGET="toolchain systemd libevdev mtdev"
 PKG_LONGDESC="libinput is a library to handle input devices in Wayland compositors and to provide a generic X.Org input driver."
 
+# lua-plugins (1.28+): off, as before plugins existed; explicit so a lua .pc in the sysroot can't turn it on.
 PKG_MESON_OPTS_TARGET="-Dlibwacom=false \
                        -Ddebug-gui=false \
+                       -Dlua-plugins=disabled \
                        -Dtests=false \
                        -Ddocumentation=false"
