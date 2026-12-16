@@ -2,7 +2,7 @@
 # Copyright (C) 2026 ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="fex-emu"
-PKG_VERSION="e869aa644a16e4332cdc15c1ea0b4d13d482385d"
+PKG_VERSION="89de358992ff7d14a789010f320d067866d9697d" # FEX-2612.1
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/FEX-Emu/FEX"
 PKG_URL="https://github.com/FEX-Emu/FEX.git"
