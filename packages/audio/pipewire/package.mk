@@ -2,8 +2,8 @@
 # Copyright (C) 2021-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="pipewire"
-PKG_VERSION="1.2.6"
-PKG_SHA256="8d9b4e95dba33d218c760fecbb71672c86a56917f803e96fe6c3af62fa783a95"
+PKG_VERSION="1.6.12"
+PKG_SHA256="73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3"
 PKG_LICENSE="LGPL"
 PKG_SITE="https://pipewire.org"
 PKG_URL="https://github.com/PipeWire/pipewire/archive/${PKG_VERSION}.tar.gz"
@@ -41,7 +41,7 @@ PKG_MESON_OPTS_TARGET="-Ddocs=disabled \
                        -Dinstalled_tests=disabled \
                        -Dgstreamer=disabled \
                        -Dgstreamer-device-provider=disabled \
-                       -Dsystemd=enabled \
+                       -Dlibsystemd=enabled \
                        -Dsystemd-system-service=enabled \
                        -Dsystemd-user-service=disabled \
                        -Dpipewire-alsa=enabled \
@@ -50,6 +50,7 @@ PKG_MESON_OPTS_TARGET="-Ddocs=disabled \
                        -Djack-devel=false
                        -Dspa-plugins=enabled \
                        -Dalsa=enabled \
+                       -Dcompress-offload=disabled \
                        -Daudiomixer=enabled \
                        -Daudioconvert=enabled \
                        ${PKG_PIPEWIRE_BLUETOOTH} \
@@ -86,6 +87,14 @@ PKG_MESON_OPTS_TARGET="-Ddocs=disabled \
 pre_configure_target() {
   export TARGET_CFLAGS="${TARGET_CFLAGS} -Wno-error=float-conversion"
   export TARGET_LDFLAGS="${TARGET_LDFLAGS} -lncursesw -ltinfow"
+}
+
+post_makeinstall_target() {
+  # PipeWire 1.4+ installs its own pipewire-pulse system units (User=pipewire, SocketUser=pipewire). Asgard's are in
+  # system.d (root, /var/run/0-runtime-dir), and scripts/install copies system.d before it unpacks the install dir,
+  # so upstream's would replace ours: drop them here.
+  rm -f ${INSTALL}/usr/lib/systemd/system/pipewire-pulse.service \
+        ${INSTALL}/usr/lib/systemd/system/pipewire-pulse.socket
 }
 
 post_install() {

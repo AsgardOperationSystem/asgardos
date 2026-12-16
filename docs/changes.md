@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| PipeWire 1.6.12 (2026-12-16) | PipeWire was 1.2.6; 1.6.12 brings two years of audio and Bluetooth fixes. Asgard's own PulseAudio service, the Thor's bigger buffers and the EQ chains are kept; 1.6's new compress-offload outputs are off, and its own pipewire-pulse units (which run as another user) are removed so they can't replace Asgard's. Not yet built or checked on a Thor. |
 | libinput 1.33.0 (2026-12-16) | libinput (touch and input) was 1.26.2; 1.33.0 brings seven releases of fixes and device quirks. Its new Lua plugins stay off. Nothing should change for the user. Not yet built or checked on a Thor. |
 | systemd 262.2 (2026-12-16) | systemd was 261.2; 262.2 is a new major release with stricter checks and a new core-dump service Asgard leaves off. Sleep, the power button, the memory guard for games and the time zone setting are meant to work as before; two Asgard patches were moved onto the new code without changing what they do. Not yet built or run on a Thor. |
 | curl 8.24.0 (2026-12-16) | curl was 8.21.0; 8.24.0 has security fixes and drops NTLM, SMB and TLS-SRP, which nothing in Asgard uses. A server's certificate must now name it in subjectAltName (an old self-signed LAN certificate may fail). Not yet built. |
