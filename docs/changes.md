@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| Mupen64Plus 2.6.0 (2026-12-16) | The standalone Mupen64Plus pieces move to 2.6.0. Not yet built. |
 | VICE 3.10 (2026-12-16) | The standalone VICE was 3.8; 3.10 needs zlib, and the start script stamps the config version so 3.9+ doesn't show a version dialog at each launch. Not yet built or run on a Thor. |
 | DSPerate 4.6.0 (2026-12-16) | DSPerate was 3.0.5; 4.6.0 keeps every flag and setting Asgard uses. Not yet built. |
 | OpenBOR v7533 (2026-12-16) | OpenBOR moves 389 commits ahead to v7533. Its settings file grew, so the start script converts an old one; its controls changed upstream, worth checking. Not yet built or run on a Thor. |

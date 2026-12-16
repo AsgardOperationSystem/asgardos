@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="mupen64plus-sa-audio-sdl"
-PKG_VERSION="cec70e42b4535ce5bd1be24e7d816c54b3e75673"
-PKG_SHA256="38361dcfd10e99ecc2ce99e4e33b1e27b686686d22723cee9ae727d1881438f8"
+PKG_VERSION="6c2c3f8ae10b7f0f6dfe06f45ca7ca598a6b659a" # tag 2.6.0
+PKG_SHA256="c8b949944d63420dca2c20b353ac5894997f6b1413657a52c5d56bb6c04cf29d"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/mupen64plus/mupen64plus-audio-sdl"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

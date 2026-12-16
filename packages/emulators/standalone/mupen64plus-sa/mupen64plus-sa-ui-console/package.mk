@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="mupen64plus-sa-ui-console"
-PKG_VERSION="1340c4bdfc9ec53d3fccda5e085930dd79eb08b3"
-PKG_SHA256="8ea9c5d7234d19080ba1f2792cbe61181270a530ce1f12bf146468f00cb7dbe4"
+PKG_VERSION="1a68327fddda71f1acbad8a63ef04288b1887d19" # tag 2.6.0
+PKG_SHA256="aeef10aea9b6c1849375a66ee73cff1cebd1f4184b98e49efbc6da397c88cccc"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/mupen64plus/mupen64plus-ui-console"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

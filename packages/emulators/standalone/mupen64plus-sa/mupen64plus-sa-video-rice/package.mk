@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="mupen64plus-sa-video-rice"
-PKG_VERSION="470865c6c64bdb44645faa88eae59cd87ce561b6"
-PKG_SHA256="baa1fc034cc27d6c178d014794f8171817b9c96db5317feaede0d0d22e898676"
+PKG_VERSION="fcf00779f08a9503ef30d26422f6b0350684820d" # tag 2.6.0
+PKG_SHA256="0279be2fdc2f2c2f037b12ee88107b8fe1130168a4df288629ba413b6eaf3933"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/mupen64plus/mupen64plus-video-rice"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
