@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| PortMaster 2026.12.16 (2026-12-16) | New installs start on PortMaster 2026.12.16 (was 2026.09.13), with its new message window for ports; existing installs update themselves as before. Not yet built. |
 | WirePlumber 0.5.21 (2026-12-16) | WirePlumber was 0.5.15; 0.5.21 fixes Bluetooth headset switching, the default output and recovery after ALSA errors. The EQ filter is no longer itself the default output (the speaker or headphones are), which the volume script and asgard-eq already handle; one-volume works unchanged. Worth checking: headphones still take over when plugged, and sound after sleep. Not yet built or checked on a Thor. |
 | PipeWire 1.6.12 (2026-12-16) | PipeWire was 1.2.6; 1.6.12 brings two years of audio and Bluetooth fixes. Asgard's own PulseAudio service, the Thor's bigger buffers and the EQ chains are kept; 1.6's new compress-offload outputs are off, and its own pipewire-pulse units (which run as another user) are removed so they can't replace Asgard's. Not yet built or checked on a Thor. |
 | libinput 1.33.0 (2026-12-16) | libinput (touch and input) was 1.26.2; 1.33.0 brings seven releases of fixes and device quirks. Its new Lua plugins stay off. Nothing should change for the user. Not yet built or checked on a Thor. |
