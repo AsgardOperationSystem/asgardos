@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="armsx2-sa"
-PKG_VERSION="25e7084fdefcf1e9069481a583c38c103b03e8f1" # 2.8.4
-PKG_SHA256="56f2424b7d532265fb40e7cccb7db2d049db419d58ddac6d07a196945aa345b1"
+PKG_VERSION="3df0d59f0d7d6efe66521c7c2b9ff9b10fc96a15" # 3.0.3
+PKG_SHA256="6b3a269d4bbc9fe882770038f221470f3c231d187054d5d7cc2ed8bbbe19e5d3"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/ARMSX2/ARMSX2"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
@@ -29,7 +29,7 @@ PKG_DEPENDS_TARGET+=" armsx2-turnip"
 pre_configure_target() {
   PCSX2_CMAKE_BASE=(
     # Reported version
-    -DARMSX2_VERSION=2.7.1
+    -DARMSX2_VERSION=3.0.3
     -DCMAKE_BUILD_TYPE=Release
     # Release builds don't need the unit tests or the recompiler test hooks
     -DENABLE_TESTS=OFF

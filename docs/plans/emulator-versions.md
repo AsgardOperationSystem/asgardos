@@ -26,7 +26,7 @@ Exceptions:
 | Lichii | `lichii-sa` | nx2 39bcd3604d (2026-12-07; from our fork) | build-457 (2026-12-01); nx2 moves daily | ✅ newer than the release |
 | Dolphin | `dolphin-sa` | 2609 (2026-09-23) | 2609a | ⚠️ point release behind |
 | PPSSPP | `ppsspp-sa` | v1.20.2 | v1.20.4 (2026-05) | ⚠️ 2 patch releases behind |
-| ARMSX2 | `armsx2-sa` | 2.8.4 | 2.9.1 (2026-10-28) | ⚠️ minor release behind |
+| ARMSX2 | `armsx2-sa` | 3.0.3 (2026-12-16; built, not yet run on a Thor) | 3.0.3 (2026-12-10) | ✅ current |
 | DuckStation | `duckstation-sa` | 0.1-10998 | 0.1-12083 | ❌ ~1,100 builds behind |
 | RPCS3 | `rpcs3-sa` | commit of 2026-08-10 | v0.0.43 (2026-09-30) | ❌ 787 commits behind |
 | Vita3K | `vita3k-sa` | commit of 2026-04-06 | continuous (2026-10-30) | ❌ 299 commits behind |
@@ -45,7 +45,7 @@ Not checked: mupen64plus, hatari, the other small standalones.
 
 ## Plan
 
-1. **Cheap bumps** (not started): PPSSPP v1.20.4, Dolphin 2609a, ARMSX2 2.9.1, ScummVM 2026.4.0.
+1. **Cheap bumps** (not started): PPSSPP v1.20.4, Dolphin 2609a, ScummVM 2026.4.0. ARMSX2 went to 3.0.3 on 2026-12-16.
 2. **Big jumps**, one at a time, on the Thor before the next: DuckStation, RPCS3, Vita3K, Cemu, xemu. Expect patch
    rework.
 3. **Amiberry**: 3 years behind; decide whether we still ship it before spending a rebase on it.
