@@ -3,8 +3,8 @@
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="curl"
-PKG_VERSION="8.21.0"
-PKG_SHA256="aa1b66a70eace83dc624508745646c08ae561de512ab403adffb93ac87fc72e6"
+PKG_VERSION="8.24.0"
+PKG_SHA256="fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174"
 PKG_LICENSE="curl"
 PKG_SITE="https://curl.haxx.se"
 PKG_URL="https://curl.haxx.se/download/${PKG_NAME}-${PKG_VERSION}.tar.xz"
@@ -37,7 +37,6 @@ configure_host() {
         -DCURL_DISABLE_TFTP=ON \
         -DCURL_DISABLE_POP3=ON \
         -DCURL_DISABLE_IMAP=ON \
-        -DCURL_ENABLE_SMB=OFF \
         -DCURL_DISABLE_SMTP=ON \
         -DCURL_DISABLE_GOPHER=ON \
         -DCURL_DISABLE_MQTT=ON \
@@ -79,7 +78,6 @@ PKG_CMAKE_OPTS_TARGET="-DENABLE_DEBUG=OFF \
                        -DCURL_DISABLE_TFTP=ON \
                        -DCURL_DISABLE_POP3=ON \
                        -DCURL_DISABLE_IMAP=ON \
-                       -DCURL_ENABLE_SMB=OFF \
                        -DCURL_DISABLE_SMTP=ON \
                        -DCURL_DISABLE_GOPHER=ON \
                        -DCURL_DISABLE_MQTT=ON \
