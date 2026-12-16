@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| DOSBox Pure, Codeberg (2026-12-16) | DOSBox Pure's GitHub repository is retired; it now comes from Codeberg, 36 commits ahead (1.0-preview8 and later fixes, Nuked-SC55 MIDI). Not yet built. |
 | EmuSCV, new home (2026-12-16) | The Epoch Super Cassette Vision core moved to GitLab and no longer needs SDL2; it brings sound, reset and save-state fixes. Not yet built. |
 | SAME CDi, December 2026 (2026-12-16) | The CD-i core moves 73 commits ahead; upstream replaced MAME's build system with a plain Makefile, so the recipe now builds it directly with no system libraries. Not yet built. |
 | VICE core, December 2026 (2026-12-16) | The C64 core moves 109 commits ahead; a Makefile patch upstream made unnecessary is dropped. Not yet built. |
