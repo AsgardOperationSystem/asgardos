@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| Controller database, December 2026 (2026-12-16) | SDL's controller database was August 2026's; December's recognises more external pads. None of Asgard's own 27 mappings share a pad ID with it. Not yet built. |
 | Firefox ESR 153.9 (2026-12-16) | Firefox was 153.5 ESR; 153.9 ESR has Mozilla's security fixes. Not yet built. |
 | Skyscraper 3.21.2 (2026-12-16) | The scraper was 3.21.1; 3.21.2 fixes ScreenScraper queries. Not yet built. |
 | faad2 2.11.4 (2026-12-16) | The AAC decoder faad2 (in melonDS) was 2.11.2; 2.11.4 fixes many memory-safety bugs with malformed files. Not yet built. |

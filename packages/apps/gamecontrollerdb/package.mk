@@ -2,8 +2,8 @@
 # Copyright (C) 2023 JELOS (https://github.com/JustEnoughLinuxOS)
 
 PKG_NAME="gamecontrollerdb"
-PKG_VERSION="42f28e22d20761e7004e8db91c4ad86402fdf600"
-PKG_SHA256="9e6a101bc95f5126637838f3314fcdd0a618d5f42909a4d655050332ce396526"
+PKG_VERSION="060d36025027e37b56bf84bb7d98c3cda66c1bdf"
+PKG_SHA256="abb30c188fea068a6b7843bb77b25eb350738dae10df7bb9ed09f9436ae018f6"
 PKG_LICENSE="GPL"
 PKG_DEPENDS_TARGET="toolchain SDL2"
 PKG_SITE="https://github.com/gabomdq/SDL_GameControllerDB"
