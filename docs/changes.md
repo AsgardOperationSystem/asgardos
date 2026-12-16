@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| SDL3_image 3.4.10 (2026-12-16) | A new library package: Amiberry 8.5 loads images through SDL3_image, which the tree didn't have. Not yet built. |
 | mako 1.11 (2026-12-16) | mako, the on-screen display used when Asgard Home isn't running, was 1.10; 1.11 fixes crashes when notifications close or the display goes away. Our patch hiding its '(N more)' line is rebased. Not yet built. |
 | apitrace 14.0 (2026-12-16) | apitrace (debug builds only) moves to its 14.0 release: zstd traces and GLES texture-dump fixes. |
 | Controller database, December 2026 (2026-12-16) | SDL's controller database was August 2026's; December's recognises more external pads. None of Asgard's own 27 mappings share a pad ID with it. Not yet built. |
