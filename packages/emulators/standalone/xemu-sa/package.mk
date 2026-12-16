@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="xemu-sa"
-PKG_VERSION="cbffb57d084c70351a596e99e32a8b73e0c5eabf"
-PKG_SHA256="fe6bfb3f1e2e3b4ed4cb028e637a530f0e813440dd4fa39c1f597c3ec08407d3"
+PKG_VERSION="9896f073e739a46102d8f4b97c7eaa3bac54c1aa" # v0.8.141
+PKG_SHA256="b4a28ad33063d0d1b661d8cc30969ea8a75db70d0be181504d8c8cf8343b4464"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/xemu-project/xemu"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
