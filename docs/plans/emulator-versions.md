@@ -36,7 +36,7 @@ Exceptions:
 | Flycast | `flycast-sa` | v2.7 | v2.7 | ✅ |
 | gopher64 | `gopher64-sa` | v1.1.42 | v1.1.42 | ✅ |
 | ares | `ares-sa` | v148 | v148 | ✅ |
-| ScummVM | `scummvm-sa` | 2026.1.0 | 2026.4.0 | ⚠️ 3 releases behind |
+| ScummVM | `scummvm-sa` | 2026.4.0 (2026-12-16; built, not yet run on a Thor) | 2026.4.0 | ✅ current |
 | GZDoom | `gzdoom-sa` | g4.14.2 | g4.14.2 | ✅ |
 | Amiberry | `amiberry` | 8.5.0 (2026-12-16; built, not yet run on a Thor) | v8.5.0 (2026-10-27) | ✅ current |
 | GBA DS | `gba-ds-sa` | v1.5.6 (added 2026-11-21) | v1.5.6 (2026-11-19) | ✅ (its mGBA, `gba-ds-mgba`, is the commit its `scripts/mgba-options.sh` names: bump the two together) |
