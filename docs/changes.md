@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| PCSX-ReARMed, December 2026 (2026-12-16) | The PS1 core moves 118 commits ahead. Its GPU thread is now upstream's own Auto setting (on with 2+ cores); ROCKNIX's patch that turned it on would now have set an unrelated option. Not yet built or run on a Thor. |
 | Cemu, December 2026 (2026-12-16) | Cemu was an April 2026 snapshot; December's master brings about 240 commits of fixes and moves its controllers to SDL3. The pad may need checking first on a Thor: Asgard writes its ID with an SDL2 tool. Not yet built or run on a Thor. |
 | RPCS3 v0.0.44 (2026-12-16) | RPCS3 was an August 2026 snapshot; v0.0.44 brings three months of compatibility and speed fixes. Its VSync, Shader mode and Texture streaming options never reached RPCS3 (renamed keys, wrong value names); they now do. Not yet built or run on a Thor. |
 | DuckStation 0.1-13173 (2026-12-16) | DuckStation was build 10998; 13173 brings about 2,000 builds of fixes. Its Integer scaling option did nothing (DuckStation never read the key Asgard wrote); it now sets DuckStation's integer scaling. Not yet run on a Thor. |
