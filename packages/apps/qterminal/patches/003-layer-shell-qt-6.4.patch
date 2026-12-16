@@ -1,0 +1,52 @@
+Build qterminal 2.5.0 against the tree's layer-shell-qt 6.4.
+
+qterminal 2.5.0 raised its LayerShellQt floor to 6.6 only to call
+Window::setWantsToBeOnActiveScreen(true), the 6.6 name for what 6.4 calls
+setScreenConfiguration(ScreenFromCompositor) (layer-shell-qt 6.6 deprecates the
+latter "Use wantsToBeOnActiveScreen and screen instead"). The image ships
+layer-shell-qt 6.4.3 (shared with asgard-home; 6.6 needs ECM 6.22), so put the
+2.2.1 call back and the 6.0 floor. Only the drop-down mode and its dialogs use
+it; Asgard starts qterminal as a normal window.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -25,7 +25,7 @@
+ set(QTERMWIDGET_MINIMUM_VERSION "2.5.0")
+ set(QT_MINIMUM_VERSION "6.10.0")
+ set(QT_MAJOR_VERSION "6")
+-set(SHELLQT_MINIMUM_VERSION "6.6.0")
++set(SHELLQT_MINIMUM_VERSION "6.0.0")
+ 
+ find_package(Qt6Core ${QT_MINIMUM_VERSION} REQUIRED)
+ find_package(Qt6Gui ${QT_MINIMUM_VERSION} REQUIRED)
+--- a/src/mainwindow.cpp
++++ b/src/mainwindow.cpp
+@@ -191,7 +191,7 @@
+                                                          | LayerShellQt::Window::AnchorRight};
+                 m_layerWindow->setAnchors(anchors);
+                 m_layerWindow->setScope(QStringLiteral("dropdown_terminal"));
+-                m_layerWindow->setWantsToBeOnActiveScreen(true);
++                m_layerWindow->setScreenConfiguration(LayerShellQt::Window::ScreenConfiguration::ScreenFromCompositor);
+             }
+         }
+     }
+@@ -932,7 +932,7 @@
+                     layershell->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+                     LayerShellQt::Window::Anchors anchors = {LayerShellQt::Window::AnchorTop};
+                     layershell->setAnchors(anchors);
+-                    layershell->setWantsToBeOnActiveScreen(true);
++                    layershell->setScreenConfiguration(LayerShellQt::Window::ScreenConfiguration::ScreenFromCompositor);
+                     layershell->setScope(QStringLiteral("dialog"));
+                     // For preventing the dialog from going behind the dropdown window if
+                     // the latter is clicked, the window is set on the top layer temporarily.
+--- a/src/propertiesdialog.cpp
++++ b/src/propertiesdialog.cpp
+@@ -762,7 +762,7 @@
+                                 dlgLayershell->setLayer(LayerShellQt::Window::Layer::LayerOverlay);
+                                 dlgLayershell->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+                                 dlgLayershell->setAnchors(anchors);
+-                                dlgLayershell->setWantsToBeOnActiveScreen(true);
++                                dlgLayershell->setScreenConfiguration(LayerShellQt::Window::ScreenConfiguration::ScreenFromCompositor);
+                                 dlgLayershell->setScope(QStringLiteral("dialog"));
+                                 if (auto fontDialog = qobject_cast<FontDialog*>(dialog))
+                                 {
