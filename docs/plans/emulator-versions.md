@@ -30,7 +30,7 @@ Exceptions:
 | DuckStation | `duckstation-sa` | 0.1-13173 (2026-12-16; built, not yet run on a Thor) | 0.1-13173 | ✅ current (pins the rolling `latest` AppImage: rebump when upstream replaces it) |
 | RPCS3 | `rpcs3-sa` | v0.0.44 (2026-12-16; built, not yet run on a Thor) | v0.0.44 (2026-11-30) | ✅ current |
 | Vita3K | `vita3k-sa` | commit of 2026-04-06 | continuous (2026-10-30) | ❌ 299 commits behind |
-| Cemu | `cemu-sa` | commit of 2026-04-22 | v2.6, plus master | ❌ 199 commits behind |
+| Cemu | `cemu-sa` | master of 2026-12-05, v2.6-437 (2026-12-16; built, not yet run on a Thor) | v2.6, plus master | ✅ master |
 | xemu | `xemu-sa` | commit of 2026-08-01 | v0.8.139 (2026-10-21) | ⚠️ 71 commits behind |
 | melonDS | `melonds-sa` | recent commit | 1.1, plus master | ✅ 2 commits behind |
 | Flycast | `flycast-sa` | v2.7 | v2.7 | ✅ |
