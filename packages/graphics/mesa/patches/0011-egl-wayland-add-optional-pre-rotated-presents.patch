@@ -291,7 +291,7 @@ index 042faa4..6a4819a 100644
        wl_surface_damage(dri2_surf->wayland_surface.wrapper, 0, 0, INT32_MAX,
                          INT32_MAX);
  
-@@ -1919,6 +2002,21 @@ dri2_wl_swap_buffers(_EGLDisplay *disp, _EGLSurface *draw,
+@@ -1919,6 +2002,20 @@ dri2_wl_swap_buffers(_EGLDisplay *disp, _EGLSurface *draw,
           dri2_surf->base.Height, 0, 0, dri2_surf->base.Width,
           dri2_surf->base.Height, 0, 0);
        dri_flush_drawable(dri_drawable);
@@ -299,8 +299,7 @@ index 042faa4..6a4819a 100644
 +      static const unsigned content_rotation[4] = {0, 270, 180, 90};
 +      _EGLContext *ctx = _eglGetCurrentContext();
 +      struct dri2_egl_context *dri2_ctx = dri2_egl_context(ctx);
-+      struct dri_drawable *dri_drawable =
-+         dri2_dpy->vtbl->get_dri_drawable(draw);
++      struct dri_drawable *dri_drawable = dri2_surface_get_dri_drawable(draw);
 +      int rotated_width, rotated_height;
 +
 +      prerotated_size(dri2_surf, &rotated_width, &rotated_height);
