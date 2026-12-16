@@ -27,12 +27,14 @@ PKG_MESON_OPTS_TARGET="-Ddrm_backend=enabled \
                        -Dinput_emulation=disabled \
                        -Drt_cap=enabled \
                        -Denable_tests=false \
-                       -Dsdl2_backend=enabled"
+                       -Dsdl2_backend=enabled \
+                       --force-fallback-for=wlroots"
 
 pre_configure_target() {
   # Subprojects (libliftoff tests, wlroots) use -Werror; distro GCC is stricter than upstream CI.
   # - libdrm_mock.c: unused-but-set-variable
   # - wlroots xwm.c: return-type (control reaches end of non-void function)
-  export TARGET_CFLAGS="${TARGET_CFLAGS} -Wno-error=unused-variable -Wno-error=unused-but-set-variable -Wno-error=return-type"
-  export TARGET_CXXFLAGS="${TARGET_CXXFLAGS} -Wno-error=unused-variable -Wno-error=unused-but-set-variable -Wno-error=return-type"
+  # - wlroots backend/libinput/switch.c: switch (libinput 1.33's new LIBINPUT_SWITCH_CAMERA_LENS_COVER)
+  export TARGET_CFLAGS="${TARGET_CFLAGS} -Wno-error=unused-variable -Wno-error=unused-but-set-variable -Wno-error=return-type -Wno-error=switch"
+  export TARGET_CXXFLAGS="${TARGET_CXXFLAGS} -Wno-error=unused-variable -Wno-error=unused-but-set-variable -Wno-error=return-type -Wno-error=switch"
 }
