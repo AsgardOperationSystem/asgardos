@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| D-Bus 1.16.6 (2026-12-16) | D-Bus was 1.16.2; 1.16.6 has security fixes, one of which let a program fake a service's reply to get past a permission check. Nothing changes for the user. Not yet built. |
 | OpenSSL 3.6.5 (2026-12-16) | OpenSSL was 3.6.3; 3.6.5 brings two security releases of the same series (4.x left for later). Nothing changes for the user. Not yet built. |
 | box86, October 2026 (2026-12-16) | box86 (32-bit x86 programs) moves to its latest code: seven emulation fixes. Not yet run on a Thor. |
 | FEX-Emu FEX-2612.1 (2026-12-16) | FEX, which runs Steam and its x86 PC games, was an August 2026 snapshot 759 commits behind; it's now the FEX-2612.1 release. One build patch rebased, one dropped (upstream has it). Nothing changes for the user. Not yet run on a Thor. |
