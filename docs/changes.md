@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| gamescope 3.17.1 (2026-12-16) | gamescope was 3.16.31; 3.17.1 adds VK_EXT_present_timing, subsurface and popup painting, clipboard bridging, and turns screens off during system sleep (worth checking with the Thor's sleep). Our touch patch is now upstream; the compositing patches are rebased. Not yet built or checked on a Thor. |
 | sway 1.12 (2026-12-16) | sway was 1.11; 1.12 brings window capture, newer colour-management protocols, and centres a fullscreen window smaller than the screen. Asgard's frame counter and fixed IPC socket are carried over. Not yet built or checked on a Thor. |
 | wlroots 0.20.3 (2026-12-16) | wlroots was 0.19.3; sway 1.12 needs 0.20. Asgard's patches for the rotated top screen's plane, the fullscreen scale hint and the per-screen colour matrix are carried over. Not yet built or checked on a Thor. |
 | Mesa 26.3.2 (2026-12-16) | Mesa was 26.2.6; 26.3.2 brings a newer Turnip (an ir3 miscompile fix, LRZ and autotune fixes). Two patches we carried are now upstream: the rotated-copy extension gamescope uses and the A740 GPU-hang register value. The 3DS Zeldas' Turnip stays on 25.3.6. Not yet built or checked on a Thor. |

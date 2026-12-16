@@ -23,10 +23,10 @@ painted where turning a plane on is slow, with AMD color management.
 Elsewhere it takes a plane the game could use.
 
 diff --git a/src/Backends/DRMBackend.cpp b/src/Backends/DRMBackend.cpp
-index e0c28fc..34b1505 100644
+index 55d4d83..90b7e3a 100644
 --- a/src/Backends/DRMBackend.cpp
 +++ b/src/Backends/DRMBackend.cpp
-@@ -2049,6 +2049,7 @@ struct LiftoffStateCacheEntry
+@@ -2089,6 +2089,7 @@ struct LiftoffStateCacheEntry
  	struct LiftoffLayerState_t
  	{
  		bool ycbcr;
@@ -34,7 +34,7 @@ index e0c28fc..34b1505 100644
  		uint32_t zpos;
  		uint32_t srcW, srcH;
  		uint32_t crtcX, crtcY, crtcW, crtcH;
-@@ -2074,6 +2075,7 @@ struct LiftoffStateCacheEntryKasher
+@@ -2114,6 +2115,7 @@ struct LiftoffStateCacheEntryKasher
  		for ( int i = 0; i < k.nLayerCount; i++ )
  		{
  			hash_combine(hash, k.layerState[i].ycbcr);
@@ -42,7 +42,7 @@ index e0c28fc..34b1505 100644
  			hash_combine(hash, k.layerState[i].zpos);
  			hash_combine(hash, k.layerState[i].srcW);
  			hash_combine(hash, k.layerState[i].srcH);
-@@ -2232,17 +2234,21 @@ LiftoffStateCacheEntry FrameInfoToLiftoffStateCacheEntry( struct drm_t *drm, con
+@@ -2272,17 +2274,21 @@ LiftoffStateCacheEntry FrameInfoToLiftoffStateCacheEntry( struct drm_t *drm, con
  	entry.nLayerCount = frameInfo->layers.count();
  	for ( int i = 0; i < entry.nLayerCount; i++ )
  	{
@@ -68,7 +68,7 @@ index e0c28fc..34b1505 100644
  
  			const int32_t x = crtcX;
  			const uint64_t w = crtcW;
-@@ -2263,9 +2269,12 @@ LiftoffStateCacheEntry FrameInfoToLiftoffStateCacheEntry( struct drm_t *drm, con
+@@ -2303,9 +2309,12 @@ LiftoffStateCacheEntry FrameInfoToLiftoffStateCacheEntry( struct drm_t *drm, con
  			crtcH = (uint64_t) ( ( (uint64_t) crtcH * g_nOutputScaleNum ) / g_nOutputScaleDen );
  		}
  
@@ -83,7 +83,7 @@ index e0c28fc..34b1505 100644
  		entry.layerState[i].crtcX = crtcX;
  		entry.layerState[i].crtcY = crtcY;
  		entry.layerState[i].crtcW = crtcW;
-@@ -2967,7 +2976,8 @@ drm_prepare_liftoff( struct drm_t *drm, const struct FrameInfo_t *frameInfo, boo
+@@ -2983,7 +2992,8 @@ drm_prepare_liftoff( struct drm_t *drm, const struct FrameInfo_t *frameInfo, boo
  		if ( i < frameInfo->layers.count() )
  		{
  			const FrameInfo_t::Layer_t *pLayer = &frameInfo->layers.get( i );
@@ -93,7 +93,7 @@ index e0c28fc..34b1505 100644
  
  			if ( pDrmFb == nullptr )
  			{
-@@ -3016,6 +3026,8 @@ drm_prepare_liftoff( struct drm_t *drm, const struct FrameInfo_t *frameInfo, boo
+@@ -3032,6 +3042,8 @@ drm_prepare_liftoff( struct drm_t *drm, const struct FrameInfo_t *frameInfo, boo
  				ulOrientation = DRM_MODE_ROTATE_180;
  				break;
  			}
@@ -102,7 +102,7 @@ index e0c28fc..34b1505 100644
  			liftoff_layer_set_property( drm->lo_layers[ i ], "rotation", ulOrientation );
  
  			liftoff_layer_set_property( drm->lo_layers[ i ], "CRTC_X", entry.layerState[i].crtcX);
-@@ -3682,6 +3694,7 @@ static void drm_unset_mode( struct drm_t *drm, bool force )
+@@ -3702,6 +3714,7 @@ static void drm_unset_mode( struct drm_t *drm, bool force )
  
  	g_bRotated = false;
  	g_uOutputRotation = 0;
@@ -110,7 +110,7 @@ index e0c28fc..34b1505 100644
  }
  
  // Bitmask of DRM_MODE_ROTATE_* the plane can do at scanout (just ROTATE_0 if it can't rotate).
-@@ -3795,6 +3808,10 @@ bool drm_set_mode( struct drm_t *drm, const drmModeModeInfo *mode )
+@@ -3815,6 +3828,10 @@ bool drm_set_mode( struct drm_t *drm, const drmModeModeInfo *mode )
  			g_uOutputRotation = uStep;
  	}
  
@@ -121,7 +121,7 @@ index e0c28fc..34b1505 100644
  	return true;
  }
  
-@@ -4039,6 +4056,7 @@ namespace gamescope
+@@ -4059,6 +4076,7 @@ namespace gamescope
  			                                   eLayer0Filter == GamescopeUpscaleFilter::PIXEL ) && !bLayer0ScreenSize;
  
  			bool bNeedsFullComposite = false;
@@ -129,7 +129,7 @@ index e0c28fc..34b1505 100644
  			bNeedsFullComposite |= cv_composite_force;
  			bNeedsFullComposite |= bWasFirstFrame;
  			bNeedsFullComposite |= pFrameInfo->useFSRLayer0;
-@@ -4068,15 +4086,17 @@ namespace gamescope
+@@ -4088,15 +4106,17 @@ namespace gamescope
  			}
  
  			bNeedsFullComposite |= !!(g_uCompositeDebug & CompositeDebugFlag::Heatmap);
@@ -149,7 +149,7 @@ index e0c28fc..34b1505 100644
  				if ( ret == 0 )
  					bDoComposite = false;
  				else if ( ret == -EACCES )
-@@ -4086,7 +4106,11 @@ namespace gamescope
+@@ -4106,7 +4126,11 @@ namespace gamescope
  			}
  
  			// Update to let the vblank manager know we are currently compositing.
@@ -162,7 +162,7 @@ index e0c28fc..34b1505 100644
  
  			if ( !bDoComposite )
  			{
-@@ -4096,13 +4120,42 @@ namespace gamescope
+@@ -4116,13 +4140,42 @@ namespace gamescope
  				if ( pFrameInfo->layers.count() == 2 )
  					m_nLastSingleOverlayZPos = pFrameInfo->layers.get( 1 ).zpos;
  
@@ -207,7 +207,7 @@ index e0c28fc..34b1505 100644
  			FrameInfo_t compositeFrameInfo = *pFrameInfo;
  
  			if ( compositeFrameInfo.layers.count() == 1 )
-@@ -4137,12 +4190,24 @@ namespace gamescope
+@@ -4157,12 +4210,24 @@ namespace gamescope
  				}
  			}
  
@@ -233,7 +233,7 @@ index e0c28fc..34b1505 100644
  
  			// If doing a partial composition then remove the baseplane
  			// from our frameinfo to composite.
-@@ -4194,6 +4259,7 @@ namespace gamescope
+@@ -4221,6 +4286,7 @@ namespace gamescope
  				baseLayer->zpos = g_zposBase;
  
  				baseLayer->tex = vulkan_get_last_output_image( false, false );
@@ -241,7 +241,7 @@ index e0c28fc..34b1505 100644
  				baseLayer->applyColorMgmt = false;
  
  				baseLayer->filter = GamescopeUpscaleFilter::NEAREST;
-@@ -4206,27 +4272,7 @@ namespace gamescope
+@@ -4233,27 +4299,7 @@ namespace gamescope
  			{
  				if ( m_bWasPartialCompositing || !bDefer )
  				{
@@ -270,7 +270,7 @@ index e0c28fc..34b1505 100644
  				}
  				else
  				{
-@@ -4260,12 +4306,21 @@ namespace gamescope
+@@ -4287,12 +4333,21 @@ namespace gamescope
  				m_bWasPartialCompositing = true;
  			}
  
@@ -293,7 +293,7 @@ index e0c28fc..34b1505 100644
  			if ( ret != 0 )
  			{
  				if ( g_DRM.current.mode_id == 0 )
-@@ -4302,6 +4357,70 @@ namespace gamescope
+@@ -4329,6 +4384,70 @@ namespace gamescope
  			return Commit( &compositeFrameInfo );
  		}
  
@@ -364,7 +364,7 @@ index e0c28fc..34b1505 100644
  		virtual void DirtyState( bool bForce, bool bForceModeset ) override
  		{
  			if ( bForceModeset )
-@@ -4465,6 +4584,7 @@ namespace gamescope
+@@ -4516,6 +4635,7 @@ namespace gamescope
  	private:
  		bool m_bWasCompositing = false;
  		bool m_bWasPartialCompositing = false;
@@ -372,7 +372,7 @@ index e0c28fc..34b1505 100644
  		int m_nLastSingleOverlayZPos = 0;
  
  		uint32_t m_uNextPresentCtx = 0;
-@@ -4475,6 +4595,11 @@ namespace gamescope
+@@ -4526,6 +4646,11 @@ namespace gamescope
  			return drm_supports_color_mgmt( &g_DRM );
  		}
  
@@ -385,10 +385,10 @@ index e0c28fc..34b1505 100644
  		{
  			drm_t *drm = &g_DRM;
 diff --git a/src/backend.h b/src/backend.h
-index bd57c42..dfe8d8b 100644
+index ed1e30b..49b500c 100644
 --- a/src/backend.h
 +++ b/src/backend.h
-@@ -364,6 +364,8 @@ namespace gamescope
+@@ -366,6 +366,8 @@ namespace gamescope
  
          virtual bool UsesVulkanSwapchain() const = 0;
          virtual bool IsSessionBased() const = 0;
@@ -398,10 +398,10 @@ index bd57c42..dfe8d8b 100644
          virtual bool SupportsExplicitSync() const = 0;
  
 diff --git a/src/main.cpp b/src/main.cpp
-index a28f277..6b10674 100644
+index e318e16..9d5bccf 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -377,6 +377,9 @@ static gamescope::GamescopeModeGeneration parse_gamescope_mode_generation( const
+@@ -379,6 +379,9 @@ static gamescope::GamescopeModeGeneration parse_gamescope_mode_generation( const
  
  bool g_bForceCompositionRotation = false;
  uint32_t g_uOutputRotation = 0;
@@ -412,7 +412,7 @@ index a28f277..6b10674 100644
  bool g_bCompositeGraphics = false;
  bool g_bCompositeBlit = false;
 diff --git a/src/main.hpp b/src/main.hpp
-index da0d9b1..38243f1 100644
+index 9ab3263..a29f52f 100644
 --- a/src/main.hpp
 +++ b/src/main.hpp
 @@ -29,6 +29,7 @@ extern bool g_bForceInternal;
@@ -424,10 +424,10 @@ index da0d9b1..38243f1 100644
  extern bool g_bCompositeGraphics;
  extern bool g_bCompositeBlit;
 diff --git a/src/rendervulkan.cpp b/src/rendervulkan.cpp
-index 7ade9b5..412dd79 100644
+index afc69df..bb78cea 100644
 --- a/src/rendervulkan.cpp
 +++ b/src/rendervulkan.cpp
-@@ -3500,6 +3500,64 @@ void vulkan_update_luts(const gamescope::Rc<CVulkanTexture>& lut1d, const gamesc
+@@ -3594,6 +3594,64 @@ void vulkan_update_luts(const gamescope::Rc<CVulkanTexture>& lut1d, const gamesc
  	g_device.waitIdle(); // TODO: Sync this better
  }
  
@@ -492,7 +492,7 @@ index 7ade9b5..412dd79 100644
  gamescope::Rc<CVulkanTexture> vulkan_get_hacky_blank_texture()
  {
  	return g_output.temporaryHackyBlankImage.get();
-@@ -3757,12 +3815,19 @@ static bool vulkan_make_output_images( VulkanOutput_t *pOutput )
+@@ -3844,12 +3902,19 @@ static bool vulkan_make_output_images( VulkanOutput_t *pOutput )
  	// Oh no.
  	pOutput->temporaryHackyBlankImage = vulkan_create_debug_blank_texture();
  
@@ -514,7 +514,7 @@ index 7ade9b5..412dd79 100644
  		if ( bSuccess != true )
  		{
  			vk_log.errorf( "failed to allocate buffer for KMS" );
-@@ -3770,7 +3835,7 @@ static bool vulkan_make_output_images( VulkanOutput_t *pOutput )
+@@ -3857,7 +3922,7 @@ static bool vulkan_make_output_images( VulkanOutput_t *pOutput )
  		}
  
  		pOutput->outputImagesPartialOverlay[1] = new CVulkanTexture();
@@ -523,7 +523,7 @@ index 7ade9b5..412dd79 100644
  		if ( bSuccess != true )
  		{
  			vk_log.errorf( "failed to allocate buffer for KMS" );
-@@ -3778,7 +3843,7 @@ static bool vulkan_make_output_images( VulkanOutput_t *pOutput )
+@@ -3865,7 +3930,7 @@ static bool vulkan_make_output_images( VulkanOutput_t *pOutput )
  		}
  
  		pOutput->outputImagesPartialOverlay[2] = new CVulkanTexture();
@@ -532,7 +532,7 @@ index 7ade9b5..412dd79 100644
  		if ( bSuccess != true )
  		{
  			vk_log.errorf( "failed to allocate buffer for KMS" );
-@@ -4789,7 +4854,9 @@ std::optional<uint64_t> vulkan_composite( struct FrameInfo_t *frameInfo, gamesco
+@@ -4909,7 +4974,9 @@ std::optional<uint64_t> vulkan_composite( struct FrameInfo_t *frameInfo, gamesco
  		compositeImage = partial ? g_output.outputImagesPartialOverlay[ g_output.nOutImage ] : g_output.outputImages[ g_output.nOutImage ];
  
  	// Overrides (screenshots, upscale cache) are logical-sized, so never rotated.
@@ -544,19 +544,19 @@ index 7ade9b5..412dd79 100644
  
  	// The pre-emptive upscale is the only caller that brings its own command buffer.
 diff --git a/src/rendervulkan.hpp b/src/rendervulkan.hpp
-index d0579cb..7cf24e4 100644
+index 8157cc8..f51d2bc 100644
 --- a/src/rendervulkan.hpp
 +++ b/src/rendervulkan.hpp
-@@ -320,6 +320,8 @@ struct FrameInfo_t
+@@ -328,6 +328,8 @@ struct FrameInfo_t
  
- 		bool blackBorder;
- 		bool applyColorMgmt; // drm only
+ 		bool blackBorder = false;
+ 		bool applyColorMgmt = false; // drm only
 +		bool bPreRotated = false; // drawn in panel orientation, scanned out unrotated
 +		gamescope::Rc<CVulkanTexture> pBlitRotatedTex; // tex rotated to the panel by a blit, scanned out instead
  
  		AlphaBlendingMode_t eAlphaBlendingMode = ALPHA_BLENDING_MODE_PREMULTIPLIED;
  
-@@ -466,6 +468,8 @@ gamescope::OwningRc<CVulkanTexture> vulkan_create_texture_from_wlr_buffer( struc
+@@ -476,6 +478,8 @@ gamescope::OwningRc<CVulkanTexture> vulkan_create_texture_from_wlr_buffer( struc
  std::optional<uint64_t> vulkan_composite( struct FrameInfo_t *frameInfo, gamescope::Rc<CVulkanTexture> pScreenshotTexture, bool partial, gamescope::Rc<CVulkanTexture> pOutputOverride = nullptr, bool increment = true, std::unique_ptr<CVulkanCmdBuffer> pInCommandBuffer = nullptr, bool bAllowGfxBlit = false );
  void vulkan_wait( uint64_t ulSeqNo, bool bReset );
  gamescope::Rc<CVulkanTexture> vulkan_get_last_output_image( bool partial, bool defer );
@@ -566,10 +566,10 @@ index d0579cb..7cf24e4 100644
  gamescope::Rc<CVulkanTexture> vulkan_acquire_capture_texture(uint32_t width, uint32_t height, bool exportable, uint32_t drmFormat, EStreamColorspace colorspace = k_EStreamColorspace_Unknown);
  uint32_t vulkan_get_rgb10_capture_format( void );
 diff --git a/src/steamcompmgr.cpp b/src/steamcompmgr.cpp
-index f187776..7e2b7f6 100644
+index 47b671a..266e026 100644
 --- a/src/steamcompmgr.cpp
 +++ b/src/steamcompmgr.cpp
-@@ -1095,6 +1095,7 @@ global_focus_t *GetFocusForWindow( steamcompmgr_win_t *w )
+@@ -1096,6 +1096,7 @@ global_focus_t *GetFocusForWindow( steamcompmgr_win_t *w )
  uint32_t		currentOutputWidth, currentOutputHeight;
  int 			currentOutputRefresh;
  uint32_t		currentOutputRotation = 0;
@@ -577,7 +577,7 @@ index f187776..7e2b7f6 100644
  bool			currentHDROutput = false;
  bool			currentHDRCapable = false;
  bool			currentHDRForce = false;
-@@ -3286,7 +3287,7 @@ paint_all( global_focus_t *pFocus, bool async )
+@@ -3326,7 +3327,7 @@ paint_all( global_focus_t *pFocus, bool async, bool bRepeatFrame )
  		nReservedLayers++;
  	if ( cv_paint_steam_overlay_plane &&
  		 ( ( overlay && overlay->opacity ) ||
@@ -586,7 +586,7 @@ index f187776..7e2b7f6 100644
  		nReservedLayers++;
  	if ( notification && notification->opacity )
  		nReservedLayers++;
-@@ -3344,7 +3345,7 @@ paint_all( global_focus_t *pFocus, bool async )
+@@ -3481,7 +3482,7 @@ paint_all( global_focus_t *pFocus, bool async, bool bRepeatFrame )
  			if ( overlay == pFocus->inputFocusWindow && pFocus == GetCurrentMouseFocus() )
  				update_touch_scaling( &frameInfo );
  		}
@@ -595,7 +595,7 @@ index f187776..7e2b7f6 100644
  		{
  			auto tex = vulkan_get_hacky_blank_texture();
  			if ( tex != nullptr && frameInfo.layers.count() < k_nMaxLayers )
-@@ -10303,6 +10304,7 @@ steamcompmgr_main(int argc, char **argv)
+@@ -10930,6 +10931,7 @@ steamcompmgr_main(int argc, char **argv)
  			 currentOutputHeight != g_nOutputHeight ||
  			 currentOutputRefresh != g_nOutputRefresh ||
  			 currentOutputRotation != g_uOutputRotation ||
@@ -603,7 +603,7 @@ index f187776..7e2b7f6 100644
  			 currentHDROutput != g_bOutputHDREnabled ||
  			 currentHDRCapable != bOutputHDRCapable ||
  			 currentHDRForce != g_bForceHDRSupportDebug )
-@@ -10355,6 +10357,7 @@ steamcompmgr_main(int argc, char **argv)
+@@ -10982,6 +10984,7 @@ steamcompmgr_main(int argc, char **argv)
  			currentOutputHeight = g_nOutputHeight;
  			currentOutputRefresh = g_nOutputRefresh;
  			currentOutputRotation = g_uOutputRotation;

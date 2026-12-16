@@ -2,8 +2,8 @@
 # Copyright (C) 2026-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="gamescope"
-# Gamescope 3.16.31
-PKG_VERSION="6867f509874f9bc52e12d6f4c4596cdf0d5be6b4"
+# Gamescope 3.17.1
+PKG_VERSION="1058731efb46f634d3cec0b354aa2d40ad85b5df"
 PKG_GIT_CLONE_BRANCH="master"
 PKG_LICENSE="BSD-2-Clause"
 PKG_SITE="https://github.com/ValveSoftware/gamescope"

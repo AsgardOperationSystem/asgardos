@@ -1,8 +1,8 @@
 diff --git a/src/steamcompmgr.cpp b/src/steamcompmgr.cpp
-index 9f72764..860cbe6 100644
+index 1fe434d..b01d017 100644
 --- a/src/steamcompmgr.cpp
 +++ b/src/steamcompmgr.cpp
-@@ -2021,21 +2021,37 @@ MouseCursor::MouseCursor(xwayland_ctx_t *ctx)
+@@ -2021,6 +2021,13 @@ MouseCursor::MouseCursor(xwayland_ctx_t *ctx)
  
  void MouseCursor::UpdatePosition()
  {
@@ -15,17 +15,11 @@ index 9f72764..860cbe6 100644
 +
  	wlserver_lock();
  	struct wlr_pointer_constraint_v1 *pConstraint = wlserver.GetCursorConstraint();
- 	if ( pConstraint && pConstraint->current.cursor_hint.enabled )
- 	{
- 		m_bConstrained = true;
--
- 		m_x = pConstraint->current.cursor_hint.x;
- 		m_y = pConstraint->current.cursor_hint.y;
+ 	m_bConstrained = !!pConstraint;
+@@ -2031,8 +2038,19 @@ void MouseCursor::UpdatePosition()
  	}
  	else
  	{
- 		m_bConstrained = false;
--
 -		m_x = wlserver.mouse_surface_cursorx;
 -		m_y = wlserver.mouse_surface_cursory;
 +		const int x = queried ? root_x : wlserver.mouse_surface_cursorx;
