@@ -55,14 +55,14 @@ joyport1_friendlyname=Retrogame Joypad
 joyport1_name=JOY0
 ;
 ;
-joyport1_amiberry_custom_none_a=Joy1 Fire/Mouse1 Left Button
-joyport1_amiberry_custom_none_b=Swap joystick ports
-joyport1_amiberry_custom_none_x=Joy1 2nd Button/Mouse1 Right Button
-joyport1_amiberry_custom_none_y=Toggle Virtual Keyboard
+joyport1_amiberry_custom_none_south=Joy1 Fire/Mouse1 Left Button
+joyport1_amiberry_custom_none_east=Swap joystick ports
+joyport1_amiberry_custom_none_west=Joy1 2nd Button/Mouse1 Right Button
+joyport1_amiberry_custom_none_north=Toggle Virtual Keyboard
 joyport1_amiberry_custom_none_start=Pause emulation
 joyport1_amiberry_custom_none_leftshoulder=Quick restore state
 joyport1_amiberry_custom_none_rightshoulder=Quick save state
-joyport1_amiberry_custom_none_dpup=Joy1 Up
+joyport1_amiberry_custom_none_dpup=Joy2 Up
 joyport1_amiberry_custom_none_dpdown=Joy2 Down
 joyport1_amiberry_custom_none_dpleft=Joy2 Left
 joyport1_amiberry_custom_none_dpright=Joy2 Right

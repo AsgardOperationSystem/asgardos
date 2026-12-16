@@ -14,6 +14,11 @@ AMIBERRY_CONFIG_DIR="${AMIBERRY_DIR}/conf"
 AMIBERRY_TMP_DIR="/tmp/emulation/amiberry"
 AMIBERRY_TMP_CONFIG="${AMIBERRY_TMP_DIR}/.amiberry_conf.uae"
 AMIBERRY_LOG="/var/log/amiberry.log"
+# Amiberry 8.x reads its settings (amiberry.conf) from $XDG_CONFIG_HOME/amiberry, and puts everything else
+# under AMIBERRY_HOME_DIR (else ~/Amiberry). Keep it all in /storage/.config/amiberry, with the .uae files in conf/.
+AMIBERRY_SETTINGS_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/amiberry"
+export AMIBERRY_HOME_DIR="${AMIBERRY_DIR}"
+export AMIBERRY_CONFIG_DIR="${AMIBERRY_CONFIG_DIR}"
 BIOS_PATH="/storage/roms/bios"
 MAX_DRIVES=4
 i=0
@@ -33,6 +38,30 @@ fi
 ### Refresh the configs so we can manage them.
 cp -f /usr/config/amiberry/conf/* ${AMIBERRY_DIR}/conf
 
+### Settings: copied into place only when missing, so changes made in Amiberry's menu stay.
+mkdir -p "${AMIBERRY_SETTINGS_DIR}"
+if [ ! -f "${AMIBERRY_SETTINGS_DIR}/amiberry.conf" ]; then
+  cp -f /usr/config/amiberry/amiberry.conf "${AMIBERRY_SETTINGS_DIR}/amiberry.conf"
+fi
+
+### Leftovers of Amiberry 5.x. Its settings file (conf/amiberry.conf, renamed from our conf/adfdir.conf, which this
+### script overwrote on every start) would make 8.x import it and offer to delete it; the lowercase folders would
+### make it rename them and show a Migration notice. Do both here, quietly. capsimg.so: the IPF plugin is in
+### /usr/lib/amiberry now.
+rm -f "${AMIBERRY_DIR}/conf/amiberry.conf" "${AMIBERRY_DIR}/conf/adfdir.conf" "${AMIBERRY_DIR}/capsimg.so"
+for DIR in savestates:SaveStates screenshots:Screenshots; do
+  if [ -d "${AMIBERRY_DIR}/${DIR%%:*}" ] && [ ! -e "${AMIBERRY_DIR}/${DIR##*:}" ]; then
+    mv "${AMIBERRY_DIR}/${DIR%%:*}" "${AMIBERRY_DIR}/${DIR##*:}"
+  fi
+done
+
+### WHDLoad booter: whdboot_path stays /storage/.config/amiberry/whdboot, where 5.x put WHDLoad itself (8.x no longer
+### ships it). Its own files (boot disk, quit tool, game database) come from this image every start, to match
+### the binary; Amiberry only seeds missing ones and would keep 5.x's boot-data.zip.
+mkdir -p "${AMIBERRY_DIR}/whdboot/game-data"
+cp -f /usr/share/amiberry/whdboot/boot-data.zip /usr/share/amiberry/whdboot/host-quit "${AMIBERRY_DIR}/whdboot/"
+cp -f /usr/share/amiberry/whdboot/game-data/whdload_db.json "${AMIBERRY_DIR}/whdboot/game-data/"
+
 find_gamepad() {
   # Check for js0 first, else fall back to joypad
   if grep -q "js0" /proc/bus/input/devices; then
@@ -47,7 +76,7 @@ find_gamepad() {
 # Which file should amiberry load?
 echo "Trying to boot this game:" "$1" >> ${AMIBERRY_LOG}
 
-# Change working directory cause amiberry loads assets from there
+# Work from Amiberry's folder (5.x loaded its assets from the working directory; 8.x finds them itself)
 cd ${AMIBERRY_DIR}
 
 # Create a clean working directory
@@ -67,8 +96,8 @@ AMIBERRY_SET_CONF() {
     cp ${AMIBERRY_CONFIG_DIR}/AmigaA500-default.uae "${AMIBERRY_TMP_CONFIG}"
   fi
   sed -i "s#@BIOS_PATH@#${BIOS_PATH}#g" ${AMIBERRY_TMP_CONFIG}
-  sed -i "s#gfx_width=.*\$#$(fbwidth)#g" ${AMIBERRY_TMP_CONFIG}
-  sed -i "s#gfx_height=.*\$#$(fbheight)#g" ${AMIBERRY_TMP_CONFIG}
+  sed -i "s#gfx_width=.*\$#gfx_width=$(fbwidth)#g" ${AMIBERRY_TMP_CONFIG}
+  sed -i "s#gfx_height=.*\$#gfx_height=$(fbheight)#g" ${AMIBERRY_TMP_CONFIG}
   find_gamepad 
 }
 

@@ -20,7 +20,7 @@ case "${1}" in
     rm -rf /storage/.config/aethersx2
     cp -rf /usr/config/aethersx2 /storage/.config/
 
-    rm -rf /storage/.config/amiberry
+    rm -rf /storage/.config/amiberry /storage/.local/share/amiberry
     cp -rf /usr/config/amiberry /storage/.config/
 
     rm -rf /storage/.config/dolphin-emu

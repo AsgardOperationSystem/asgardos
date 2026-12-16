@@ -38,7 +38,7 @@ Exceptions:
 | ares | `ares-sa` | v148 | v148 | ✅ |
 | ScummVM | `scummvm-sa` | 2026.1.0 | 2026.4.0 | ⚠️ 3 releases behind |
 | GZDoom | `gzdoom-sa` | g4.14.2 | g4.14.2 | ✅ |
-| Amiberry | `amiberry` | commit of 2023-12 | v8.5.0 (2026-10-27) | ❌ ~3 years (4,975 commits) |
+| Amiberry | `amiberry` | 8.5.0 (2026-12-16; built, not yet run on a Thor) | v8.5.0 (2026-10-27) | ✅ current |
 | GBA DS | `gba-ds-sa` | v1.5.6 (added 2026-11-21) | v1.5.6 (2026-11-19) | ✅ (its mGBA, `gba-ds-mgba`, is the commit its `scripts/mgba-options.sh` names: bump the two together) |
 
 Not checked: mupen64plus, hatari, the other small standalones.
@@ -48,7 +48,7 @@ Not checked: mupen64plus, hatari, the other small standalones.
 1. **Cheap bumps** (not started): PPSSPP v1.20.4, Dolphin 2609a, ScummVM 2026.4.0. ARMSX2 went to 3.0.3 on 2026-12-16.
 2. **Big jumps**, one at a time, on the Thor before the next: DuckStation, RPCS3, Vita3K, Cemu, xemu. Expect patch
    rework.
-3. **Amiberry**: 3 years behind; decide whether we still ship it before spending a rebase on it.
+3. **Amiberry**: moved to 8.5.0 on 2026-12-16 (the user chose to keep it).
 
 ## How to check next time
 
