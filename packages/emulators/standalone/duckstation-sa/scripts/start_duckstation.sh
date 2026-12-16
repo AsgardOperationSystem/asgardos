@@ -137,11 +137,20 @@ case "${PGXP}" in
   1) sed -i '/^PGXPEnable =/c\PGXPEnable = true' ${CONF_FILE} ;;
   0) sed -i '/^PGXPEnable =/c\PGXPEnable = false' ${CONF_FILE} ;;
 esac
+# DuckStation has no IntegerScaling key: integer scaling is a [Display] Scaling mode
 INTEGER_SCALING=$(get_setting integer_scaling "${PLATFORM}" "${GAME}")
 case "${INTEGER_SCALING}" in
-  1) sed -i '/^IntegerScaling =/c\IntegerScaling = true' ${CONF_FILE} ;;
-  0) sed -i '/^IntegerScaling =/c\IntegerScaling = false' ${CONF_FILE} ;;
+  1) SCALING=BilinearInteger ;;
+  0) SCALING=BilinearSmooth ;;
+  *) SCALING= ;;
 esac
+if [ -n "${SCALING}" ]; then
+  if grep -q '^Scaling =' ${CONF_FILE}; then
+    sed -i "/^Scaling =/c\\Scaling = ${SCALING}" ${CONF_FILE}
+  else
+    sed -i "/^\[Display\]/a Scaling = ${SCALING}" ${CONF_FILE}
+  fi
+fi
 CROP=$(get_setting crop "${PLATFORM}" "${GAME}")
 case "${CROP}" in
   None) sed -i '/^CropMode =/c\CropMode = None' ${CONF_FILE} ;;

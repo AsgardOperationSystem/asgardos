@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| DuckStation 0.1-13173 (2026-12-16) | DuckStation was build 10998; 13173 brings about 2,000 builds of fixes. Its Integer scaling option did nothing (DuckStation never read the key Asgard wrote); it now sets DuckStation's integer scaling. Not yet run on a Thor. |
 | Amiberry 8.5.0 (2026-12-16) | Amiberry was a December 2023 build (5.6.5); 8.5.0 brings SDL3, a new built-in menu and more accurate Amiga emulation. Its pad mapping moved to SDL3's button names (the old ones would be ignored), and d-pad up now reaches the joystick port like the other directions. Everything stays in /storage/.config/amiberry, with no Migration prompt. Existing installs keep their WHDLoad; on a fresh install, WHDLoad (.lha) games need WHDLoad downloaded once (amiberry --download-whdboot), because Amiberry may no longer include it. Not yet built or run on a Thor. |
 | SDL3_image 3.4.10 (2026-12-16) | A new library package: Amiberry 8.5 loads images through SDL3_image, which the tree didn't have. Not yet built. |
 | mako 1.11 (2026-12-16) | mako, the on-screen display used when Asgard Home isn't running, was 1.10; 1.11 fixes crashes when notifications close or the display goes away. Our patch hiding its '(N more)' line is rebased. Not yet built. |

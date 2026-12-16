@@ -10,7 +10,7 @@ Each standalone emulator is a package `packages/emulators/standalone/<name>/pack
 `patch -p1 --dry-run` (ROCKNIX applies them with fuzz, so `git apply` lies).
 
 Exceptions:
-- `duckstation-sa` downloads upstream's AppImage: `PKG_VERSION` is the release name without the `v` (`0.1-10998`).
+- `duckstation-sa` downloads upstream's AppImage from the rolling `latest` release (the numbered tags no longer carry Linux AppImages): `PKG_VERSION` is the build it held when pinned (`0.1-13173`, read from the AppImage), and its sha256 breaks when upstream replaces the file, so a clean build then needs a bump.
 - `aethersx2-sa`, `drastic-sa`: prebuilt, closed source, tarballs from `ROCKNIX/packages` (see `rocknix-sources.md`).
 - `eden-sa`: upstream is Forgejo (`git.eden-emu.dev`), not GitHub.
 - Libretro cores (`packages/emulators/libretro/`) are not covered here.
@@ -27,7 +27,7 @@ Exceptions:
 | Dolphin | `dolphin-sa` | 2609 (2026-09-23) | 2609a | ⚠️ point release behind |
 | PPSSPP | `ppsspp-sa` | v1.20.2 | v1.20.4 (2026-05) | ⚠️ 2 patch releases behind |
 | ARMSX2 | `armsx2-sa` | 3.0.3 (2026-12-16; built, not yet run on a Thor) | 3.0.3 (2026-12-10) | ✅ current |
-| DuckStation | `duckstation-sa` | 0.1-10998 | 0.1-12083 | ❌ ~1,100 builds behind |
+| DuckStation | `duckstation-sa` | 0.1-13173 (2026-12-16; built, not yet run on a Thor) | 0.1-13173 | ✅ current (pins the rolling `latest` AppImage: rebump when upstream replaces it) |
 | RPCS3 | `rpcs3-sa` | commit of 2026-08-10 | v0.0.43 (2026-09-30) | ❌ 787 commits behind |
 | Vita3K | `vita3k-sa` | commit of 2026-04-06 | continuous (2026-10-30) | ❌ 299 commits behind |
 | Cemu | `cemu-sa` | commit of 2026-04-22 | v2.6, plus master | ❌ 199 commits behind |
