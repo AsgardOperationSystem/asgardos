@@ -1,0 +1,11 @@
+# asgard-services.service every minute the Thor is awake (LOG-7). Monotonic, without WakeSystem: it never wakes the
+# Thor from sleep (PWR-9), and time asleep doesn't count.
+[Unit]
+Description=Check the system services every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target

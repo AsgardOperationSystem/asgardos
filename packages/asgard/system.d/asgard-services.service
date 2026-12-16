@@ -1,0 +1,11 @@
+# Service reports (LOG-7): asgard-services.timer runs this every minute. A system service that hangs or that systemd
+# gave up on leaves a report in /storage/.config/thor/services/.
+[Unit]
+Description=Asgard service check: report a system service that hangs or failed
+RequiresMountsFor=/storage
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/share/asgard/asgard-services-check.sh
+Environment=XDG_RUNTIME_DIR=/var/run/0-runtime-dir
+Nice=19

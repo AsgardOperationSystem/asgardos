@@ -82,4 +82,5 @@ post_install() {
     enable_service ${unit}.service
   done
   enable_service asgard-storage.timer
+  enable_service asgard-services.timer
 }

@@ -366,6 +366,7 @@ A handheld has no terminal in front of it when something goes wrong. These leave
 - **LOG-1** Warnings, errors, oopses, Wi-Fi and sleep events reach `/storage/.config/thor/logs/events.log`, which rotates.
 - **LOG-2** A boot that never shut down leaves a report in `/storage/.config/thor/freezes/` (newest 10).
 - **LOG-3** Crashes leave a core dump (`coredumpctl`, `/storage/.cache/cores`).
+- **LOG-7** A system service that is running but stops answering (PipeWire, its PulseAudio server, BlueZ, NetworkManager), or that systemd stops restarting, leaves a report in `/storage/.config/thor/services/` (newest 10) while it's still stuck: its status, its threads' kernel stacks, its journal. A check every minute the Thor is awake finds it; one report per hang, and its warning reaches `events.log`.
 
 ## 13. Kernel and hardware support
 
