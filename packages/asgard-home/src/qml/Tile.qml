@@ -18,7 +18,10 @@ Item {
     TapHandler { onTapped: tile.tapped(); onLongPressed: tile.longPressed() }
     readonly property string kind: item ? item.kind : ""
     readonly property var game: item ? item.game : null
-    readonly property bool badged: kind === "game" || kind === "ra"   // gets the little system badge
+    // The badge names the tile the game is listed in: a PC app moved to Ports stays sys "steam" underneath (PORT-4),
+    // and Tools (ROCKNIX's "music" system) holds apps, not a console's games, so its entries get none.
+    readonly property string badgeSys: game ? (game.tile || game.sys || "") : ""
+    readonly property bool badged: (kind === "game" || kind === "ra") && badgeSys !== "" && badgeSys !== "music"
     readonly property bool mastered: kind === "ra" && item.ra.total > 0 && item.ra.earned >= item.ra.total
 
     z: selected ? 2 : 1
@@ -181,13 +184,13 @@ Item {
     Rectangle {
         visible: tile.badged && tile.near
         x: 16; y: 16; width: 40; height: 40; radius: 11
-        color: tile.badged ? Theme.pastel(tile.game.sys) : "transparent"
+        color: tile.badged ? Theme.pastel(tile.badgeSys) : "transparent"
         border.color: "#ffffff"; border.width: 2
         Text {
             anchors.centerIn: parent
             font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Black
-            color: tile.badged ? Theme.ink(tile.game.sys) : "transparent"
-            text: tile.badged ? tile.game.sys.slice(0, 3).toUpperCase() : ""
+            color: tile.badged ? Theme.ink(tile.badgeSys) : "transparent"
+            text: tile.badged ? tile.badgeSys.slice(0, 3).toUpperCase() : ""
         }
     }
 }

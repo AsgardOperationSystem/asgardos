@@ -336,6 +336,7 @@ void Backend::moveDesktopTiles()
         for (const QVariant &s : std::as_const(m_systems))
             if (s.toMap()["name"].toString() == to)
                 g["tileName"] = s.toMap()["fullname"];   // the game card's line; sysName stays PC (its settings')
+        g["tile"] = to;   // the tile's badge (POR in Ports), not sys's STE
         m_games[to] << g;
         m_byPath[g["path"].toString()] = g;
         touched << to;
@@ -381,6 +382,7 @@ void Backend::moveSteamToTools()
             continue;
         pc.removeAt(i);
         g["tool"] = true;
+        g["tile"] = "music";   // listed in Tools, which shows no badge
         tools << g;
         std::sort(tools.begin(), tools.end(), [](const QVariant &a, const QVariant &b) {
             return a.toMap()["name"].toString().compare(b.toMap()["name"].toString(), Qt::CaseInsensitive) < 0;

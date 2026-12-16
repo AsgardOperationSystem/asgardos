@@ -118,6 +118,7 @@ with Root() as r:
     r.write("storage/.local/share/applications/Gen1 Recomp.desktop", "[Desktop Entry]\nName=Gen1\nExec=/x/gen1.sh\n")
     tools = r.run("a", ms=300).window("Asgard Home")
     assert "Steam" in tools and "Files" in tools and "Gen1 Recomp" not in tools, tools
+    assert "MUS" not in tools and "STE" not in tools, tools                # Tools' apps get no badge
     assert "launch /storage/.local/share/applications/Steam.desktop (steam)" in r.run("a down a", ms=300).log \
         or "launch /storage/.local/share/applications/Steam.desktop (steam)" in r.run("a right a", ms=300).log
     pc = r.run("right a", ms=300).window("Asgard Home")
@@ -150,6 +151,7 @@ with Root() as r:
     assert home.texts.count("SWITCH2") == 1 and "PORTS" in home.texts and "STEAM" in home.texts, home.texts   # es order
     ports = r.run("a", ms=300).window("Asgard Home")
     assert "Doom" in ports and "Gen1 Recomp" in ports and "Hollow Knight" not in ports, ports
+    assert ports.count("POR") == 2 and "STE" not in ports, ports          # the badge names Ports, not sys "steam"
     log = r.run("a right a", ms=300).log
     assert f"launch /{APPS}/Gen1 Recomp.desktop (steam)" in log, log      # still the PC's: its settings and saves stay
     switch2 = r.run("right a", ms=300).window("Asgard Home")
