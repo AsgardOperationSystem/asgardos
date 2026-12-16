@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| melonDS, December 2026 (2026-12-16) | The melonDS standalone moves 11 commits ahead (JIT and OpenGL renderer fixes). Not yet built or run on a Thor. |
 | ScummVM 2026.4.0 (2026-12-16) | ScummVM was 2026.1.0; 2026.4.0 has three releases of engine fixes and new games. Not yet built. |
 | Dolphin 2609b (2026-12-16) | Dolphin was 2609; 2609b has upstream's fixes, including a workaround for an Adreno shader bug. Not yet built or run on a Thor. |
 | PPSSPP 2.0 (2026-12-16) | PPSSPP was 1.20.2; 2.0, its new major release, moves to SDL3 with sharper text. Asgard's paths, buttons and hidden menus are unchanged (every patch rebased), and an updated Thor now gets 2.0's own UI assets instead of keeping 1.20's. Not yet built or run on a Thor. |

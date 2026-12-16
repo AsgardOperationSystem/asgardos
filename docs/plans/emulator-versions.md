@@ -32,7 +32,7 @@ Exceptions:
 | Vita3K | `vita3k-sa` | commit of 2026-04-06 | continuous (2026-10-30) | ❌ 299 commits behind |
 | Cemu | `cemu-sa` | master of 2026-12-05, v2.6-437 (2026-12-16; built, not yet run on a Thor) | v2.6, plus master | ✅ master |
 | xemu | `xemu-sa` | commit of 2026-08-01 | v0.8.139 (2026-10-21) | ⚠️ 71 commits behind |
-| melonDS | `melonds-sa` | recent commit | 1.1, plus master | ✅ 2 commits behind |
+| melonDS | `melonds-sa` | master of 2026-12 (068ef390) | 1.1, plus master | ✅ master |
 | Flycast | `flycast-sa` | v2.7 | v2.7 | ✅ |
 | gopher64 | `gopher64-sa` | v1.1.42 | v1.1.42 | ✅ |
 | ares | `ares-sa` | v148 | v148 | ✅ |
