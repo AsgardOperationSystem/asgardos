@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| FreeJ2ME-Plus 1.53 (2026-12-16) | The J2ME core was 1.52; 1.53 renamed its core and jar to freej2me_plus. Asgard installs the core under its old name, so J2ME games launch as before, and copies the renamed jar into bios. Not yet built or run on a Thor. |
 | DOSBox Pure, Codeberg (2026-12-16) | DOSBox Pure's GitHub repository is retired; it now comes from Codeberg, 36 commits ahead (1.0-preview8 and later fixes, Nuked-SC55 MIDI). Not yet built. |
 | EmuSCV, new home (2026-12-16) | The Epoch Super Cassette Vision core moved to GitLab and no longer needs SDL2; it brings sound, reset and save-state fixes. Not yet built. |
 | SAME CDi, December 2026 (2026-12-16) | The CD-i core moves 73 commits ahead; upstream replaced MAME's build system with a plain Makefile, so the recipe now builds it directly with no system libraries. Not yet built. |

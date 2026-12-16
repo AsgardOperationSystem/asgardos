@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="freej2me-lr"
-PKG_VERSION="1.52"
-PKG_SHA256="509c3590827c8556cc0f8ff42c22693dd40e99e01e15f8f5c0e2e00bdbd8c130"
+PKG_VERSION="1.53"
+PKG_SHA256="e161d361c10cef79129cad8aa7e49a01129a6fb2aa04af96d03945983cac301e"
 PKG_SITE="https://github.com/TASEmulators/freej2me-plus"
 PKG_URL="${PKG_SITE}/archive/refs/tags/${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain apache-ant:host libXtst"
@@ -17,11 +17,12 @@ pre_configure_target() {
 }
 
 makeinstall_target() {
+  # 1.53 names the core freej2me_plus; installed under the old name, which the j2me system's core (freej2me) loads
   mkdir -p ${INSTALL}/usr/lib/libretro
-    cp -a ${PKG_BUILD}/src/libretro/freej2me_libretro.so ${INSTALL}/usr/lib/libretro
+    cp -a ${PKG_BUILD}/src/libretro/freej2me_plus_libretro.so ${INSTALL}/usr/lib/libretro/freej2me_libretro.so
 
   mkdir -p ${INSTALL}/usr/config/game/freej2me
-    cp -a ${PKG_BUILD}/build/freej2me-lr.jar ${INSTALL}/usr/config/game/freej2me
+    cp -a ${PKG_BUILD}/build/freej2me_plus-lr.jar ${INSTALL}/usr/config/game/freej2me
 
   mkdir -p ${INSTALL}/usr/bin
     cp -a ${PKG_DIR}/scripts/freej2me.sh ${INSTALL}/usr/bin
