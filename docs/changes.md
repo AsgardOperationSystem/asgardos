@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| DSPerate 4.6.0 (2026-12-16) | DSPerate was 3.0.5; 4.6.0 keeps every flag and setting Asgard uses. Not yet built. |
 | OpenBOR v7533 (2026-12-16) | OpenBOR moves 389 commits ahead to v7533. Its settings file grew, so the start script converts an old one; its controls changed upstream, worth checking. Not yet built or run on a Thor. |
 | Hypseus Singe v2.12.1 (2026-12-16) | The Daphne/Singe emulator moves to v2.12.1 (v3 needs SDL3_mixer, which Asgard doesn't have). Not yet built. |
 | touchHLE v0.3.0 (2026-12-16) | The iOS emulator touchHLE moves to v0.3.0; the recipe installs all its fonts, whose absence makes it panic. Not yet built. |
