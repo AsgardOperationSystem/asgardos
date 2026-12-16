@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| gopher64 v1.2.4 (2026-12-16) | The N64 emulator gopher64 was v1.1.42; v1.2.4 is its latest. Not yet built. |
 | xemu v0.8.141 (2026-12-16) | xemu was an August 2026 snapshot; v0.8.141 brings many graphics accuracy fixes. Its DSP JIT is now off by default: worth checking audio and speed. Not yet built or run on a Thor. |
 | melonDS, December 2026 (2026-12-16) | The melonDS standalone moves 11 commits ahead (JIT and OpenGL renderer fixes). Not yet built or run on a Thor. |
 | ScummVM 2026.4.0 (2026-12-16) | ScummVM was 2026.1.0; 2026.4.0 has three releases of engine fixes and new games. Not yet built. |

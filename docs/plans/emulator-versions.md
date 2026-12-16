@@ -34,7 +34,7 @@ Exceptions:
 | xemu | `xemu-sa` | v0.8.141 (2026-12-16; built, not yet run on a Thor) | v0.8.141 | ✅ current |
 | melonDS | `melonds-sa` | master of 2026-12 (068ef390) | 1.1, plus master | ✅ master |
 | Flycast | `flycast-sa` | v2.7 | v2.7 | ✅ |
-| gopher64 | `gopher64-sa` | v1.1.42 | v1.1.42 | ✅ |
+| gopher64 | `gopher64-sa` | v1.2.4 (2026-12-16; built, not yet run on a Thor) | v1.2.4 | ✅ current |
 | ares | `ares-sa` | v148 | v148 | ✅ |
 | ScummVM | `scummvm-sa` | 2026.4.0 (2026-12-16; built, not yet run on a Thor) | 2026.4.0 | ✅ current |
 | GZDoom | `gzdoom-sa` | g4.14.2 | g4.14.2 | ✅ |
