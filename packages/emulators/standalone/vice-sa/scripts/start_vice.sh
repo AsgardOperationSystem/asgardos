@@ -19,6 +19,14 @@ then
   mkdir -p /storage/.config/vice
 fi
 
+# Since 3.9 VICE stops at a "configuration file version mismatch" dialog when sdl-vicerc
+# names another version (3.8 only logged it), and our config isn't saved on exit:
+# stamp the installed version into it.
+if [ -f "${CONFIG_PATH}/sdl-vicerc" ]
+then
+  sed -i "s~^ConfigVersion=.*~ConfigVersion=@VICEVER@~" "${CONFIG_PATH}/sdl-vicerc"
+fi
+
 case ${EMU} in
   x128)
     EMU="C128"
