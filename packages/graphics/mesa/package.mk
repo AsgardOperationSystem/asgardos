@@ -3,8 +3,8 @@
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="mesa"
-PKG_VERSION="26.2.6"
-PKG_SHA256="7e335874c2397b28e3fec2999a3d923d01f712cbd587045ac93faed47f015aa5"
+PKG_VERSION="26.3.2"
+PKG_SHA256="2f5a8ec8906769763e0b9c2c490b3ffaabb1426c172aaa0acff6ce4ca32e5d94"
 PKG_LICENSE="OSS"
 PKG_SITE="http://www.mesa3d.org/"
 PKG_URL="https://gitlab.freedesktop.org/mesa/mesa/-/archive/mesa-${PKG_VERSION}/mesa-mesa-${PKG_VERSION}.tar.gz"

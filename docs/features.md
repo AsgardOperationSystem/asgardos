@@ -40,7 +40,7 @@ User guides for each feature are in the [wiki](https://github.com/AsgardOperatio
 | Date and time, device name | ✅ | |
 | Per-emulator settings | ✅ | Default emulator and core per console, ROCKNIX's emulator options (shaders, aspect ratio, Azahar's resolution and layouts...) as settings rows. |
 | Per-game settings | ✅ | Emulator, core, the same options, CPU/fan profile and gyro, per game. |
-| GPU driver | ✅ | Turnip version selector. The image's Mesa 26.2.6 carries two upstream Turnip fixes from Mesa main: a GPU-hang register value for the A740 and flushes lost across split render passes 🧪. |
+| GPU driver | ✅ | Turnip version selector. The image's Mesa 26.3.2 has the A740 GPU-hang register value from upstream, and carries one more Turnip fix from Mesa main: flushes lost across split render passes 🧪. |
 | Calibration | ✅ | Touch and sticks. |
 | Stick and trigger calibration in Settings | 🧪 | Settings > Hardware > Calibration measures each stick and trigger in Asgard Home itself, then tests it before keeping it; Home exits from any step (CAL-4). GPcal is gone. A trigger's steps follow its own travel (a press no longer has to go a stick's distance). Settings answers the pad straight after closing it (no dead seconds while InputPlumber restarts). Host-tested; not checked on a Thor yet. |
 | Stick calibration from `asgard.yml` | 🧪 | `asgard.stick_calibration` puts a unit's stick calibration on a fresh install from the first boot; one made on the device wins (CAL-3). Host-tested; not checked on a Thor yet. |

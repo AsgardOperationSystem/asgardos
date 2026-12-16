@@ -11,8 +11,9 @@ the Thor stay in place. Whether a game runs faster or draws less is measured on 
 - Eden and Eden Duo count a lone handheld pad as one player when a game's controller applet closes (it got 0, and
   Echoes of Wisdom asked again until Eden ran out of kernel events and crashed), and Eden's dialog for it accepts at
   once when the handheld P1 alone meets the game's parameters (it disconnected P1 and left OK greyed out).
-- The image's Mesa carries two upstream Turnip fixes not in 26.2.6: the A740 SP_DBG_ECO_CNTL value (random GPU hangs;
-  the Thor's chip 43050a01 uses that device entry) and the flushes lost across a split suspend/resume render pass."""
+- The image's Mesa has two upstream Turnip fixes: the A740 SP_DBG_ECO_CNTL value (random GPU hangs; the Thor's chip
+  43050a01 uses that device entry; in Mesa itself in 26.3.2, a patch below that) and the flushes lost across a
+  split suspend/resume render pass (still a patch)."""
 import os
 import re
 import subprocess
@@ -76,9 +77,13 @@ assert "if (parameters_met && (parameters.enable_single_mode || handheld_only)) 
 
 mesa = os.path.join(ROOT, "packages", "graphics", "mesa", "patches")
 names = os.listdir(mesa)
-eco = [n for n in names if "SP_DBG_ECO_CNTL" in n]
-assert eco and "[A6XXRegs.REG_A6XX_SP_DBG_ECO_CNTL, 0x10200000]," in added(read(mesa, eco[0])), \
-    "Mesa lacks the A740 SP_DBG_ECO_CNTL fix (c534b8df8)"
+# c534b8df8 is in Mesa 26.3.2: the patch is needed only below that.
+mesa_version = re.search(r'^PKG_VERSION="([0-9.]+)"', read(ROOT, "packages", "graphics", "mesa", "package.mk"), re.M)
+assert mesa_version, "mesa's PKG_VERSION"
+if tuple(int(x) for x in mesa_version.group(1).split(".")) < (26, 3, 2):
+    eco = [n for n in names if "SP_DBG_ECO_CNTL" in n]
+    assert eco and "[A6XXRegs.REG_A6XX_SP_DBG_ECO_CNTL, 0x10200000]," in added(read(mesa, eco[0])), \
+        "Mesa lacks the A740 SP_DBG_ECO_CNTL fix (c534b8df8)"
 flush = [n for n in names if "pending-flushes" in n]
 assert flush and "tu_EndCommandBuffer" in read(mesa, flush[0]), "Mesa lacks the s/r chain flush fix (8a494f248)"
 print("OK")
