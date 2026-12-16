@@ -45,9 +45,10 @@ Not checked: mupen64plus, hatari, the other small standalones.
 
 ## Plan
 
-1. **Cheap bumps** (not started): PPSSPP v1.20.4, Dolphin 2609a, ScummVM 2026.4.0. ARMSX2 went to 3.0.3 on 2026-12-16.
-2. **Big jumps**, one at a time, on the Thor before the next: DuckStation, RPCS3, Vita3K, Cemu, xemu. Expect patch
-   rework.
+1. **Cheap bumps**: done 2026-12-16 (PPSSPP 2.0, Dolphin 2609b, ScummVM 2026.4.0, ARMSX2 3.0.3).
+2. **Big jumps**: DuckStation, RPCS3, Cemu and xemu moved on 2026-12-16, in one image at the user's choice, none yet
+   run on a Thor. Vita3K is held: its latest build replaces the pad-driven built-in menu with a desktop Qt window, and
+   its exit-on-close patch has nothing left to patch; that needs a decision on how it should start before a bump.
 3. **Amiberry**: moved to 8.5.0 on 2026-12-16 (the user chose to keep it).
 
 ## How to check next time

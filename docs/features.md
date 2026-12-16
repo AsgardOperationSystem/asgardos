@@ -4,6 +4,8 @@ Every feature of Asgard OS and how far it is checked. A feature is ✅ only afte
 built, or tested on a computer or against a fake, is 🧪. Emulators, ports and tools are in [emulators.md](emulators.md).
 User guides for each feature are in the [wiki](https://github.com/AsgardOperationSystem/asgardos/wiki).
 
+> **Upgrades of 2026-12-16, not yet checked on a Thor.** Most of the system stack (systemd, PipeWire, WirePlumber, libinput, Mesa, sway, wlroots, gamescope, OpenSSL, curl, D-Bus), FEX and most emulators and libretro cores moved to their latest versions ([changes.md](changes.md)). The ✅ marks below were earned before that: until the upgraded image is checked on a Thor, read them as "worked on the previous image".
+
 ✅ works · 🧪 built, not yet tested on the device · ⚠️ partial or with a workaround · ❌ missing or broken ·
 ⏸️ deferred · 👀 works, being watched
 
