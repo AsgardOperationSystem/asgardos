@@ -1,6 +1,6 @@
 --- a/src/timedate/timedated.c
 +++ b/src/timedate/timedated.c
-@@ -282,6 +282,7 @@
+@@ -284,6 +284,7 @@
  static int context_write_data_timezone(Context *c) {
          _cleanup_free_ char *p = NULL;
          const char *source;
@@ -8,7 +8,7 @@
  
          assert(c);
  
-@@ -294,7 +295,7 @@
+@@ -296,7 +297,7 @@
  
                  if (access("/usr/share/zoneinfo/UTC", F_OK) < 0) {
  
@@ -17,14 +17,14 @@
                                  return -errno;
  
                          return 0;
-@@ -309,8 +310,24 @@
+@@ -311,8 +312,24 @@
                  source = p;
          }
  
 -        return symlinkat_atomic_full(source, AT_FDCWD, etc_localtime(),
--                                     !secure_getenv("SYSTEMD_ETC_LOCALTIME"));
+-                                     !secure_getenv("SYSTEMD_ETC_LOCALTIME") ? SYMLINK_MAKE_RELATIVE : 0);
 +        r = symlinkat_atomic_full(source, AT_FDCWD, "/var/run/localtime",
-+                                  !secure_getenv("SYSTEMD_ETC_LOCALTIME"));
++                                  !secure_getenv("SYSTEMD_ETC_LOCALTIME") ? SYMLINK_MAKE_RELATIVE : 0);
 +        if (r < 0)
 +                return r;
 +
