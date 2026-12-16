@@ -243,14 +243,15 @@ assert cfg == {f"{HK}.hookshot_frame_rate_cap": "7"}, cfg
 
 # OVR-5, PORT-2: Longshot (X-Asgard-Emulator=longshot), Hookshot's continuation, the same way: a Longshot submenu with View
 # distance and Effects submenus; a step writes the game's longshot_<name> key, which longshot.sh sets in the game as its setting
-# <name> through its control socket (the number that socket's option_set takes, negative too: 30 fps is -1).
+# <name> through its control socket (the number that socket's option_set takes: the choice's place from the setting's first value,
+# so 30 fps, -1 in Longshot's file, is 1; checked on a Thor).
 ls_ = [f for f in features("longshot", "longshot") if f["key"].startswith("longshot_")]
 assert [f["key"] for f in ls_] == ["longshot_" + n.replace(" ", "_") for n, _, _ in ts.LONGSHOT_OPTIONS], ls_
 assert [f["label"] for f in ls_] == [l for _, l, _ in ts.LONGSHOT_OPTIONS], ls_
 assert [f["group"] for f in ls_] == [g for _, _, g in ts.LONGSHOT_OPTIONS], ls_
 assert all(f["default"] == "Longshot's own" for f in ls_), ls_
 lcap = next(f for f in ls_ if f["key"] == "longshot_frame_rate_cap")
-assert ["30 fps", "-1"] in lcap["choices"] and ["60 fps", "0"] in lcap["choices"], lcap
+assert ["30 fps", "1"] in lcap["choices"] and ["45 fps", "0"] in lcap["choices"] and ["60 fps", "2"] in lcap["choices"], lcap
 fog = next(f for f in ls_ if f["key"] == "longshot_fog_resolution_limit")
 assert fog["choices"] == [["50%", "0"], ["75%", "1"], ["Original", "2"]] and fog["group"] == "Longshot/Effects", fog
 LK = 'steam["Ocarina of Time (Longshot).desktop"]'

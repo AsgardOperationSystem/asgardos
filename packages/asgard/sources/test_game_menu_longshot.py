@@ -33,7 +33,7 @@ const set = (k, v) => { cfg[k] = v }
 const q = v => "'" + v + "'"
 const coreTypes = ["little", "mid", "prime"]
 const FEATS = [{ key: "longshot_handheld_profile", label: "Profile (console mode)", default: "Longshot's own", choices: [["Handheld", "1"], ["Docked", "0"]] },
-               { key: "longshot_frame_rate_cap", label: "Game frame rate cap", default: "Longshot's own", choices: [["30 fps", "-1"], ["60 fps", "0"]] },
+               { key: "longshot_frame_rate_cap", label: "Game frame rate cap", default: "Longshot's own", choices: [["30 fps", "1"], ["60 fps", "2"]] },
                { key: "longshot_dlss", label: "Upscaler", default: "Longshot's own", choices: [["The game's own", "0"], ["AMD FSR 3.1", "3"]] },
                { key: "longshot_resolution", label: "Render resolution", default: "Longshot's own", choices: [["Auto (dynamic)", "0"], ["50%%", "4"]] },
                { key: "longshot_sharpness", label: "Sharpness", default: "Longshot's own", choices: [["Off", "0"], ["30%%", "30"]] },
@@ -72,7 +72,7 @@ const out = {}
 const snap = name => { out[name] = { sel, titles: shown.map(t => t.title), subs: shown.map(t => t.sub), cfg: { ...cfg }, shell: [...shell] } }
 press("right", "a")                     // the Longshot page, on its first row
 snap("opened")
-press("right")                          // Game frame rate cap: unset -> 30 fps (-1)
+press("right")                          // Game frame rate cap: unset -> 30 fps (1)
 snap("stepped")
 for (let i = 0; i < 14; i++) press("down")   // Fog resolution limit
 press("right")                          // unset -> 50%%
@@ -95,9 +95,9 @@ assert r["opened"]["titles"] == ["Back", "Game frame rate cap", "Upscaler", "Ren
                                  "Bloom resolution", "Fog resolution limit", "Fog preset", "Volumetric fog", "Fluid simulation",
                                  "Ground mist", "FPS counter"], r["opened"]
 assert r["opened"]["sel"] == 1 and r["opened"]["subs"][1] == "‹  OS (Longshot's own)  ›", r["opened"]["subs"]
-# A step saves the game's own key (a negative value too), and nothing is sent yet
-assert r["stepped"]["cfg"] == {K + "longshot_frame_rate_cap": "-1"} and r["stepped"]["shell"] == [], r["stepped"]
-assert r["left_page"]["cfg"] == {K + "longshot_frame_rate_cap": "-1", K + "longshot_fog_resolution_limit": "0"}, r["left_page"]["cfg"]
+# A step saves the game's own key, and nothing is sent yet
+assert r["stepped"]["cfg"] == {K + "longshot_frame_rate_cap": "1"} and r["stepped"]["shell"] == [], r["stepped"]
+assert r["left_page"]["cfg"] == {K + "longshot_frame_rate_cap": "1", K + "longshot_fog_resolution_limit": "0"}, r["left_page"]["cfg"]
 # Leaving the page sends it once; closing the menu doesn't repeat it
 assert len(r["left_page"]["shell"]) == 1 and r["closed"]["shell"] == r["left_page"]["shell"], r["closed"]
 line = r["left_page"]["shell"][0]
