@@ -2,12 +2,12 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="ppsspp-sa"
-PKG_VERSION="afbc66a318b86432642b532c575241f3716642ef" # v1.20.2
+PKG_VERSION="30ac244e064748164c2ea4a135a597761aa1ab63" # v2.0
 CHEAT_DB_VERSION="7c9fe1ae71155626cea767aed53f968de9f4051f" # Update cheat.db (17/01/2026)
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/hrydgard/ppsspp"
 PKG_URL="${PKG_SITE}.git"
-PKG_DEPENDS_TARGET="toolchain libzip SDL2 zlib"
+PKG_DEPENDS_TARGET="toolchain libzip SDL3 SDL3_ttf fontconfig zlib"
 PKG_LONGDESC="PPSSPPDL"
 PKG_PATCH_DIRS+="${DEVICE}"
 
@@ -97,5 +97,7 @@ makeinstall_target() {
 }
 
 post_install() {
-  sed -e "s/@GRENDERER@/${GRENDERER}/g" -i ${INSTALL}/usr/bin/start_ppsspp.sh
+  sed -e "s/@GRENDERER@/${GRENDERER}/g" \
+      -e "s/@PPSSPP_VERSION@/${PKG_VERSION}/g" \
+      -i ${INSTALL}/usr/bin/start_ppsspp.sh
 }

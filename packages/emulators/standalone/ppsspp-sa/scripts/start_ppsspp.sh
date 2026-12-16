@@ -15,6 +15,15 @@ then
   cp -rf ${SOURCE_DIR} ${CONF_DIR}
 fi
 
+# PPSSPP reads its assets (UI images, fonts, shaders, translations, flash0) from ${CONF_DIR}/assets,
+# which is only copied on the first run: refresh it when the image's PPSSPP changes, or an update
+# runs with the old version's assets. Files are overwritten, nothing is deleted.
+if [ "$(cat "${CONF_DIR}/assets/.asgard-ppsspp-version" 2>/dev/null)" != "@PPSSPP_VERSION@" ]; then
+  mkdir -p "${CONF_DIR}/assets"
+  cp -rf "${SOURCE_DIR}/assets/." "${CONF_DIR}/assets/"
+  echo "@PPSSPP_VERSION@" > "${CONF_DIR}/assets/.asgard-ppsspp-version"
+fi
+
 # Check if savestate dir exists
 if [ ! -d "/storage/roms/savestates/psp/ppsspp-sa" ]; then
   mkdir -p "/storage/roms/savestates/psp/ppsspp-sa"
