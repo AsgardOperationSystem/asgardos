@@ -2,12 +2,12 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="emuscv-lr"
-PKG_VERSION="dfce10df090ce3f5eb23bdbee289702ec1478246"
-PKG_SHA256="f94c59fc91baa4dc8e96233bf0ec710fe1aaf79baa35c0b5af7fe42f73754fec"
+PKG_VERSION="33900ce24f45c429b533fdae7844e04d64a9a1b9"
+PKG_SHA256="b89c6e083b539fc23be73aaac054613906498fe64508bf86cb551aa8215f4bf6"
 PKG_LICENSE="GPL-3.0-or-later"
-PKG_SITE="https://gitlab.com/MaaaX-EmuSCV/libretro-emuscv"
+PKG_SITE="https://gitlab.com/MaaaX-EPOCH84/libretro-emuscv"
 PKG_URL="${PKG_SITE}/-/archive/${PKG_VERSION}/libretro-emuscv-${PKG_VERSION}.tar.gz"
-PKG_DEPENDS_TARGET="toolchain bin2c:host SDL2"
+PKG_DEPENDS_TARGET="toolchain bin2c:host"
 PKG_DEPENDS_UNPACK="glibc"
 PKG_LONGDESC="An EPOCH/YENO Super Cassette Vision (1984) home video game emulator for Libretro"
 PKG_TOOLCHAIN="make"
