@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="beetle-vb-lr"
-PKG_VERSION="83ed42608601fb7b01d41e4f8fb2007a37b8c84e"
-PKG_SHA256="02630caca19b3e5ba4a1132c78cca7c2ac7238169f7014d8f345b86540ce4fc7"
+PKG_VERSION="3d8052cfee21bf3987545edc684c37f150155d4f"
+PKG_SHA256="8e6aeab637ed74b395e3dbd02b66031dd6f0c00cdacd2cc975b06b50111977d1"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/beetle-vb-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

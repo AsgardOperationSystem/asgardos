@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="beetle-pce-fast-lr"
-PKG_VERSION="bebe2b13a840fbfd45cb501f5cd0efe01bdb1735"
-PKG_SHA256="509ce18c6d1191fdea45ce45d2f1224de6b3cd15a8acd53a8816a8ac6a191e35"
+PKG_VERSION="2e08e70fdb558ad865b738d48ffab5b03c4716e7"
+PKG_SHA256="38d761d9fc71d87bbfe21d4599365910d34f9556fe836b3590418aba38e908ef"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/beetle-pce-fast-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="gearsystem-lr"
-PKG_VERSION="2c725424715dd41a5d6f8e97a4d318316cf9dbad"
-PKG_SHA256="f6c46691e43950f4d80b1a848ea0539c1852da6602d10c2ffc6b94d9848c67dd"
+PKG_VERSION="73c57d0306bfd7d236c381002ee31012b3c1047e"
+PKG_SHA256="14b7fda39bf73f31661515aebdc9b1b04c312f3ebb8a5c6bed4da4d2f7089df8"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/drhelius/Gearsystem"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

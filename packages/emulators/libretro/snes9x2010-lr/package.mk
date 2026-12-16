@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="snes9x2010-lr"
-PKG_VERSION="7db129b1ecdccb38cb4d7184bcbed39beed79656"
-PKG_SHA256="7443623d5c8a098fd20cf46dab29dbe8c7504f05d8a3aaa1a10f6d5d6a9d8d88"
+PKG_VERSION="7ed573616f6d2048634d9408d73b201fe51c0cb7"
+PKG_SHA256="fd0678dcb2de58881087fdeb2cc94cc132b8b0e276b265367f9115e987ff2ea7"
 PKG_LICENSE="Non-commercial"
 PKG_SITE="https://github.com/libretro/snes9x2010"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

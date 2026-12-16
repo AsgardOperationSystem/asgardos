@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="stella-lr"
-PKG_VERSION="c1ffb833c8b180433b0cad76bb6b55f8dfbc46ee"
-PKG_SHA256="bd515308f726ac06a6f6e50fa6919ed093a44406a096c6c79b09d4dd1fe872e4"
+PKG_VERSION="d3b63f664e7a9ea77f19bd7d568ac2fef88d0137"
+PKG_SHA256="c8b0c8c715ea6ecf9b2743473e3528814199a0d5b8e0e4e5420188036a99ac31"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/stella-emu/stella"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

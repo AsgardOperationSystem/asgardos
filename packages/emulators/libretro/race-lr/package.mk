@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="race-lr"
-PKG_VERSION="c7810dd7f172827bfa2004813bc000b13786636b"
-PKG_SHA256="9a7c2e4041753c8235f403bfa48f93b6049509f857d45e42e0657efffbebd898"
+PKG_VERSION="c660d9ab5aafb47aefff90182ca90d319ad9b077"
+PKG_SHA256="3c4b95c6873cf1729ba6bbf0f6799e6241d9df84cdbfd2f8047b065c5aa1aa11"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/RACE"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

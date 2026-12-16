@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="scummvm-lr"
-PKG_VERSION="292e409938384ac0b3819a336c61fbb71dcbb9c3"
-PKG_SHA256="1027995a51a1eb429249c3afb6e6b438897652909a9384a82a539716b1d5182e"
+PKG_VERSION="9ca99835452ed8a1c2ef22d6e30a4795e5417877"
+PKG_SHA256="8c465cf6cfbb41fd8ec1b882ee8b45a5e7ac7bc2d45db6beec983391ea3861e4"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/libretro/scummvm"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

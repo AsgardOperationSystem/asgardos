@@ -2,7 +2,7 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="tic80-lr"
-PKG_VERSION="7020500a6e88f6ee91301933bb77f082a10e10f5"
+PKG_VERSION="3f80fb39cdb07e1d4d71ec631edae0b6dc94dd21"
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/nesbox/TIC-80"
 PKG_URL="${PKG_SITE}.git"

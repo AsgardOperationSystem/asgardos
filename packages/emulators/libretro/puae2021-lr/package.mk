@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="puae2021-lr"
-PKG_VERSION="96ebfcfc2c66233ad37f6dc99ee991211dc719ad"
-PKG_SHA256="af671aa1b42eb5b97a05b3ac2e57b6f397f3e17bbd0be7ac204636c2321d3cf0"
+PKG_VERSION="cf9ae8b26fdb9a8c81f49cb4cc2345df9e758c53"
+PKG_SHA256="876ff0b2041b2fee6ba4ad3d3e56a2cfc11e349a2e4b4d2a54ed7f43d3f683c3"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/libretro-uae"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

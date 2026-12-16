@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="gearboy-lr"
-PKG_VERSION="542f60b7065612cf318986baf5c87ab64075f2aa"
-PKG_SHA256="c4cc7cad99bfa84b4dcf7860eeefc12ef181d4c21798445abbfa71060a01370f"
+PKG_VERSION="038ee942fd12e2f583a7ed28ff18880e72c55b5e"
+PKG_SHA256="41e483a1e036593b38dd65d4ddd3c7b41001f3ce2d7ea7a939ca89a9f031db87"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/drhelius/Gearboy"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="gearlynx-lr"
-PKG_VERSION="6b8c8f781e430f5e5ec4bff48111b5b8927e4ca2"
-PKG_SHA256="4e5ff95ef0693abc3d49138d5ee759d31b839ec58b884527a9bd8a6d826176f2"
+PKG_VERSION="ca7dd9a3cc1fb7427b0d4eb5d9b35149e66732de"
+PKG_SHA256="85b0b50fba9e9674e394b53decae1ecaf37133436e1cfba3106e0f12e0d3f107"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/drhelius/Gearlynx"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

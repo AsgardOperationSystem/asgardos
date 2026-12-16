@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="quasi88-lr"
-PKG_VERSION="b5a0e044a914c9a6b8d7b2dd2ddd152f93d35687"
-PKG_SHA256="7cd39760926133dd94cffc597ef558b9c7e505cbccc8e716e82809b2641e9db0"
+PKG_VERSION="f1a4c794db12206c8b399e95b3a4285ca3a05443"
+PKG_SHA256="8ff232d82dd12d44d4e39cd6e334c721f252bdd0011bce65484037aa8ceecde0"
 PKG_LICENSE="BSD-3-Clause"
 PKG_SITE="https://github.com/libretro/quasi88-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

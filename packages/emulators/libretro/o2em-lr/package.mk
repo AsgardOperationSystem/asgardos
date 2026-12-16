@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="o2em-lr"
-PKG_VERSION="679d6fec04963f6e70a7ec217e3d0ebb1fe472fc"
-PKG_SHA256="d69453c179d1a4b63d3f937060bb255c3f02db904e7b2d22ae79042bce3997f1"
+PKG_VERSION="14629e951febf3ff15d3ecb47cc8b4d010e8f535"
+PKG_SHA256="8c2616ec3c6dd8778f6b7f1b17365db1568c5a5836c2c9ada288e2a1a0c2c09f"
 PKG_LICENSE="Artistic-2.0"
 PKG_SITE="https://github.com/libretro/libretro-o2em"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

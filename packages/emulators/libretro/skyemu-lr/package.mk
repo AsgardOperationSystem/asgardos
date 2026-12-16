@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="skyemu-lr"
-PKG_VERSION="01516d6798e3652b583e6a366085bb51c43b528d"
-PKG_SHA256="479071a294080a746efac57e50dc1e43506bbabeacd133b924452995a08a3b21"
+PKG_VERSION="e339dc73ef72f2a941c2d75b288ef90c47ecbcbf"
+PKG_SHA256="2f9b17e51fc279ca7263a55e2be839095038a5af23e65c9c1fe86cb182bdf47c"
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/skylersaleh/SkyEmu"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

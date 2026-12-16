@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="nestopia-lr"
-PKG_VERSION="2110d21b7174455ec98948bb474147dea0e3cad0"
-PKG_SHA256="ed83409b97a547bd3619f830d3033222169c970669cc97353dd6ede30025b160"
+PKG_VERSION="d071ee07c39b5501bb7de5122beae05e11649fc6"
+PKG_SHA256="d299095af1da260e3b57d0319a7313af4f8badbd701e91e9cce5774ea421f6b4"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/nestopia"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

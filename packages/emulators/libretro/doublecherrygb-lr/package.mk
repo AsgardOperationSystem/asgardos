@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="doublecherrygb-lr"
-PKG_VERSION="1587acddb2b575ed2e6c6b1e2c2daaa26bb42134"
-PKG_SHA256="472783d978a7309bb47f093e588b5951367ce54c120ef785de04b677b2683ccc"
+PKG_VERSION="933d70a5f844b51520f0d243b1e8ded4e9f4b28e"
+PKG_SHA256="df324db242ba0e3e2030a53439f965594434cc50644f0d6e036c9b9edbaae847"
 PKG_LICENSE="AGPL-2.0-or-later"
 PKG_SITE="https://github.com/TimOelrichs/doublecherryGB-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

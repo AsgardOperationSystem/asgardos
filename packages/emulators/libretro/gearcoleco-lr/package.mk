@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="gearcoleco-lr"
-PKG_VERSION="fd6c7ccca76358b41aff646f85a9c0bbaa69b36a"
-PKG_SHA256="54be3e86d4466f3bba4c168d56faba467360c00c0a405702bd5580987868cb87"
+PKG_VERSION="04218b6d09b6048063f76325a845f71626ce2081"
+PKG_SHA256="b18273dbacd8459ae4e56879e6a9e5fc5a6b77c34d2273414583dc0697c09bcd"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/drhelius/Gearcoleco"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

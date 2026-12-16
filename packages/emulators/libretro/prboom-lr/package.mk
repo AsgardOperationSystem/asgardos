@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="prboom-lr"
-PKG_VERSION="861959f30fe0d5d2192ff54c4850c62824299e58"
-PKG_SHA256="4f8a352f60b6b9ba75a50e3197b767e1bb5ce6af56ebdf746e3aad52bf1647ab"
+PKG_VERSION="ab781e69a8bdb1e8b086df960b09a786f69850f1"
+PKG_SHA256="e22ff0daac2a70989b762a6b7e34f8cccaf6ee3c38e3605fddf5ddb786b1f66c"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/libretro-prboom"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

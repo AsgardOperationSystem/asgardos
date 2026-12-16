@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="mame-lr"
-PKG_VERSION="24cffe763621b164fc10be2ae3660f140be25182"
-PKG_SHA256="4867bee5dbd4129e6eea095fe8f8e9725563998710cc9620190e90529ef8931b"
+PKG_VERSION="22698a5256563af08c577b7134bd8da148d60c80"
+PKG_SHA256="1643ac576eb69d5507fd96f4586b4fdc275ad39686128bbcbdcfdc3c5e07ead1"
 PKG_LICENSE="MAME"
 PKG_SITE="https://github.com/libretro/mame"
 PKG_URL="https://github.com/libretro/mame/archive/${PKG_VERSION}.tar.gz"

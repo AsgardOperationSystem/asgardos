@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="gpsp-lr"
-PKG_VERSION="8d268a6bb2cd799f8f2791ebb544a7ef550cfc6f"
-PKG_SHA256="0b7833468c5fee9da7dcb433de0c11701fbb0734dba2c8b3630bd054d607e004"
+PKG_VERSION="6d362f608b1ea758062c8a0720f921946229ecf6"
+PKG_SHA256="d2490f62f170bc2e5bf6861fd2a93ae8a335a6adc34766a626736caabfc6bf74"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/gpsp"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

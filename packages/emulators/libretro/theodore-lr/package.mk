@@ -2,7 +2,7 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="theodore-lr"
-PKG_VERSION="4d469ce0f71ee046ceb78cdbf8e9f18364aaa918"
+PKG_VERSION="d2930a07e87c8c0cf64ce1673f8bd4309600fa6f"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/Zlika/theodore"
 PKG_URL="${PKG_SITE}.git"

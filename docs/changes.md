@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| Libretro cores, December 2026 (2026-12-16) | 85 libretro cores and data packages (RetroArch's core info, database, slang shaders) were behind their upstream; each moves to its December 2026 commit, mostly bug and accuracy fixes, without changing how games launch. The biggest jumps: bsnes, FinalBurn Neo, Virtual Jaguar, Beetle PSX, MAME 2003-Plus and the Gear* cores. Held back for their own changes: parallel-n64, Hatari and the PPSSPP core. Not yet built or run on a Thor. |
 | EasyRPG, December 2026 (2026-12-16) | The RPG Maker core EasyRPG and its liblcf move together (168 and 22 commits ahead): the new Player needs the new liblcf. Not yet built. |
 | FreeJ2ME-Plus 1.53 (2026-12-16) | The J2ME core was 1.52; 1.53 renamed its core and jar to freej2me_plus. Asgard installs the core under its old name, so J2ME games launch as before, and copies the renamed jar into bios. Not yet built or run on a Thor. |
 | DOSBox Pure, Codeberg (2026-12-16) | DOSBox Pure's GitHub repository is retired; it now comes from Codeberg, 36 commits ahead (1.0-preview8 and later fixes, Nuked-SC55 MIDI). Not yet built. |

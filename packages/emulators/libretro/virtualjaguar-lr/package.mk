@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="virtualjaguar-lr"
-PKG_VERSION="e6709d27bd4561d10b5ca72d94522471a6fd10af"
-PKG_SHA256="1a10902e8b4c45e50d6df4d350fa58a2d6ed32cf86e9d78ba754f8636a67fe77"
+PKG_VERSION="cf21e71681b244439e17762811c52b12cd534c64"
+PKG_SHA256="11dd5c21fc7c959f6b0541824f606b22097d5b48376360b619d74394bd13041c"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/libretro/virtualjaguar-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

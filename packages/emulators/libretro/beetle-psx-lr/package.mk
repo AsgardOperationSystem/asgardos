@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="beetle-psx-lr"
-PKG_VERSION="ef51860dbd71ad6b7ce67115d4780c2ee321d968"
-PKG_SHA256="e50d45fa48e9f0971fe35c810896137a5ff9944e0c199d8f252403ecf959da08"
+PKG_VERSION="94de383fb9e9b22e7fae1ba67b87de6b21c2d3f2"
+PKG_SHA256="2171a8272fc5e1276e45ffe0bc85acd66ed0dc4304732ed606da00036434539e"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/beetle-psx-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

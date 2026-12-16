@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="b2-lr"
-PKG_VERSION="869a541f8659a76e0494520eea3dfb4efbc08d56"
-PKG_SHA256="b55ac2bded733024c65d368c218fe598a15ca4fdda5c7950f290320bc4142a71"
+PKG_VERSION="13a9eb9d3c1edf84c0af79f009050a3a9a3a0a09"
+PKG_SHA256="ad3c7cbf2d292a989a976ab001b0c7c23784e58d57a97c2296b18d0f3a277670"
 PKG_LICENSE="GPL-3.0-only"
 PKG_SITE="https://github.com/zoltanvb/b2-libretro"
 PKG_URL="https://github.com/zoltanvb/b2-libretro/archive/${PKG_VERSION}.tar.gz"

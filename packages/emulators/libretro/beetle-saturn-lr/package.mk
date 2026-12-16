@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="beetle-saturn-lr"
-PKG_VERSION="ed549bdac0e1a830bb794fa720e45c225a45355c"
-PKG_SHA256="cce418de1ed227c44d2127cd2f726d0d51d80afed7ce31a330a3759f096c4ada"
+PKG_VERSION="eaf2679fe7f9db149a13a0ecd751cf42b9c96e06"
+PKG_SHA256="ca206755987534ff10f323bf75ae99f21e079646020827592da3122ce17a218c"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/beetle-saturn-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

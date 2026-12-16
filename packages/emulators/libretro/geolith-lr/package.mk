@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="geolith-lr"
-PKG_VERSION="20aa7cd25d1d0e053f9a363275c96bde9658e36d"
-PKG_SHA256="6dbfa296f444a8d9ba690fad2ae9bec89d36b23d68c6bebd9902abd022e0b7d8"
+PKG_VERSION="b165a0dfbfcb3b048f6da3f61cbeab2cc57f9a43"
+PKG_SHA256="1abc89ed277bd4b6307edf9987b9dcce5c6cea407859ff549ac21863d881c743"
 PKG_LICENSE="BSD-3-Clause"
 PKG_SITE="https://github.com/libretro/geolith-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="smsplus-gx-lr"
-PKG_VERSION="8a63f82d3c3bbf7215a31f86a4aaa13fb68a579f"
-PKG_SHA256="0d78af08f70f69af103502690e6908189c9a70a67993d3a9d4bd3114f8259e46"
+PKG_VERSION="ebb3fe198834b655162aed6a58cba270ff3de508"
+PKG_SHA256="b8dc181c989a6455da1ab9bb0f884e3fb2f4508e685f4dd36e9228170c75c157"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/smsplus-gx"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

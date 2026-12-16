@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="fuse-lr"
-PKG_VERSION="2a5f1d43fec729063203605c39cc40f2957c47a1"
-PKG_SHA256="06db30dc6c67aabab0f438eeed19cb8d41dee375473f84922cdd792235068274"
+PKG_VERSION="17dc5532aa29448a764a922a1b99f57d5e308dde"
+PKG_SHA256="c6216c9f31d40001d132b031ccfebab509c89a53293fcfcd4c2fb26da05d03d3"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/libretro/fuse-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="opera-lr"
-PKG_VERSION="a501a278d057b952d1ad6165549c59ab178ca497"
-PKG_SHA256="3e85e640401b970445a68120d7c7fe1e68e0e9b4bbfbb0dd99a98f97b23a76d5"
+PKG_VERSION="973f5dd1b9a85b9631c837c3de91bfac976487c7"
+PKG_SHA256="fc520360d3c28603250dba5a470384861842972c93c95d64d63cdb41914188dd"
 PKG_LICENSE="LGPL with additional notes"
 PKG_SITE="https://github.com/libretro/opera-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

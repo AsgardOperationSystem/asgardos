@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="mgba-lr"
-PKG_VERSION="7a12d6d4b9acb14c0ae62c9166b6a2f3d08007f6"
-PKG_SHA256="5cbf639e527fb586bf33e14d59037eab35f78f45154e0b79c784fff474c3bc37"
+PKG_VERSION="0756cfb071bf1031b60777cfa02efa360a015c32"
+PKG_SHA256="c4364e8f998c265d6af75362185ffb55cd2903aa2b951d86e2bee8b0d21034f8"
 PKG_LICENSE="MPL-2.0"
 PKG_SITE="https://github.com/libretro/mgba"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="gw-lr"
-PKG_VERSION="91d599b951e7bfe7e040347f58667cba20074adc"
-PKG_SHA256="88f47e3fe2ce7a5cdf42a087386a6cff5379dd2fe7901761c80a9f8d0d2185ad"
+PKG_VERSION="864cffd1a73acfecc79c9e9daec9f45d71b44efd"
+PKG_SHA256="b86982c045d75c613d495898a2b23410531aeedb7d498cb88d69590ee7aae8d0"
 PKG_LICENSE="Zlib"
 PKG_SITE="https://github.com/libretro/gw-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

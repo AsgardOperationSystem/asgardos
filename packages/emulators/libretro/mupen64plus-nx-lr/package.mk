@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="mupen64plus-nx-lr"
-PKG_VERSION="15bada85906593376e8fd697f1b0b3af3a20f512"
-PKG_SHA256="0b739581f2610fa6967891a657c749557fa4f7555d6a7e2e3475c9b397302b13"
+PKG_VERSION="8623e490a8773fcb6c10f424cebbdb0ac44e88ea"
+PKG_SHA256="8a1221f45668effab37a0d1cf70585e8eb5b0402637c1dafbed9b6893f0c3533"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/mupen64plus-libretro-nx"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

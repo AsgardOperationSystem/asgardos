@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="mesen-lr"
-PKG_VERSION="0102910c39ad1a62bc3f784466f3f67ca9eae335"
-PKG_SHA256="360f97e907ada9b8e28a95652aa1d07656340e1d84ff868312745a566b250e01"
+PKG_VERSION="db07fcfce64cb09e95b4c61bff39d94c457eeddb"
+PKG_SHA256="3060a8dc05e27291a3c997a6f823c1969540e54eb7523489f5392a1b9f47a527"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/libretro/Mesen"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="geargrafx-lr"
-PKG_VERSION="ca629d729a3691f1aa0d5cd7b0fa687e7d56c394"
-PKG_SHA256="55406bddfc8476543feb7a557fea5d19c585313f4f84f37e0cd3a0899e4bed71"
+PKG_VERSION="8883efb9cff6ce5b5a475dd264d17c7201c3497f"
+PKG_SHA256="7292227f4c208aacb1c887244ef6af2fb33dcc19679a32f39b3648bcbd6a011c"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/drhelius/Geargrafx"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

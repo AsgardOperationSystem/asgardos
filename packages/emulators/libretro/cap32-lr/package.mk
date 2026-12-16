@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="cap32-lr"
-PKG_VERSION="4abfb8be233bec630f369379fb6c1d92d31f1c7d"
-PKG_SHA256="45c92ca63aaf2d12c81b9c1de28b0a301b1c37c5b5de7fcfd44fe303c45662b9"
+PKG_VERSION="53ad3c3757fb8a7db1e77188248414be21ae20a0"
+PKG_SHA256="a7e59fc052020909e0048d29008093d7bdf66f3ae69fe3dedce3abf94fba6959"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/libretro-cap32"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

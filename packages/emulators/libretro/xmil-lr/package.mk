@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="xmil-lr"
-PKG_VERSION="3106aa54ffb244cca4019a6e95dacaa698781bc3"
-PKG_SHA256="3b0d4a94d3ba8293dbbe6e1dd7bd1cdd8ad3d70b52dc248299380d86b3e70812"
+PKG_VERSION="b04001664e6f2620e04bc5408b3decda4a185f54"
+PKG_SHA256="1c85534afc4406ef8afa41738ba6d323479ea01165ab9e5f3da4bb8ae8df1768"
 PKG_LICENSE="BSD-3-Clause"
 PKG_SITE="https://github.com/libretro/xmil-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

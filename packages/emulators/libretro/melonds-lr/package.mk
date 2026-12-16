@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="melonds-lr"
-PKG_VERSION="66b5d2634cd0a79030562811e6e05f5532f800ba"
-PKG_SHA256="8fa494f12a8fe7f20a4ab32ac89a1391f079d41a203d02822b8541e71637a22c"
+PKG_VERSION="4081e8358e66f1ea11879560be6b813dfeaab75a"
+PKG_SHA256="99950fba5385d03581f4416320ff1ba11f9f5675a1bfbca6605ff0e695b6c60a"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/libretro/melonDS"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"

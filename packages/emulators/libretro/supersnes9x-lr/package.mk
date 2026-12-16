@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="supersnes9x-lr"
-PKG_VERSION="691e47b40fb38fa522a5471462344a2f0206b7a8"
-PKG_SHA256="f8646c63337e8d0319afd86e0245b529db174dbec8b5aa7fd5a0e7773130fab5"
+PKG_VERSION="f44fefa1412ddcca25bd77f237e11e35233cb71c"
+PKG_SHA256="68f9fe91078f4cc4ed3bfba734b342b9c4963deea087c8f05aa1be076937a8dc"
 PKG_LICENSE="Non-commercial"
 PKG_SITE="https://github.com/shanytc/snes9x"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
