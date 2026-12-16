@@ -13,7 +13,8 @@ PKG_TOOLCHAIN="make"
 PKG_MAKE_OPTS_TARGET="-C src/libretro"
 
 pre_configure_target() {
-  ${TOOLCHAIN}/bin/ant
+  # build.xml asks for Java 1.5, which the build's JDK no longer compiles: Java 8, the oldest it does
+  ${TOOLCHAIN}/bin/ant -Dsource.version=1.8 -Dtarget.version=1.8
 }
 
 makeinstall_target() {
