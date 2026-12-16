@@ -38,7 +38,7 @@ It adds three things to ROCKNIX:
 | Boot | OpenABL through Boot Loader Spec: `/flash/loader/entries/asgardos.conf` boots `/flash/KERNEL`, an EFI kernel with a built-in initramfs, and the device tree |
 | Kernel | Linux stable plus Asgard's patches and device trees, 7.3.5 as of 2026-11-17 |
 | Root filesystem | Read-only. User state lives in `/storage`, boot files in `/flash` |
-| Display | sway 1.11, patched to count frames per window, with Mesa 26.3.2 (Turnip and freedreno) |
+| Display | sway 1.12, patched to count frames per window, with Mesa 26.3.2 (Turnip and freedreno) |
 | Input | InputPlumber presents the pad to games as a virtual DualSense |
 | Audio | PipeWire 1.2.6 and WirePlumber |
 | Frontend | Asgard Home: Qt 6.10 Quick, one process with two windows |

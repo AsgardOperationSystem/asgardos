@@ -1,7 +1,8 @@
-diff -ruN a/include/sway/tree/view.h b/include/sway/tree/view.h
+diff --git a/include/sway/tree/view.h b/include/sway/tree/view.h
+index 26148a9..44a6491 100644
 --- a/include/sway/tree/view.h
 +++ b/include/sway/tree/view.h
-@@ -74,6 +74,7 @@
+@@ -81,6 +81,7 @@ struct sway_view {
  	struct sway_xdg_decoration *xdg_decoration;
  
  	pid_t pid;
@@ -9,10 +10,11 @@ diff -ruN a/include/sway/tree/view.h b/include/sway/tree/view.h
  	struct launcher_ctx *ctx;
  
  	// The size the view would want to be if it weren't tiled.
-diff -ruN a/sway/ipc-json.c b/sway/ipc-json.c
+diff --git a/sway/ipc-json.c b/sway/ipc-json.c
+index 3b69ad3..914c403 100644
 --- a/sway/ipc-json.c
 +++ b/sway/ipc-json.c
-@@ -573,6 +573,7 @@
+@@ -581,6 +581,7 @@ static void get_deco_rect(struct sway_container *c, struct wlr_box *deco_rect) {
  
  static void ipc_json_describe_view(struct sway_container *c, json_object *object) {
  	json_object_object_add(object, "pid", json_object_new_int(c->view->pid));
@@ -20,20 +22,21 @@ diff -ruN a/sway/ipc-json.c b/sway/ipc-json.c
  
  	const char *app_id = view_get_app_id(c->view);
  	json_object_object_add(object, "app_id",
-diff -ruN a/sway/server.c b/sway/server.c
+diff --git a/sway/server.c b/sway/server.c
+index 8fe79c0..3ac0f36 100644
 --- a/sway/server.c
 +++ b/sway/server.c
-@@ -11,6 +11,8 @@
- #include <wlr/render/wlr_renderer.h>
- #include <wlr/types/wlr_alpha_modifier_v1.h>
+@@ -13,6 +13,8 @@
+ #include <wlr/types/wlr_color_management_v1.h>
+ #include <wlr/types/wlr_color_representation_v1.h>
  #include <wlr/types/wlr_compositor.h>
 +#include <wlr/types/wlr_xdg_shell.h>
 +#include "sway/tree/view.h"
  #include <wlr/types/wlr_content_type_v1.h>
  #include <wlr/types/wlr_cursor_shape_v1.h>
  #include <wlr/types/wlr_data_control_v1.h>
-@@ -232,6 +234,56 @@
- 	server->recreating_renderer = wl_event_loop_add_idle(server->wl_event_loop, do_renderer_recreate, server);
+@@ -242,6 +244,56 @@ static void handle_new_foreign_toplevel_capture_request(struct wl_listener *list
+ 	wlr_ext_foreign_toplevel_image_capture_source_manager_v1_request_accept(request, view->image_capture_source);
  }
  
 +// Count every buffer commit against the toplevel it belongs to, subsurfaces included: Qt apps (Eden, Azahar)
@@ -89,15 +92,15 @@ diff -ruN a/sway/server.c b/sway/server.c
  bool server_init(struct sway_server *server) {
  	sway_log(SWAY_DEBUG, "Initializing Wayland server");
  	server->wl_display = wl_display_create();
-@@ -281,6 +333,7 @@
- 
- 	server->compositor = wlr_compositor_create(server->wl_display, 6,
- 		server->renderer);
+@@ -313,6 +365,7 @@ bool server_init(struct sway_server *server) {
+ 		sway_log(SWAY_ERROR, "Failed to create compositor");
+ 		return false;
+ 	}
 +	wl_signal_add(&server->compositor->events.new_surface, &new_surface_frames);
  
- 	wlr_subcompositor_create(server->wl_display);
- 
-@@ -469,6 +522,7 @@
+ 	if (!wlr_subcompositor_create(server->wl_display)) {
+ 		sway_log(SWAY_ERROR, "Failed to create subcompositor");
+@@ -715,6 +768,7 @@ bool server_init(struct sway_server *server) {
  
  void server_fini(struct sway_server *server) {
  	// remove listeners
