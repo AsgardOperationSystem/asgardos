@@ -2,8 +2,8 @@
 # Copyright (C) 2026-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="mako-osd"
-PKG_VERSION="b131bc143f6b0f24d650f16bb88a11c7cb011c20"
-PKG_SHA256="f1d6f8d7fec785a49698543cf812589bc014caa410c82c21773595e8785ab842"
+PKG_VERSION="91c6b799855762ad1eb8b4498967c270a339be0c" # v1.11.0
+PKG_SHA256="819c5ddc0d28d3d1253d9403afb37d1beadc5fd0e59f3ebca46014f8a118a5f3"
 PKG_LICENSE="GPLv3"
 PKG_SITE="https://github.com/emersion/mako"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
