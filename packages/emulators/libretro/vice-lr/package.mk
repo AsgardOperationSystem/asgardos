@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present ROCKNIX (https://github.com/ROCKNIX)
 
 PKG_NAME="vice-lr"
-PKG_VERSION="91d0d4d884acd44b5240dfcdbd8bdc2f0f757dfd"
-PKG_SHA256="bb2d86206c7890fe036be79ecbf75cb83051e01ecf6b5b140f4950c0e6304356"
+PKG_VERSION="cd72607de795d70fee50b77b8ada053c7847ef55"
+PKG_SHA256="de45f644e60d389cee7296390edbfd69d664d671d04d89604a25e2f857885868"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/vice-libretro"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
