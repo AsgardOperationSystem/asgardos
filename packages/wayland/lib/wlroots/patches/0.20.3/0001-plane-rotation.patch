@@ -3,10 +3,11 @@ Date: Sun, 13 Sep 2026 19:57:03 -0700
 Subject: [PATCH] wlroots: offload the output rotation to the primary plane
 
 
-diff -ruN pristine/backend/drm/atomic.c stepA/backend/drm/atomic.c
---- a/backend/drm/atomic.c	2026-03-19 12:13:09
-+++ b/backend/drm/atomic.c	2026-09-22 23:02:12
-@@ -70,6 +70,7 @@
+diff --git a/backend/drm/atomic.c b/backend/drm/atomic.c
+index 5740e3c..9a97e49 100644
+--- a/backend/drm/atomic.c
++++ b/backend/drm/atomic.c
+@@ -71,6 +71,7 @@ static bool atomic_commit(struct atomic *atom, struct wlr_drm_backend *drm,
  	}
  
  	int ret = drmModeAtomicCommit(drm->fd, atom->req, flags, page_flip);
@@ -14,7 +15,7 @@ diff -ruN pristine/backend/drm/atomic.c stepA/backend/drm/atomic.c
  	if (ret != 0) {
  		enum wlr_log_importance log_level = WLR_ERROR;
  		if (flags & DRM_MODE_ATOMIC_TEST_ONLY) {
-@@ -357,7 +358,8 @@
+@@ -457,7 +458,8 @@ static void plane_disable(struct atomic *atom, struct wlr_drm_plane *plane) {
  static void set_plane_props(struct atomic *atom, struct wlr_drm_backend *drm,
  		struct wlr_drm_plane *plane, struct wlr_drm_fb *fb, uint32_t crtc_id,
  		const struct wlr_box *dst_box,
@@ -24,7 +25,7 @@ diff -ruN pristine/backend/drm/atomic.c stepA/backend/drm/atomic.c
  	uint32_t id = plane->id;
  	const struct wlr_drm_plane_props *props = &plane->props;
  
-@@ -378,6 +380,22 @@
+@@ -478,6 +480,22 @@ static void set_plane_props(struct atomic *atom, struct wlr_drm_backend *drm,
  	atomic_add(atom, id, props->crtc_y, dst_box->y);
  	atomic_add(atom, id, props->crtc_w, dst_box->width);
  	atomic_add(atom, id, props->crtc_h, dst_box->height);
@@ -47,7 +48,7 @@ diff -ruN pristine/backend/drm/atomic.c stepA/backend/drm/atomic.c
  }
  
  static bool supports_cursor_hotspots(const struct wlr_drm_plane *plane) {
-@@ -438,15 +456,23 @@
+@@ -531,14 +549,22 @@ static void atomic_connector_add(struct atomic *atom,
  			atomic_add(atom, crtc->id, crtc->props.vrr_enabled, state->vrr_enabled);
  		}
  
@@ -56,6 +57,9 @@ diff -ruN pristine/backend/drm/atomic.c stepA/backend/drm/atomic.c
 -		if (crtc->primary->props.fb_damage_clips != 0) {
 -			atomic_add(atom, crtc->primary->id,
 -				crtc->primary->props.fb_damage_clips, state->fb_damage_clips);
+-		}
+-		if (state->primary_in_fence_fd >= 0) {
+-			set_plane_in_fence_fd(atom, crtc->primary, state->primary_in_fence_fd);
 +		/* re-submitting the on screen buffer would make the kernel rotate it again */
 +		bool primary_unchanged = !modeset &&
 +			!(state->base->committed & WLR_OUTPUT_STATE_BUFFER) &&
@@ -73,13 +77,9 @@ diff -ruN pristine/backend/drm/atomic.c stepA/backend/drm/atomic.c
 +				set_plane_in_fence_fd(atom, crtc->primary, state->primary_in_fence_fd);
 +			}
  		}
--		if (state->primary_in_fence_fd >= 0) {
--			set_plane_in_fence_fd(atom, crtc->primary, state->primary_in_fence_fd);
--		}
- 		if (state->base->committed & WLR_OUTPUT_STATE_SIGNAL_TIMELINE) {
- 			set_crtc_out_fence_ptr(atom, crtc, &state->out_fence_fd);
- 		}
-@@ -463,7 +489,8 @@
+ 		if (crtc->cursor) {
+ 			if (drm_connector_is_cursor_visible(conn)) {
+@@ -553,7 +579,8 @@ static void atomic_connector_add(struct atomic *atom,
  					.height = state->cursor_fb->wlr_buf->height,
  				};
  				set_plane_props(atom, drm, crtc->cursor, state->cursor_fb,
@@ -89,10 +89,11 @@ diff -ruN pristine/backend/drm/atomic.c stepA/backend/drm/atomic.c
  				if (supports_cursor_hotspots(crtc->cursor)) {
  					atomic_add(atom, crtc->cursor->id,
  						crtc->cursor->props.hotspot_x, conn->cursor_hotspot_x);
-diff -ruN pristine/backend/drm/drm.c stepA/backend/drm/drm.c
+diff --git a/backend/drm/drm.c b/backend/drm/drm.c
+index 674bb70..4ae1cf9 100644
 --- a/backend/drm/drm.c
 +++ b/backend/drm/drm.c
-@@ -687,6 +687,17 @@
+@@ -710,6 +710,17 @@ static void drm_connector_state_init(struct wlr_drm_connector_state *state,
  			state->primary_viewport = primary->viewport;
  		}
  
@@ -110,7 +111,7 @@ diff -ruN pristine/backend/drm/drm.c stepA/backend/drm/drm.c
  		if (conn->cursor_enabled) {
  			struct wlr_drm_plane *cursor = conn->crtc->cursor;
  			assert(cursor != NULL);
-@@ -773,6 +784,7 @@
+@@ -796,6 +807,7 @@ static bool drm_connector_state_update_primary_fb(struct wlr_drm_connector *conn
  
  	output_state_get_buffer_src_box(state->base, &state->primary_viewport.src_box);
  	output_state_get_buffer_dst_box(state->base, &state->primary_viewport.dst_box);
@@ -118,20 +119,21 @@ diff -ruN pristine/backend/drm/drm.c stepA/backend/drm/drm.c
  
  	return true;
  }
-@@ -968,6 +980,12 @@
- 	}
+@@ -1005,6 +1017,12 @@ static bool drm_connector_commit_state(struct wlr_drm_connector *conn,
  
  	ok = drm_commit(drm, &pending_dev, flags, test_only);
-+
+ 
 +	if (!ok && !test_only && drm->last_commit_error != -EBUSY &&
 +			drm->last_commit_error != -EAGAIN &&
 +			pending.primary_viewport.transform != WL_OUTPUT_TRANSFORM_NORMAL) {
 +		output_offload_transform_failed(&conn->output);
 +	}
- 
++
  out:
  	drm_connector_state_finish(&pending);
-diff -ruN pristine/include/backend/drm/drm.h stepA/include/backend/drm/drm.h
+ 	return ok;
+diff --git a/include/backend/drm/drm.h b/include/backend/drm/drm.h
+index a8c5e07..b4b1add 100644
 --- a/include/backend/drm/drm.h
 +++ b/include/backend/drm/drm.h
 @@ -18,6 +18,7 @@
@@ -142,19 +144,20 @@ diff -ruN pristine/include/backend/drm/drm.h stepA/include/backend/drm/drm.h
  };
  
  struct wlr_drm_plane {
-@@ -112,6 +113,9 @@
- 
+@@ -117,6 +118,9 @@ struct wlr_drm_backend {
  	struct wl_list fbs; // wlr_drm_fb.link
  	struct wl_list connectors; // wlr_drm_connector.link
-+
+ 
 +	// -errno of the last drmModeAtomicCommit(), 0 when it succeeded
 +	int last_commit_error;
- 
++
  	struct wl_list page_flips; // wlr_drm_page_flip.link
  
-diff -ruN pristine/include/types/wlr_output.h stepA/include/types/wlr_output.h
---- a/include/types/wlr_output.h	2026-03-19 12:13:09
-+++ b/include/types/wlr_output.h	2026-09-22 23:01:47
+ 	/* Only initialized on multi-GPU setups */
+diff --git a/include/types/wlr_output.h b/include/types/wlr_output.h
+index fdbffaf..9fe7db1 100644
+--- a/include/types/wlr_output.h
++++ b/include/types/wlr_output.h
 @@ -6,6 +6,10 @@
  
  void output_pending_resolution(struct wlr_output *output,
@@ -165,11 +168,12 @@ diff -ruN pristine/include/types/wlr_output.h stepA/include/types/wlr_output.h
 +void output_offload_transform_changed(struct wlr_output *output);
  bool output_pending_enabled(struct wlr_output *output,
  	const struct wlr_output_state *state);
- 
-diff -ruN pristine/include/wlr/types/wlr_output.h stepA/include/wlr/types/wlr_output.h
---- a/include/wlr/types/wlr_output.h	2026-03-19 12:13:09
-+++ b/include/wlr/types/wlr_output.h	2026-09-22 22:59:40
-@@ -107,6 +107,7 @@
+ const struct wlr_output_image_description *output_pending_image_description(
+diff --git a/include/wlr/types/wlr_output.h b/include/wlr/types/wlr_output.h
+index 4485b36..f40973d 100644
+--- a/include/wlr/types/wlr_output.h
++++ b/include/wlr/types/wlr_output.h
+@@ -134,6 +134,7 @@ struct wlr_output_state {
  	// offset is relative to the origin of this output. Double-buffered by
  	// WLR_OUTPUT_STATE_BUFFER along with `buffer`.
  	struct wlr_box buffer_dst_box;
@@ -177,7 +181,7 @@ diff -ruN pristine/include/wlr/types/wlr_output.h stepA/include/wlr/types/wlr_ou
  
  	/* Request a tearing page-flip. When enabled, this may cause the output to
  	 * display a part of the previous buffer and a part of the current buffer at
-@@ -232,6 +233,8 @@
+@@ -265,6 +266,8 @@ struct wlr_output {
  	struct wlr_addon_set addons;
  
  	void *data;
@@ -186,10 +190,11 @@ diff -ruN pristine/include/wlr/types/wlr_output.h stepA/include/wlr/types/wlr_ou
  
  	struct {
  		struct wl_listener display_destroy;
-diff -ruN pristine/types/output/cursor.c stepA/types/output/cursor.c
---- a/types/output/cursor.c	2026-03-19 12:13:09
-+++ b/types/output/cursor.c	2026-09-22 23:01:47
-@@ -91,6 +91,9 @@
+diff --git a/types/output/cursor.c b/types/output/cursor.c
+index 5e93b0b..b14cc83 100644
+--- a/types/output/cursor.c
++++ b/types/output/cursor.c
+@@ -92,6 +92,9 @@ void wlr_output_add_software_cursors_to_render_pass(struct wlr_output *output,
  		struct wlr_render_pass *render_pass, const pixman_region32_t *damage) {
  	int width, height;
  	wlr_output_transformed_resolution(output, &width, &height);
@@ -199,7 +204,7 @@ diff -ruN pristine/types/output/cursor.c stepA/types/output/cursor.c
  
  	struct wlr_output_cursor *cursor;
  	wl_list_for_each(cursor, &output->cursors, link) {
-@@ -107,7 +110,7 @@
+@@ -108,7 +111,7 @@ void wlr_output_add_software_cursors_to_render_pass(struct wlr_output *output,
  		struct wlr_box box;
  		output_cursor_get_box(cursor, &box);
  		wlr_box_transform(&box, &box,
@@ -208,7 +213,7 @@ diff -ruN pristine/types/output/cursor.c stepA/types/output/cursor.c
  
  		pixman_region32_t cursor_damage;
  		pixman_region32_init_rect(&cursor_damage,
-@@ -126,7 +129,7 @@
+@@ -127,7 +130,7 @@ void wlr_output_add_software_cursors_to_render_pass(struct wlr_output *output,
  			.src_box = cursor->src_box,
  			.dst_box = box,
  			.clip = &cursor_damage,
@@ -217,9 +222,10 @@ diff -ruN pristine/types/output/cursor.c stepA/types/output/cursor.c
  		});
  
  		pixman_region32_fini(&cursor_damage);
-diff -ruN pristine/types/output/output.c stepA/types/output/output.c
---- a/types/output/output.c	2026-03-19 12:13:09
-+++ b/types/output/output.c	2026-09-22 23:01:47
+diff --git a/types/output/output.c b/types/output/output.c
+index 3715950..82b9cc1 100644
+--- a/types/output/output.c
++++ b/types/output/output.c
 @@ -8,6 +8,7 @@
  #include <wlr/types/wlr_compositor.h>
  #include <wlr/types/wlr_output_layer.h>
@@ -228,7 +234,7 @@ diff -ruN pristine/types/output/output.c stepA/types/output/output.c
  #include "types/wlr_output.h"
  #include "util/env.h"
  #include "util/global.h"
-@@ -474,6 +475,47 @@
+@@ -487,6 +488,47 @@ struct wlr_output_mode *wlr_output_preferred_mode(struct wlr_output *output) {
  	return wl_container_of(output->modes.next, mode, link);
  }
  
@@ -276,7 +282,7 @@ diff -ruN pristine/types/output/output.c stepA/types/output/output.c
  void output_pending_resolution(struct wlr_output *output,
  		const struct wlr_output_state *state, int *width, int *height) {
  	if (state->committed & WLR_OUTPUT_STATE_MODE) {
-@@ -481,16 +523,21 @@
+@@ -494,17 +536,22 @@ void output_pending_resolution(struct wlr_output *output,
  		case WLR_OUTPUT_STATE_MODE_FIXED:
  			*width = state->mode->width;
  			*height = state->mode->height;
@@ -294,17 +300,19 @@ diff -ruN pristine/types/output/output.c stepA/types/output/output.c
  	} else {
  		*width = output->width;
  		*height = output->height;
-+	}
+ 	}
 +
 +	if (output_offload_transform(output)) {
 +		wlr_output_transform_coords(output->transform, width, height);
- 	}
++	}
  }
  
-diff -ruN pristine/types/output/render.c stepA/types/output/render.c
---- a/types/output/render.c	2026-03-19 12:13:09
-+++ b/types/output/render.c	2026-09-22 23:01:47
-@@ -133,11 +133,15 @@
+ bool output_pending_enabled(struct wlr_output *output,
+diff --git a/types/output/render.c b/types/output/render.c
+index 155da5c..93c6fd8 100644
+--- a/types/output/render.c
++++ b/types/output/render.c
+@@ -133,12 +133,16 @@ bool output_ensure_buffer(struct wlr_output *output,
  }
  
  void wlr_output_lock_attach_render(struct wlr_output *output, bool lock) {
@@ -314,24 +322,26 @@ diff -ruN pristine/types/output/render.c stepA/types/output/render.c
  	} else {
  		assert(output->attach_render_locks > 0);
  		--output->attach_render_locks;
-+	}
+ 	}
 +	if (output_offload_transform(output) != offload) {
 +		output_offload_transform_changed(output);
- 	}
++	}
  	wlr_log(WLR_DEBUG, "%s direct scan-out on output '%s' (locks: %d)",
  		lock ? "Disabling" : "Enabling", output->name,
-diff -ruN pristine/types/output/state.c stepA/types/output/state.c
---- a/types/output/state.c	2026-03-19 12:13:09
-+++ b/types/output/state.c	2026-09-22 22:59:40
-@@ -144,6 +144,7 @@
+ 		output->attach_render_locks);
+diff --git a/types/output/state.c b/types/output/state.c
+index 46d34df..ce25286 100644
+--- a/types/output/state.c
++++ b/types/output/state.c
+@@ -153,6 +153,7 @@ bool wlr_output_state_copy(struct wlr_output_state *dst,
  	copy.buffer = NULL;
  	copy.buffer_src_box = (struct wlr_fbox){0};
  	copy.buffer_dst_box = (struct wlr_box){0};
 +	copy.buffer_transform = WL_OUTPUT_TRANSFORM_NORMAL;
  	pixman_region32_init(&copy.damage);
- 	copy.gamma_lut = NULL;
- 	copy.gamma_lut_size = 0;
-@@ -154,6 +155,7 @@
+ 	copy.wait_timeline = NULL;
+ 	copy.signal_timeline = NULL;
+@@ -163,6 +164,7 @@ bool wlr_output_state_copy(struct wlr_output_state *dst,
  		wlr_output_state_set_buffer(&copy, src->buffer);
  		copy.buffer_src_box = src->buffer_src_box;
  		copy.buffer_dst_box = src->buffer_dst_box;
@@ -339,10 +349,11 @@ diff -ruN pristine/types/output/state.c stepA/types/output/state.c
  	}
  
  	if (src->committed & WLR_OUTPUT_STATE_DAMAGE) {
-diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
---- a/types/scene/wlr_scene.c	2026-03-19 12:13:09
-+++ b/types/scene/wlr_scene.c	2026-09-22 23:01:47
-@@ -338,12 +338,20 @@
+diff --git a/types/scene/wlr_scene.c b/types/scene/wlr_scene.c
+index 1242c77..00806ff 100644
+--- a/types/scene/wlr_scene.c
++++ b/types/scene/wlr_scene.c
+@@ -341,12 +341,20 @@ static void logical_to_buffer_coords(pixman_region32_t *region, const struct ren
  	wlr_region_transform(region, region, transform, data->trans_width, data->trans_height);
  }
  
@@ -365,7 +376,7 @@ diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
  }
  
  static int scale_length(int length, int offset, float scale) {
-@@ -369,7 +377,9 @@
+@@ -372,7 +380,9 @@ static void scene_output_damage(struct wlr_scene_output *scene_output,
  
  	pixman_region32_t clipped;
  	pixman_region32_init(&clipped);
@@ -376,7 +387,7 @@ diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
  
  	if (!pixman_region32_empty(&clipped)) {
  		wlr_output_schedule_frame(scene_output->output);
-@@ -386,7 +396,9 @@
+@@ -389,7 +399,9 @@ static void scene_output_damage_whole(struct wlr_scene_output *scene_output) {
  	struct wlr_output *output = scene_output->output;
  
  	pixman_region32_t damage;
@@ -387,7 +398,7 @@ diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
  	scene_output_damage(scene_output, &damage);
  	pixman_region32_fini(&damage);
  }
-@@ -1622,8 +1634,9 @@
+@@ -1751,8 +1763,9 @@ static void scene_output_handle_damage(struct wl_listener *listener, void *data)
  	pixman_region32_t damage;
  	pixman_region32_init(&damage);
  	pixman_region32_copy(&damage, event->damage);
@@ -399,7 +410,7 @@ diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
  	scene_output_damage(scene_output, &damage);
  	pixman_region32_fini(&damage);
  }
-@@ -1925,8 +1938,21 @@
+@@ -2097,8 +2110,21 @@ static enum scene_direct_scanout_result scene_entry_try_direct_scanout(
  		.height = default_height,
  	};
  
@@ -422,8 +433,8 @@ diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
 +		}
  	}
  
- 	// We want to ensure optimal buffer selection, but as direct-scanout can be enabled and disabled
-@@ -1954,12 +1980,29 @@
+ 	const struct wlr_output_image_description *img_desc = output_pending_image_description(scene_output->output, state);
+@@ -2140,11 +2166,28 @@ static enum scene_direct_scanout_result scene_entry_try_direct_scanout(
  	}
  
  	// Translate the position from scene coordinates to output coordinates
@@ -449,15 +460,14 @@ diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
 +	} else {
 +		pending.buffer_dst_box.x = entry->x - scene_output->x;
 +		pending.buffer_dst_box.y = entry->y - scene_output->y;
- 
++
 +		scene_node_get_size(node, &pending.buffer_dst_box.width, &pending.buffer_dst_box.height);
 +		transform_output_box(&pending.buffer_dst_box, data);
 +	}
-+
+ 
  	struct wlr_buffer *wlr_buffer = buffer->buffer;
  	struct wlr_client_buffer *client_buffer = wlr_client_buffer_get(wlr_buffer);
- 	if (client_buffer != NULL && client_buffer->source != NULL && client_buffer->source->n_locks > 0) {
-@@ -1967,6 +2010,7 @@
+@@ -2153,6 +2196,7 @@ static enum scene_direct_scanout_result scene_entry_try_direct_scanout(
  	}
  
  	wlr_output_state_set_buffer(&pending, wlr_buffer);
@@ -465,12 +475,10 @@ diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
  	if (buffer->wait_timeline != NULL) {
  		wlr_output_state_set_wait_timeline(&pending, buffer->wait_timeline, buffer->wait_point);
  	}
-@@ -2084,6 +2128,15 @@
- 		}
- 
+@@ -2367,6 +2411,15 @@ bool wlr_scene_output_build_state(struct wlr_scene_output *scene_output,
  		render_data.transform = state->transform;
-+	}
-+
+ 	}
+ 
 +	if (output_offload_transform(output)) {
 +		render_data.transform = WL_OUTPUT_TRANSFORM_NORMAL;
 +		state->buffer_transform = output->transform;
@@ -478,6 +486,8 @@ diff -ruN pristine/types/scene/wlr_scene.c stepA/types/scene/wlr_scene.c
 +			.width = output->width,
 +			.height = output->height,
 +		};
- 	}
- 
++	}
++
  	if (state->committed & WLR_OUTPUT_STATE_SCALE) {
+ 		if (render_data.scale != state->scale) {
+ 			scene_output_damage_whole(scene_output);

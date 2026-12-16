@@ -8,6 +8,7 @@ The numbers below, such as `0001` or `9018`, are the old patch files. Each is no
 
 | Change | Why |
 |---|---|
+| wlroots 0.20.3 (2026-12-16) | wlroots was 0.19.3; sway 1.12 needs 0.20. Asgard's patches for the rotated top screen's plane, the fullscreen scale hint and the per-screen colour matrix are carried over. Not yet built or checked on a Thor. |
 | Mesa 26.3.2 (2026-12-16) | Mesa was 26.2.6; 26.3.2 brings a newer Turnip (an ir3 miscompile fix, LRZ and autotune fixes). Two patches we carried are now upstream: the rotated-copy extension gamescope uses and the A740 GPU-hang register value. The 3DS Zeldas' Turnip stays on 25.3.6. Not yet built or checked on a Thor. |
 | Mupen64Plus 2.6.0 (2026-12-16) | The standalone Mupen64Plus pieces move to 2.6.0. Not yet built. |
 | VICE 3.10 (2026-12-16) | The standalone VICE was 3.8; 3.10 needs zlib, and the start script stamps the config version so 3.9+ doesn't show a version dialog at each launch. Not yet built or run on a Thor. |

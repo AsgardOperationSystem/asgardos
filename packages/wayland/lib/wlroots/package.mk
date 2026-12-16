@@ -8,8 +8,8 @@ PKG_DEPENDS_TARGET="toolchain libinput libxkbcommon pixman libdrm wayland waylan
 PKG_LONGDESC="A modular Wayland compositor library"
 PKG_TOOLCHAIN="meson"
 
-PKG_VERSION="0.19.3"
-PKG_SHA256="a6ff89b64ea15e424d1b0db4a22145fccf5ec2ff2e7b8af0fa35e2ac8975986f"
+PKG_VERSION="0.20.3"
+PKG_SHA256="5824878b5fde4092656406ff9aa95057329ad4ab62b8e3b346e7afbe6137379f"
 PKG_URL="${PKG_SITE}/-/archive/${PKG_VERSION}/wlroots-${PKG_VERSION}.tar.gz"
 
 
