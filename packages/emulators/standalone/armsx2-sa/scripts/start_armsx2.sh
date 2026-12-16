@@ -34,19 +34,18 @@ fi
 #Emulation Station Features
 GAME=$(echo "${1}"| sed "s#^/.*/##")
 PLATFORM=$(echo "${2}"| sed "s#^/.*/##")
-ASPECT=$(get_setting aspect_ratio "${PLATFORM}" "${GAME}")
-FILTER=$(get_setting bilinear_filtering "${PLATFORM}" "${GAME}")
-FPS=$(get_setting show_fps "${PLATFORM}" "${GAME}")
-RATE=$(get_setting ee_cycle_rate "${PLATFORM}" "${GAME}")
-SKIP=$(get_setting ee_cycle_skip "${PLATFORM}" "${GAME}")
-HWDOWNLOAD=$(get_setting hw_download_mode "${PLATFORM}" "${GAME}")
-GRENDERER=$(get_setting graphics_backend "${PLATFORM}" "${GAME}")
-IRES=$(get_setting internal_resolution "${PLATFORM}" "${GAME}")
-VSYNC=$(get_setting vsync "${PLATFORM}" "${GAME}")
-ENABLE_WIDESCREEN_PATCHES=$(get_setting enable_widescreen_patches "${PLATFORM}" "${GAME}")
 VKDRIVER=$(get_setting vulkan_driver "${PLATFORM}" "${GAME}")
 # Screen filter (VID-1): the game's, the system's, Settings > Display's, else bilinear
 /usr/share/asgard/asgard-screen-filter.sh apply armsx2 "${PLATFORM}" "${GAME}"
+
+# ARMSX2's own settings set in Asgard (the game's, its system's, global: get_setting, CFG-9), written into PCSX2.ini
+# for this launch; an unset one keeps what ARMSX2's own menu saved, and the last launch's are put back first
+# (armsx2_settings.py, OVR-5)
+ARMSX2_SETTINGS="python3 /usr/share/asgard/armsx2_settings.py"
+# (KEY= and get_setting's answer, without a subshell each: 0.45 s for the 209 rows on a Thor, 1 s with $(...))
+for KEY in $(${ARMSX2_SETTINGS} names); do
+  printf '%s=' "${KEY}"; get_setting "${KEY}" "${PLATFORM}" "${GAME}"; printf '\n'
+done | ${ARMSX2_SETTINGS} apply
 
 #Set the cores to use
 CORES=$(get_setting "cores" "${PLATFORM}" "${GAME}")
@@ -61,178 +60,18 @@ else
   unset EMUPERF
 fi
 
-  #Aspect Ratio
-	if [ "$ASPECT" = "0" ]
-	then
-  		sed -i '/^AspectRatio =/c\AspectRatio = 4:3' /storage/.config/ARMSX2/inis/PCSX2.ini
-	fi
-	if [ "$ASPECT" = "1" ]
-	then
-  		sed -i '/^AspectRatio =/c\AspectRatio = 16:9' /storage/.config/ARMSX2/inis/PCSX2.ini
-	fi
-	if [ "$ASPECT" = "2" ]
-	then
-  		sed -i '/^AspectRatio =/c\AspectRatio = Stretch' /storage/.config/ARMSX2/inis/PCSX2.ini
-	fi
-
-  #Bilinear Filtering
-        if [ "$FILTER" = "0" ]
-        then
-                sed -i '/^filter =/c\filter = 0' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$FILTER" = "1" ]
-        then
-                sed -i '/^filter =/c\filter = 1' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$FILTER" = "2" ]
-        then
-                sed -i '/^filter =/c\filter = 2' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$FILTER" = "3" ]
-        then
-                sed -i '/^filter =/c\filter = 3' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-
-  #Graphics Backend
-	if [ "$GRENDERER" = "0" ]
-	then
-  		sed -i '/^Renderer =/c\Renderer = -1' /storage/.config/ARMSX2/inis/PCSX2.ini
-	fi
-	if [ "$GRENDERER" = "1" ]
-	then
-  		sed -i '/^Renderer =/c\Renderer = 12' /storage/.config/ARMSX2/inis/PCSX2.ini
-	fi
-	if [ "$GRENDERER" = "2" ]
-	then
-  		sed -i '/^Renderer =/c\Renderer = 14' /storage/.config/ARMSX2/inis/PCSX2.ini
-	fi
-        if [ "$GRENDERER" = "3" ]
-        then
-                sed -i '/^Renderer =/c\Renderer = 13' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-
-  #Internal Resolution
-        if [ -n "$IRES" ] && [ "$IRES" != "0" ]
-        then
-                sed -i "/^upscale_multiplier =/c\upscale_multiplier = $IRES" /storage/.config/ARMSX2/inis/PCSX2.ini
-        else
-                sed -i '/^upscale_multiplier =/c\upscale_multiplier = 1' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-
-  #Scan out render size, the software renderer draws at 1x
-        SCANOUT_SCALE=$(scanout_internal_scale "$(awk '/^upscale_multiplier = / {print $3; exit}' /storage/.config/ARMSX2/inis/PCSX2.ini)" 448 0.25 8 0.25)
-        sed -i "/^upscale_multiplier =/c\upscale_multiplier = ${SCANOUT_SCALE}" /storage/.config/ARMSX2/inis/PCSX2.ini
-        [ "$GRENDERER" = "3" ] && SCANOUT_SCALE=1
-        case "$ASPECT" in 1) SCANOUT_ASPECT=16:9 ;; 2) SCANOUT_ASPECT=0 ;; *) SCANOUT_ASPECT=4:3 ;; esac
-        scanout_render_size 448 "${SCANOUT_SCALE}" "${SCANOUT_ASPECT}"
-
-  #Show FPS
-	if [ "$FPS" = "false" ]
-	then
-  		sed -i '/^OsdShowFPS =/c\OsdShowFPS = false' /storage/.config/ARMSX2/inis/PCSX2.ini
-	fi
-	if [ "$FPS" = "true" ]
-	then
-  		sed -i '/^OsdShowFPS =/c\OsdShowFPS = true' /storage/.config/ARMSX2/inis/PCSX2.ini
-	fi
-
-  #EE Cycle Rate
-        sed -i '/^EECycleRate =/c\EECycleRate = 0' /storage/.config/ARMSX2/inis/PCSX2.ini
-        if [ "$RATE" = "0" ]
-        then
-                sed -i '/^EECycleRate =/c\EECycleRate = -3' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$RATE" = "1" ]
-        then
-                sed -i '/^EECycleRate =/c\EECycleRate = -2' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$RATE" = "2" ]
-        then
-                sed -i '/^EECycleRate =/c\EECycleRate = -1' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$RATE" = "3" ]
-        then
-                sed -i '/^EECycleRate =/c\EECycleRate = 0' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$RATE" = "4" ]
-        then
-                sed -i '/^EECycleRate =/c\EECycleRate = 1' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$RATE" = "5" ]
-        then
-                sed -i '/^EECycleRate =/c\EECycleRate = 2' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$RATE" = "6" ]
-        then
-                sed -i '/^EECycleRate =/c\EECycleRate = 3' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-
-  #EE Cycle Skip
-        sed -i '/^EECycleSkip =/c\EECycleSkip = 0' /storage/.config/ARMSX2/inis/PCSX2.ini
-        if [ "$SKIP" = "0" ]
-        then
-                sed -i '/^EECycleSkip =/c\EECycleSkip = 0' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$SKIP" = "1" ]
-        then
-                sed -i '/^EECycleSkip =/c\EECycleSkip = 1' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$SKIP" = "2" ]
-        then
-                sed -i '/^EECycleSkip =/c\EECycleSkip = 2' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$SKIP" = "3" ]
-        then
-                sed -i '/^EECycleSkip =/c\EECycleSkip = 3' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-
-#HW download mode
-        sed -i '/^HWDownloadMode =/c\HWDownloadMode = 0' /storage/.config/ARMSX2/inis/PCSX2.ini
-        if [ "$HWDOWNLOAD" = "0" ]
-        then
-                sed -i '/^HWDownloadMode =/c\HWDownloadMode = 0' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$HWDOWNLOAD" = "1" ]
-        then
-                sed -i '/^HWDownloadMode =/c\HWDownloadMode = 1' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$HWDOWNLOAD" = "2" ]
-        then
-                sed -i '/^HWDownloadMode =/c\HWDownloadMode = 2' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-        if [ "$HWDOWNLOAD" = "3" ]
-        then
-                sed -i '/^HWDownloadMode =/c\HWDownloadMode = 3' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
-
-# Asgard: vsync, integer scaling, blending accuracy (unset = the emulator's own value)
-VSYNC=$(get_setting vsync "${PLATFORM}" "${GAME}")
-case "${VSYNC}" in
-  1) sed -i '/^VsyncEnable =/c\VsyncEnable = true' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-  0) sed -i '/^VsyncEnable =/c\VsyncEnable = false' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
+#Scan out render size, from what ARMSX2 starts with; the software renderer draws at 1x
+IRES=$(${ARMSX2_SETTINGS} get EmuCore/GS upscale_multiplier)
+SCANOUT_SCALE=$(scanout_internal_scale "${IRES:-1}" 448 0.25 8 0.25)
+[ "${SCANOUT_SCALE}" != "${IRES:-1}" ] && ${ARMSX2_SETTINGS} set EmuCore/GS upscale_multiplier "${SCANOUT_SCALE}"
+[ "$(${ARMSX2_SETTINGS} get EmuCore/GS Renderer)" = "13" ] && SCANOUT_SCALE=1
+case "$(${ARMSX2_SETTINGS} get EmuCore/GS AspectRatio)" in
+  16:9) SCANOUT_ASPECT=16:9 ;;
+  Stretch) SCANOUT_ASPECT=0 ;;
+  *) SCANOUT_ASPECT=4:3 ;;
 esac
-INTEGER_SCALING=$(get_setting integer_scaling "${PLATFORM}" "${GAME}")
-case "${INTEGER_SCALING}" in
-  1) sed -i '/^IntegerScaling =/c\IntegerScaling = true' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-  0) sed -i '/^IntegerScaling =/c\IntegerScaling = false' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-esac
-BLENDING_ACCURACY=$(get_setting blending_accuracy "${PLATFORM}" "${GAME}")
-case "${BLENDING_ACCURACY}" in
-  0) sed -i '/^accurate_blending_unit =/c\accurate_blending_unit = 0' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-  1) sed -i '/^accurate_blending_unit =/c\accurate_blending_unit = 1' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-  2) sed -i '/^accurate_blending_unit =/c\accurate_blending_unit = 2' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-  3) sed -i '/^accurate_blending_unit =/c\accurate_blending_unit = 3' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-  4) sed -i '/^accurate_blending_unit =/c\accurate_blending_unit = 4' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-  5) sed -i '/^accurate_blending_unit =/c\accurate_blending_unit = 5' /storage/.config/ARMSX2/inis/PCSX2.ini ;;
-esac
+scanout_render_size 448 "${SCANOUT_SCALE}" "${SCANOUT_ASPECT}"
 
-#Widescreen patches
-	if [ "$ENABLE_WIDESCREEN_PATCHES" = "true" ]
-	then
-  		sed -i '/^EnableWideScreenPatches =/c\EnableWideScreenPatches = true' /storage/.config/ARMSX2/inis/PCSX2.ini
-        else
-                sed -i '/^EnableWideScreenPatches =/c\EnableWideScreenPatches = false' /storage/.config/ARMSX2/inis/PCSX2.ini
-        fi
 
 #Retroachievements
   /usr/bin/cheevos_armsx2.sh
@@ -254,3 +93,8 @@ fi
   export SDL_AUDIODRIVER=pulseaudio
   set_kill set "-9 armsx2-qt"
   ${EMUPERF} /usr/share/armsx2-sa/armsx2-qt -bigpicture -fullscreen "${1}"
+RET=$?
+
+# Asgard's settings for this game were for this run: ARMSX2's own come back
+${ARMSX2_SETTINGS} restore
+exit ${RET}

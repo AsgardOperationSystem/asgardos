@@ -111,6 +111,7 @@ Some games need different settings. These let a user tune one game or system wit
 - **OVR-3** The emulator and core can be chosen per system and per game. A game's shader cache can be deleted from its settings.
 - **OVR-4** Overrides last only as long as the game: they apply at launch, and when changed from its in-game menu (MENU-5), and the menu's profile, fan and EQ come back when it exits. Back to Home puts the menu's CPU and GPU caps, cores, fan and screen settings on while the game waits, and returning puts the game's back before it continues.
 - **OVR-5** Each emulator's own options, such as shaders, aspect ratio and Azahar's resolution and layouts, come from `es_features.cfg` and appear as settings rows with no extra work per emulator.
+- **OVR-6** ARMSX2's options are every setting of its own per-game pages (Emulation, Graphics, On-screen display, Audio, Advanced and Game fixes), in an ARMSX2 submenu laid out as those pages are (`armsx2_settings.py`), except Bilinear filtering, which is the Screen filter's (VID-1). Before each launch its launcher writes the ones set for the game, its system or globally into ARMSX2's `PCSX2.ini`, and an unset one keeps what ARMSX2's own menu saved. What a launch wrote goes back when the game ends and before the next launch, unless ARMSX2's own menu changed it meanwhile, so one game's options never stay for another. ARMSX2's own settings for one game, from its menu, still win over them.
 
 ### Companion windows on the bottom screen
 

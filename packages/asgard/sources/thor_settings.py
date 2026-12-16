@@ -19,6 +19,7 @@ os.environ.setdefault("THOR_UI_ACCEL", "1")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sdlui  # noqa: E402
+import armsx2_settings  # noqa: E402
 from sdlui import run_cmd  # noqa: E402
 
 CFG = "/storage/.config/system/configs/system.cfg"
@@ -171,6 +172,8 @@ def default_label(name):
         return HOOKSHOT_DEFAULTS[name]
     if name in LONGSHOT_DEFAULTS:   # Longshot's launcher (longshot.sh): unset = what Longshot's own menu saved
         return LONGSHOT_DEFAULTS[name]
+    if name in armsx2_settings.BY_NAME:   # start_armsx2.sh: unset = what ARMSX2's own menu saved
+        return armsx2_settings.OWN
     if name == "gpu driver":
         try:
             return open("/usr/share/mesa/version").read().strip()
@@ -327,7 +330,8 @@ GROUPS = {"cpu cap little": HW, "cpu cap mid": HW, "cpu cap prime": HW, "gpu cap
           **{"peanuts " + n: PEANUTS for n, _, _ in PEANUTS_OPTIONS},
           **{"banana " + n: BANANA for n, _, _ in BANANA_OPTIONS},
           **{"hookshot " + n: HOOKSHOT for n, _, _ in HOOKSHOT_OPTIONS},
-          **{"longshot " + n: group for n, _, group in LONGSHOT_OPTIONS}}
+          **{"longshot " + n: group for n, _, group in LONGSHOT_OPTIONS},
+          **armsx2_settings.groups()}
 
 
 def _standard(attr):
@@ -407,7 +411,8 @@ LABELS = {"ratio": "Aspect ratio", "smooth": "Smoothing (bilinear)", "rewind": "
           **{"peanuts " + n: label for n, label, _ in PEANUTS_OPTIONS},
           **{"banana " + n: label for n, label, _ in BANANA_OPTIONS},
           **{"hookshot " + n: label for n, label, _ in HOOKSHOT_OPTIONS},
-          **{"longshot " + n: label for n, label, _ in LONGSHOT_OPTIONS}}
+          **{"longshot " + n: label for n, label, _ in LONGSHOT_OPTIONS},
+          **armsx2_settings.labels()}
 
 
 def pretty(name):

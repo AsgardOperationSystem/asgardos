@@ -159,6 +159,10 @@ if [ -f "${AETHERSX2_INI}" ] && ! grep -q "^OpenPauseMenu = Keyboard/Escape$" "$
   sed -i '/^\[Hotkeys\]$/a OpenPauseMenu = Keyboard/Escape' "${AETHERSX2_INI}"
 fi
 
+# ARMSX2's options are now all of its settings, under new names (armsx2_settings.py): the 13 it had (aspect ratio,
+# internal resolution, EE cycle rate...) carry a system's or a game's value over to the new rows, said the new way.
+python3 /usr/share/asgard/armsx2_settings.py migrate
+
 # Eden and Eden Duo had no motion bound (Eden's default puts it on the keys 7 and 8): now asgard-motiond's DSU server.
 EDEN_DSU='"engine:cemuhookudp,guid:0000000000000000000000007f000001,port:26760,pad:0,motion:0"'
 for cfg in /storage/.config/eden/qt-config.ini /storage/.config/eden/sdl2-config.ini; do
