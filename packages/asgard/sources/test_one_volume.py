@@ -22,7 +22,9 @@ local meta_percent, state_percent = %s, %s
 local saved = {}
 local function copy (t) if type (t) ~= "table" then return t end local c = {} for k, v in pairs (t) do c[k] = copy (v) end return c end
 package.preload["common-utils"] = function () return { get_default_metadata_object = function ()
-  return { find = function (_, subject, key) assert (subject == 0 and key == "asgard.volume") return meta_percent end } end } end
+  -- as WirePlumber's Metadata:find: the value and its type, or nothing for a key that isn't set
+  return { find = function (_, subject, key) assert (subject == 0 and key == "asgard.volume")
+    if meta_percent then return meta_percent, "Spa:String" end end } end } end
 package.preload["device-info-cache"] = function () return {
   get_device_info = function () return { name = "bluez_card.X" } end,
   find_route_info = function (_, route) return ({ [1] = { name = "headset-output", direction = "Output" },

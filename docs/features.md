@@ -72,7 +72,7 @@ User guides for each feature are in the [wiki](https://github.com/AsgardOperatio
 | CPU cap, performance profiles | ✅ | Per core type, 25–100 %; per-game profiles. |
 | **Audio** | | |
 | Output follows the headphone jack | ✅ | |
-| One volume on every output | 🧪 | Bluetooth headphones, the jack and boot come up at the volume the keys step from, not a level saved for that output (AUD-3, 2026-11-17). Host-tested; not checked on a Thor. |
+| One volume on every output | 🧪 | Bluetooth headphones, the jack and boot come up at the volume the keys step from, not a level saved for that output (AUD-3, 2026-11-17). Until 2026-12-16 it did nothing on a Thor: its WirePlumber script failed on every output change (fixed, not yet built). Host-tested; not checked on a Thor. |
 | Speaker EQ | ✅ | Thor tuning (Android's preset), Joey's preset, or off. |
 | Headphone EQ (AutoEQ) | ✅ | Pick a profile by headphone model (~8,850); saved per headphone. |
 | Sound in the game menu, bass / mid / treble | 🧪 | EQ profile and ±6 dB tone per output, changed live from the menu or Settings with no gap (SND-7). Built, host-tested; not checked on a Thor. |

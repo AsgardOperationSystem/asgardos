@@ -19,7 +19,9 @@ state_table = state:load ()
 -- pactl's percent is cubic: 45 % is 0.45^3 = 0.091 on the route.
 function level ()
   local metadata = cutils.get_default_metadata_object ()
-  local percent = metadata and tonumber (metadata:find (0, "asgard.volume"))
+  -- find returns the value and its type: only the value goes to tonumber, whose second argument is a base
+  local value = metadata and metadata:find (0, "asgard.volume")
+  local percent = value and tonumber (value)
   if percent then
     if tostring (percent) ~= state_table ["percent"] then
       state_table ["percent"] = tostring (percent)
