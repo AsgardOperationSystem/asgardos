@@ -28,7 +28,7 @@ PKG_MESON_OPTS_TARGET="-Ddrm_backend=enabled \
                        -Drt_cap=enabled \
                        -Denable_tests=false \
                        -Dsdl2_backend=enabled \
-                       --force-fallback-for=wlroots"
+                       --force-fallback-for=libliftoff,vkroots,wlroots"
 
 pre_configure_target() {
   # Subprojects (libliftoff tests, wlroots) use -Werror; distro GCC is stricter than upstream CI.
