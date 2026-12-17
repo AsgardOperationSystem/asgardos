@@ -6,6 +6,8 @@ PKG_VERSION="3a5b3743b18da3e8f04cbc44f20dc50fbd3a9ef3" #2609b
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/dolphin-emu/dolphin"
 PKG_URL="${PKG_SITE}.git"
+# 2609b is on a release branch, not master: clone from its tag, or the pinned commit is missing
+PKG_GIT_CLONE_BRANCH="2609b"
 PKG_DEPENDS_TARGET="toolchain libevdev libdrm ffmpeg zlib libpng lzo libusb zstd ecm openal-soft pulseaudio alsa-lib libfmt hidapi curl SDL3 qt6"
 PKG_LONGDESC="Dolphin is a GameCube / Wii / Triforce emulator, allowing you to play games for these two platforms on PC with improvements. "
 
