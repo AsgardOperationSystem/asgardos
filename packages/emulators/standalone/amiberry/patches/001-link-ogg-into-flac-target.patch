@@ -1,0 +1,13 @@
+--- a/cmake/FindFLAC.cmake
++++ b/cmake/FindFLAC.cmake
+@@ -56,7 +56,8 @@ if (FLAC_FOUND)
+     if (NOT TARGET FLAC::FLAC)
+ 		add_library(FLAC::FLAC UNKNOWN IMPORTED)
+ 		set_target_properties(FLAC::FLAC PROPERTIES
+ 			INTERFACE_INCLUDE_DIRECTORIES "${FLAC_INCLUDE_DIR}"
+-			IMPORTED_LOCATION "${FLAC_LIBRARY}"
++			IMPORTED_LOCATION "${FLAC_LIBRARY}"
++			INTERFACE_LINK_LIBRARIES "${OGG_LIBRARIES}"
+ 			)
+ 	endif ()
+ endif ()
