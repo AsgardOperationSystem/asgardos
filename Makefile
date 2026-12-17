@@ -66,6 +66,10 @@ docker-%: GLOBAL_SETTINGS := $(shell if [ -f "${HOME}/.asgardos/options" ]; then
 # EMULATIONSTATION_SRC is a variable that contains the location of local emulationstation source code. It will be mounted into the container if it exists.
 docker-%: EMULATIONSTATION_SRC := $(shell if [ -n "${EMULATIONSTATION_SRC}" ]; then echo "-v \"${EMULATIONSTATION_SRC}:${EMULATIONSTATION_SRC}\""; else echo ""; fi)
 
+# SOURCES_DIR points the download cache at an external location (e.g. a NAS mount) so it does not
+# fill the build disk. The same path must be mounted into the container, hence the -v here.
+docker-%: SOURCES_DIR := $(shell if [ -n "${SOURCES_DIR}" ]; then echo "-v \"${SOURCES_DIR}:${SOURCES_DIR}\""; else echo ""; fi)
+
 # UID is the user ID of current user - ensures docker sets file permissions properly
 docker-%: UID := $(shell id -u)
 
@@ -106,4 +110,4 @@ docker-image-pull:
 
 # Wire up docker to call equivalent make files using % to match and $* to pass the value matched by %
 docker-%:
-	$(DOCKER_CMD) run $(PODMAN_ARGS) $(INTERACTIVE) --init --env-file build/.env --rm --user $(UID):$(GID) $(GLOBAL_SETTINGS) $(EMULATIONSTATION_SRC) -v $(PWD):$(DOCKER_WORK_DIR) -w $(DOCKER_WORK_DIR) $(DOCKER_EXTRA_OPTS) $(DOCKER_IMAGE) $(COMMAND)
+	$(DOCKER_CMD) run $(PODMAN_ARGS) $(INTERACTIVE) --init --env-file build/.env --rm --user $(UID):$(GID) $(GLOBAL_SETTINGS) $(EMULATIONSTATION_SRC) $(SOURCES_DIR) -v $(PWD):$(DOCKER_WORK_DIR) -w $(DOCKER_WORK_DIR) $(DOCKER_EXTRA_OPTS) $(DOCKER_IMAGE) $(COMMAND)
