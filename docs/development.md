@@ -18,6 +18,8 @@ config/ scripts/  the build system (from LibreELEC by way of ROCKNIX, ours now)
 tools/            build helpers; tools/turnip/ builds extra Turnip (Vulkan) drivers
 docs/             changes, sleep work, adding an emulator, the supported emulators, screenshots
 build/            git-ignored: everything the build makes (build dirs, sources, target/ images, log/)
+                  The downloaded sources live in build/sources by default; set SOURCES_DIR to move
+                  them off the build disk (build.sh defaults it to /mnt/ServerDisk/asgardos-sources).
 thor/             git-ignored: device notes (ayn_thor_pro.md) and the Thor workspace
 ```
 
