@@ -73,7 +73,7 @@ User guides for each feature are in the [wiki](https://github.com/AsgardOperatio
 | Charge limit | ✅ | Stops at the limit, starts again 5 % below. Bypass charging. |
 | Charge limit recalibration | 🧪 | Under the limit the gauge drifts (its full capacity up about 50 mAh a day, so 80 % holds more each day); once it's 5 % past the last full charge, the next charge goes to 100 % once, and Settings' Charge limit row says so (PWR-5). Host-tested; not checked on a Thor yet. |
 | Battery report | ✅ | What used the battery since the last unplug (sleep, Home, each emulator), time left. |
-| CPU cap, performance profiles | ✅ | Per core type, 25–100 %; per-game profiles. A menu GPU cap under the lowest step (under 33 %) came out as no cap at boot; fixed 2026-12-18 🧪. |
+| CPU cap, performance profiles | ✅ | Per core type, 25–100 %; per-game profiles. A menu GPU cap under the lowest step (under 33 %) came out as no cap at boot; fixed 2026-12-18, checked on a Thor (220 MHz after boot). |
 | **Audio** | | |
 | Output follows the headphone jack | ✅ | |
 | One volume on every output | 🧪 | Bluetooth headphones, the jack and boot come up at the volume the keys step from, not a level saved for that output (AUD-3, 2026-11-17). Until 2026-12-16 it did nothing on a Thor: its WirePlumber script failed on every output change (fixed, not yet built). Host-tested; not checked on a Thor. |
