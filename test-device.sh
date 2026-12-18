@@ -66,7 +66,7 @@ check "COMP-1" "sway has the second-window rules: moved, powered on, rotated" 's
 check "COMP-2" "Eden Duo is installed and its companion rule is in sway" 'test -x /usr/bin/start_eden-duo.sh && sway_config | grep -q "^# thor-eden-duo"'
 check "COMP-3" "lowerdeck is installed and vertical-check runs for RetroArch windows" 'test -f /usr/share/lowerdeck/main.py && sway_config | grep -q "^# thor-lowerdeck" && sway_config | grep -q "RetroArch.\*\"\] exec /usr/bin/vertical-check"'
 check "COMP-4" "sway has the rules for the ports in /storage" 'for r in thor-wwhd thor-dusklight thor-love2 thor-lumidex; do sway_config | grep -q "^# $r" || exit 1; done'
-check "OVR-2 OVR-5" "the option catalogue answers on the device, with the hardware rows and an emulator's own" 'o=$(python3 /usr/share/asgard/thor_settings.py --features azahar azahar-sa); for k in cpu_cap_mid gpu_cap fan_mode motion eq_speaker sleep_mode screen_layout; do echo "$o" | grep -q "\"$k\"" || exit 1; done'
+check "OVR-2 OVR-5" "the option catalogue answers on the device, with the hardware rows and an emulator's own" 'o=$(python3 /usr/share/asgard/thor_settings.py --features azahar-rf azahar-rf-sa); for k in cpu_cap_mid gpu_cap fan_mode motion eq_speaker sleep_mode screen_layout; do echo "$o" | grep -q "\"$k\"" || exit 1; done'
 check "OVR-3" "the shader cache script is installed" 'test -x /usr/share/asgard/asgard-shader-cache.sh'
 check "GPU-1" "the row's default has a version to name" 'test -s /usr/share/mesa/version'
 check "GPU-2" "the extra Turnip is installed, and its icd.json points at a library that exists" 'j=/usr/lib/gpu-drivers/mesa-25.3.6/icd.json; test -f $j && test -f "$(sed -n "s/.*\"library_path\": \"\([^\"]*\)\".*/\1/p" $j)"'
