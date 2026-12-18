@@ -31,10 +31,10 @@ LAN_ALLOWED = {
     "test-device.sh": r"^#",  # not a build input: its usage line
 }
 
-# DEV-9. SPEC 16 and docs/plans/rocknix-sources.md: ten packages and DISTRO_MIRROR.
+# DEV-9. SPEC 16 and docs/plans/rocknix-sources.md: nine packages and DISTRO_MIRROR.
 ROCKNIX_DOWNLOADS = {
     "packages/apps/rocknix-hotkey/package.mk", "packages/apps/commander/package.mk",
-    "packages/apps/jstest-sdl/package.mk", "packages/linux-firmware/extra-firmware/package.mk",
+    "packages/apps/jstest-sdl/package.mk",
     "packages/tools/sound/soundfont-generaluser/package.mk", "packages/emulators/standalone/aethersx2-sa/package.mk",
     "packages/emulators/standalone/drastic-sa/package.mk", "packages/compress/cabextract/package.mk",
     "packages/apps/portmaster/package.mk", "packages/emulators/libretro/idtech-lr/package.mk",

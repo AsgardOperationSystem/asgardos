@@ -1,6 +1,6 @@
 # Cutting the ROCKNIX download ties (2026-10-30)
 
-Goal: no build download depends on ROCKNIX's GitHub. Today ten packages and the fallback mirror still do; if ROCKNIX
+Goal: no build download depends on ROCKNIX's GitHub. Today nine packages and the fallback mirror still do; if ROCKNIX
 moves or deletes a file, a clean build breaks (a `build/sources` cache hides it until then).
 
 **Status (2026-11-21):** the six ROCKNIX source repos are public forks in the `AsgardOperationSystem` GitHub org, but
@@ -18,7 +18,6 @@ ROCKNIX's own projects (forked into the `AsgardOperationSystem` GitHub org):
 | `apps/rocknix-hotkey` | `github.com/ROCKNIX/rocknix-hotkey` |
 | `apps/commander` | `github.com/ROCKNIX/commander` |
 | `apps/jstest-sdl` | `github.com/ROCKNIX/jstest-sdl` |
-| `linux-firmware/extra-firmware` | `github.com/ROCKNIX/extra-firmware` |
 | `tools/sound/soundfont-generaluser` | `github.com/ROCKNIX/generaluser-gs` (their copy) |
 
 Files ROCKNIX hosts in `github.com/ROCKNIX/packages` (just need a copy we control):
