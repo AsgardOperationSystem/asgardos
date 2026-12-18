@@ -83,6 +83,7 @@ signals:
 
 private:
     void scan();
+    void dropRemovedChoices();
     void moveDesktopTiles();
     void moveSteamToTools();
     void readPlaytime();
@@ -106,6 +107,7 @@ private:
     QVariantList m_systems, m_recent;
     QHash<QString, QVariantList> m_games;
     QHash<QString, QVariantMap> m_spare;   // systems with no games of their own, by name (moveDesktopTiles)
+    QHash<QString, QVariantList> m_offered;   // every es_systems.cfg system's emulators, games or not (dropRemovedChoices)
     QHash<QString, QVariantMap> m_byPath;
     bool m_screensOff = false;
     int m_battery = -1;

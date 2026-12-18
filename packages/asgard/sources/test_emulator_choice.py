@@ -80,6 +80,18 @@ with Root() as r:
         got = launched(r)
         assert got == want, f"{cfg!r}: {got}, want {want}"
 
+    # --- CFG-11: a saved emulator (or emulator and core) the system no longer offers is removed at Home's start, so the
+    # next level applies: Azahar stayed chosen for 3DS after it left the image (2026-12-17). A core alone, a valid choice
+    # and a system es_systems.cfg doesn't list stay.
+    r.write(CFG, f"gba.emulator=gone\ngba.core=gone-sa\n{GBA_KEY}.emulator=retroarch\n{GBA_KEY}.core=gone-ra\n"
+                 'gba["Zelda.gba"].emulator=alt\ngba["Zelda.gba"].core=second-alt\ngba["Other.gba"].core=gone\n'
+                 "psx.emulator=gone\n")
+    assert launched(r) == ("retroarch", "second-ra")
+    v = values(r)
+    assert not [k for k in v if k.startswith(("gba.", GBA_KEY))], v
+    assert v.get('gba["Zelda.gba"].emulator') == "alt" and v.get('gba["Zelda.gba"].core') == "second-alt", v
+    assert v.get('gba["Other.gba"].core') == "gone" and v.get("psx.emulator") == "gone", v
+
     # --- CFG-11: picking another emulator resets the core to that emulator's first. For a game...
     r.write(CFG, "")
     res = r.run(f"{GAME_PAGE} right")

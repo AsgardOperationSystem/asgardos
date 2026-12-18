@@ -148,6 +148,7 @@ void Backend::rescan()
     m_games.clear();
     m_byPath.clear();
     m_spare.clear();
+    m_offered.clear();
     scan();
     readPlaytime();
 }
@@ -186,7 +187,10 @@ void Backend::scan()
             QVariantList emus = sys["emulators"].toList();
             emus << QVariantMap{{"name", emu}, {"cores", cores}};
             sys["emulators"] = emus;
-        } else if (x.isEndElement() && x.name() == u"system" && sys.contains("emulator")) {
+        } else if (x.isEndElement() && x.name() == u"system") {
+            m_offered[sys["name"].toString()] = sys["emulators"].toList();
+            if (!sys.contains("emulator"))
+                continue;
             const QString name = sys["name"].toString(), dir = path(sys["path"].toString());
             // ROCKNIX's Music Player system holds Asgard Music and other apps (Firefox): shown as Tools, with the
             // theme's Tools art (its music logo reads "Music Player").
@@ -300,9 +304,50 @@ void Backend::scan()
             m_systems << sys;
         }
     }
+    dropRemovedChoices();
     moveDesktopTiles();
     moveSteamToTools();
     emit libraryChanged();
+}
+
+// A saved emulator or core that its system no longer offers (Azahar for 3DS after the 2026-12-17 removal) still showed as
+// chosen in Settings and was handed to runemu.sh, which has nothing to start. Such a choice, a game's or a system's, is
+// removed (its emulator and core together), so the next level of CFG-11 applies. A core saved without its emulator is
+// left alone, and so are systems es_systems.cfg doesn't list.
+void Backend::dropRemovedChoices()
+{
+    const QString cfgPath = path("/storage/.config/system/configs/system.cfg");
+    QFile f(cfgPath);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    static const QRegularExpression key(R"(^([^\[.=]+)((?:\[".*"\])?)\.(emulator|core)=(.*)$)");
+    QHash<QString, QString> emu, core, sysOf;   // by prefix (<sys> or <sys>["<file>"]); the last line wins
+    for (const QByteArray &line : f.readAll().split('\n')) {
+        const auto m = key.match(QString::fromUtf8(line));
+        if (!m.hasMatch() || !m_offered.contains(m.captured(1)))
+            continue;
+        const QString prefix = m.captured(1) + m.captured(2);
+        sysOf[prefix] = m.captured(1);
+        (m.captured(3) == u"emulator" ? emu : core)[prefix] = m.captured(4);
+    }
+    for (auto it = sysOf.cbegin(); it != sysOf.cend(); ++it) {
+        const QString e = emu.value(it.key()), c = core.value(it.key());
+        if (e.isEmpty())
+            continue;
+        bool offered = false;
+        for (const QVariant &v : m_offered[it.value()]) {
+            const QVariantMap o = v.toMap();
+            if (o["name"] == e)
+                offered = c.isEmpty() || o["cores"].toStringList().contains(c);
+        }
+        if (offered)
+            continue;
+        qInfo("dropping %s's emulator %s/%s: %s no longer offers it", qPrintable(it.key()), qPrintable(e), qPrintable(c),
+              qPrintable(it.value()));
+        for (const char *k : {".emulator", ".core"})
+            if (!writeSetting(cfgPath.toStdString(), "/tmp/.system.cfg.lock", (it.key() + k).toStdString(), ""))
+                qWarning() << "couldn't remove" << it.key() + k;
+    }
 }
 
 // A PC app (.desktop) that names another system's tile with X-Asgard-System= is listed in that tile: a console game's
