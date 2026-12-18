@@ -28,8 +28,11 @@ set_gpu_cap() {
   [ "$pct" -ge 25 ] 2>/dev/null || pct=25
   [ "$pct" -le 100 ] || pct=100
   top=$(tr ' ' '\n' < $GPU/available_frequencies | sort -n | tail -1)
-  hz=$(tr ' ' '\n' < $GPU/available_frequencies | awk -v w=$(( top * pct / 100 )) '$1 && $1 <= w && $1 > b {b = $1} END {print b}')
-  echo "${hz:-$(cat $GPU/min_freq)}" > $GPU/max_freq
+  # Under the lowest step: that step. Not min_freq, which includes msm's boost request and reads the top clock while
+  # the GPU is boosted (Home's first frames at boot), so the cap came out as no cap.
+  hz=$(tr ' ' '\n' < $GPU/available_frequencies | awk -v w=$(( top * pct / 100 )) \
+    '$1 && (!lo || $1 < lo) {lo = $1} $1 && $1 <= w && $1 > b {b = $1} END {print b ? b : lo}')
+  echo "$hz" > $GPU/max_freq
 }
 
 # autotune_start <domains>: asgard-autotune.py moves those ceilings from now on (asgard-perf-profile.sh, per game)

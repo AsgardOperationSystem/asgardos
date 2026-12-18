@@ -178,6 +178,12 @@ with Box("asgard.gpu_cap=60\n") as b:
 for value, want in (("50", 300000000), ("10", GPU_STEPS[0]), ("150", 680000000)):   # 25 % is under this table's lowest
     got = game_caps(f"gba.gpu_cap={value}\n")["gpu"]
     assert got == want, (value, got)
+# Under the lowest step the cap is that step, not min_freq: devfreq's min_freq includes msm's boost request, so while
+# the GPU is boosted (Home's first frames at boot) it reads the top clock, and the cap was written as 680 MHz.
+with Box("asgard.gpu_cap=25\n") as b:
+    b.write(f"{GPU}/min_freq", f"{GPU_STEPS[-1]}\n")
+    b.run("asgard-cpu-cap.sh")
+    assert b.caps()["gpu"] == GPU_STEPS[0], b.caps()
 with Box("gba.gpu_cap=autotune\ngba.cpu_cap_mid=autotune\n") as b:
     b.run("asgard-perf-profile.sh", "cpu", "gba", "X.gba")
     assert b.caps() == STOCK, b.caps()
