@@ -31,7 +31,7 @@ LIBRETRO_CORES="81-lr a5200-lr arduous-lr atari800-lr b2-lr beetle-gba-lr beetle
 
 ### aarch64 libretro and sa cores
 if [ "${ARCH}" = "aarch64" ]; then
-  LIBRETRO_CORES+=" duckstation-lr ppsspp-lr"
+  LIBRETRO_CORES+=" duckstation-lr flycast2021-lr ppsspp-lr"
   PKG_EMUS+=" box64 dsperate-sa portmaster"
 fi
 
@@ -271,7 +271,6 @@ makeinstall_target() {
   add_emu_core fbn retroarch mame2003_plus false
   add_emu_core fbn retroarch mame2010 false
   add_emu_core fbn retroarch mame2015 false
-  add_emu_core fbn retroarch mame false
   add_emu_core fbn retroarch fbalpha2012 false
   add_emu_core fbn retroarch fbalpha2019 false
   add_es_system fbn
@@ -287,7 +286,6 @@ makeinstall_target() {
 
   ### Nintendo Game and Watch
   add_emu_core gameandwatch retroarch gw true
-  add_emu_core gameandwatch retroarch mame false
   add_es_system gameandwatch
 
   ### Nintendo GameBoy
@@ -529,7 +527,6 @@ makeinstall_target() {
   add_emu_core neogeo retroarch fbalpha2019 false
   add_emu_core neogeo retroarch mame2010 false
   add_emu_core neogeo retroarch mame2015 false
-  add_emu_core neogeo retroarch mame false
   add_emu_core neogeo retroarch geolith false
 
   add_es_system neogeo
@@ -667,7 +664,6 @@ makeinstall_target() {
   ### Sony Playstation Portable
   add_emu_core psp retroarch ppsspp true
   add_es_system psp
-  install_script "Start PPSSPP.sh"
 
   ### Sony Playstation Portable Minis
   add_emu_core pspminis retroarch ppsspp true
@@ -769,6 +765,8 @@ makeinstall_target() {
   add_emu_core x1 retroarch x1 true
   add_es_system x1
 
+  ### Microsoft XBox: no emulator since xemu-sa left the image; the system stays (EMU-1)
+  add_es_system xbox
 
   ### Sinclair ZX Spectrum
   add_emu_core zxspectrum retroarch fuse true
@@ -939,7 +937,7 @@ makeinstall_target() {
   add_es_system palm
 
   ### GamePark GP32
-  add_emu_core gp32 retroarch mame true
+  # no emulator since mame-lr left the image; the system stays (EMU-1)
   add_es_system gp32
 
   ### PC Ports

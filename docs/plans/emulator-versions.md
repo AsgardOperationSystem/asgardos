@@ -19,23 +19,23 @@ Exceptions:
 
 | Emulator | Package | Ours | Latest upstream | Gap |
 |---|---|---|---|---|
-| Azahar | `azahar-sa` | 2127.1 (checked on a Thor 2026-11-30) | 2127.1 (2026-11-29) | ✅ current |
+| Azahar | `azahar-sa` | 2127.1 (checked on a Thor 2026-11-30) | 2127.1 (2026-11-29) | ✅ current Not in the image since 2026-12-17 (recipe kept). |
 | Azahar RF | `azahar-rf-sa` | experimental b36570a5ad (2026-12; from rfandango/azahar-rf) | b36570a5a-rc | ✅ the branch's tip |
 | Eden | `eden-sa` | nightly v1795656132.1cd2ecd562 (2026-11-26; checked on a Thor 2026-11-30) | v0.2.1 (2026-06-01) is still the latest release | ✅ newer than the release; Eden Duo 1.4.1's base |
 | Eden Duo | `eden-duo-sa` | 1.4.1 (checked on a Thor 2026-11-30) | v1.4.1 (2026-11-27) | ✅ |
 | Lichii | `lichii-sa` | nx2 39bcd3604d (2026-12-07; from our fork) | build-457 (2026-12-01); nx2 moves daily | ✅ newer than the release |
 | Dolphin | `dolphin-sa` | 2609b (2026-12-16; built, not yet run on a Thor) | 2609b | ✅ current |
-| PPSSPP | `ppsspp-sa` | v2.0 (2026-12-16; built, not yet run on a Thor) | v2.0 (2026-12-09) | ✅ current (the libretro core `ppsspp-lr` stays on v1.20.4: four of its patches need rework for 2.0) |
+| PPSSPP | `ppsspp-sa` | v2.0 (2026-12-16; built, not yet run on a Thor) | v2.0 (2026-12-09) | ✅ current (the libretro core `ppsspp-lr` stays on v1.20.4: four of its patches need rework for 2.0) Not in the image since 2026-12-17 (recipe kept). |
 | ARMSX2 | `armsx2-sa` | 3.0.3 (2026-12-16; built, not yet run on a Thor) | 3.0.3 (2026-12-10) | ✅ current |
 | DuckStation | `duckstation-sa` | 0.1-13173 (2026-12-16; built, not yet run on a Thor) | 0.1-13173 | ✅ current (pins the rolling `latest` AppImage: rebump when upstream replaces it) |
-| RPCS3 | `rpcs3-sa` | v0.0.44 (2026-12-16; built, not yet run on a Thor) | v0.0.44 (2026-11-30) | ✅ current |
+| RPCS3 | `rpcs3-sa` | v0.0.44 (2026-12-16; built, not yet run on a Thor) | v0.0.44 (2026-11-30) | ✅ current Not in the image since 2026-12-17 (recipe kept). |
 | Vita3K | `vita3k-sa` | commit of 2026-04-06 | continuous (2026-10-30) | ❌ 299 commits behind |
-| Cemu | `cemu-sa` | master of 2026-12-05, v2.6-437 (2026-12-16; built, not yet run on a Thor) | v2.6, plus master | ✅ master |
-| xemu | `xemu-sa` | v0.8.141 (2026-12-16; built, not yet run on a Thor) | v0.8.141 | ✅ current |
+| Cemu | `cemu-sa` | master of 2026-12-05, v2.6-437 (2026-12-16; built, not yet run on a Thor) | v2.6, plus master | ✅ master Not in the image since 2026-12-17 (recipe kept). |
+| xemu | `xemu-sa` | v0.8.141 (2026-12-16; built, not yet run on a Thor) | v0.8.141 | ✅ current Not in the image since 2026-12-17 (recipe kept). |
 | melonDS | `melonds-sa` | master of 2026-12 (068ef390) | 1.1, plus master | ✅ master |
-| Flycast | `flycast-sa` | v2.7 | v2.7 | ✅ |
+| Flycast | `flycast-sa` | v2.7 | v2.7 | ✅ Not in the image since 2026-12-17 (recipe kept). |
 | gopher64 | `gopher64-sa` | v1.2.4 (2026-12-16; built, not yet run on a Thor) | v1.2.4 | ✅ current |
-| ares | `ares-sa` | v148 | v148 | ✅ |
+| ares | `ares-sa` | v148 | v148 | ✅ Not in the image since 2026-12-17 (recipe kept). |
 | ScummVM | `scummvm-sa` | 2026.4.0 (2026-12-16; built, not yet run on a Thor) | 2026.4.0 | ✅ current |
 | GZDoom | `gzdoom-sa` | g4.14.2 | g4.14.2 | ✅ |
 | Amiberry | `amiberry` | 8.5.0 (2026-12-16; built, not yet run on a Thor) | v8.5.0 (2026-10-27) | ✅ current |

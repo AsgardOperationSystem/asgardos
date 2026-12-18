@@ -28,6 +28,6 @@ assert catalogue.findall("emulator")
 assert not os.path.exists(f"{IMAGE}/usr/bin/emulationstation")
 
 # EMU-4: runemu.sh runs /usr/bin/start_<core minus -sa>.sh, for the defaults that are standalone.
-for name in ("azahar", "eden", "melonds", "armsx2", "ppsspp", "flycast", "cemu", "rpcs3", "vita3k", "xemu"):
+for name in ("azahar-rf", "azahar", "eden", "melonds", "armsx2", "vita3k"):   # azahar: azahar-rf hands over to it
     assert os.path.isfile(f"{IMAGE}/usr/bin/start_{name}.sh"), name
 print("ok")

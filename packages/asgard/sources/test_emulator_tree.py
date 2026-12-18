@@ -93,9 +93,9 @@ for row, cell in {**standalone_rows, **platform_rows}.items():
 # docs/emulators.md's table says it in words, so the words each default has to show.
 README_DEFAULTS = {"Game Boy / Color": [("gb", "gambatte"), ("gbc", "gambatte")], "Game Boy Advance": [("gba", "mgba")],
                    "NES / SNES": [("nes", "nestopia"), ("snes", "snes9x")], "Nintendo 64": [("n64", "mupen64plus_next")],
-                   "Nintendo DS": [("nds", "melonds-sa")], "Nintendo 3DS": [("3ds", "azahar-sa")],
+                   "Nintendo DS": [("nds", "melonds-sa")], "Nintendo 3DS": [("3ds", "azahar-rf-sa")],
                    "GameCube / Wii": [("gamecube", "dolphin-sa-gc"), ("wii", "dolphin-sa-wii")], "Switch": [("switch", "eden-sa")],
-                   "PlayStation 2": [("ps2", "armsx2-sa")], "PSP": [("psp", "ppsspp-sa")], "Dreamcast": [("dreamcast", "flycast-sa")],
+                   "PlayStation 2": [("ps2", "armsx2-sa")], "PSP": [("psp", "ppsspp")], "Dreamcast": [("dreamcast", "flycast2021")],
                    "**Steam**": [("steam", "steam")]}
 for row, pairs in README_DEFAULTS.items():
     assert re.search(rf"^\| {re.escape(row)} \|", README, re.M), f"docs/emulators.md lost its row: {row}"
@@ -118,7 +118,38 @@ for core in cores:
         assert os.path.exists(f"{REPO}/{recipe}"), recipe
         assert re.search(r'^PKG_VERSION="[^"]+"', read(recipe), re.M), f"{recipe}: no PKG_VERSION"
 
-# EMU-5: Settings' options come from es_features.cfg, and the image gets the catalogue (asgard's recipe) with no EmulationStation.
+# EMU-4: a start script that hands over to another (/usr/bin/start_<x>.sh) finds it in the image: some recipe in PKG_EMUS
+# installs it. azahar-rf-sa's hands over to start_azahar.sh, and when azahar-sa left the image (fac2007994) 3DS couldn't launch.
+installs = {name: read(f"{STANDALONE}/{name}/package.mk") for name in emus if os.path.isdir(f"{REPO}/{STANDALONE}/{name}")}
+
+
+def installed(target):
+    """Some recipe in PKG_EMUS copies scripts/<target> into /usr/bin, by name or with its whole scripts/*."""
+    for name, recipe in installs.items():
+        if re.search(rf"scripts/{re.escape(target)}\s+\$\{{INSTALL\}}/usr/bin", recipe):
+            return True
+        if os.path.isfile(f"{REPO}/{STANDALONE}/{name}/scripts/{target}") and re.search(r"scripts/\*\s+\$\{INSTALL\}/usr/bin", recipe):
+            return True
+    return False
+
+
+for name in installs:
+    scripts = f"{REPO}/{STANDALONE}/{name}/scripts"
+    for script in (os.listdir(scripts) if os.path.isdir(scripts) else ()):
+        if not os.path.isfile(f"{scripts}/{script}"):
+            continue
+        with open(f"{scripts}/{script}", errors="replace") as f:
+            for target in re.findall(r"^[^#\n]*/usr/bin/(start_[\w-]+\.sh)", f.read(), re.M):
+                assert installed(target), f"{name}/scripts/{script} runs /usr/bin/{target}, which no package in PKG_EMUS installs"
+
+# EMU-4: a RetroArch default whose own <core>-lr recipe is in the tree is in LIBRETRO_CORES (or the 32-bit ones). flycast2021-lr
+# left LIBRETRO_CORES with flycast-lr (fac2007994) while still Dreamcast's, Naomi's and Atomiswave's default.
+for system, (emu, core) in defaults.items():
+    package = core.replace("_", "-") + "-lr"
+    if emu == "retroarch" and os.path.isdir(f"{REPO}/{LIBRETRO}/{package}"):
+        assert package in cores + emus32, f"{system}'s default core {core} isn't in the image: {package} not in LIBRETRO_CORES"
+
+# EMU-5:Settings' options come from es_features.cfg, and the image gets the catalogue (asgard's recipe) with no EmulationStation.
 recipe = read("packages/asgard/package.mk")
 assert re.search(r"^\s*cp \$\(get_pkg_directory emulationstation\)/config/common/es_features\.cfg \$\{INSTALL\}/usr/share/asgard/", recipe, re.M)
 image = read("packages/virtual/image/package.mk")

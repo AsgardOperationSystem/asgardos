@@ -8,8 +8,8 @@ PKG_SITE="https://github.com/rfandango/azahar-rf"
 PKG_URL="${PKG_SITE}.git"
 PKG_DEPENDS_TARGET="toolchain ffmpeg mesa SDL2 boost zlib libusb zstd control-gen spirv-tools qt6"
 PKG_LONGDESC="Azahar RF - an Azahar fork for Adreno GPUs: built-in 60/120 FPS and 16:9 mods, stand-in shaders, upscaling"
-# Its start script hands over to Azahar's (start_azahar.sh, with AZAHAR_NAME=azahar-rf), which the image has with
-# azahar-sa, the 3DS default (virtual/emulators).
+# Its start script hands over to Azahar's (start_azahar.sh, with AZAHAR_NAME=azahar-rf). azahar-sa isn't in the image
+# (fac2007994), so this package installs that script from azahar-sa's directory, as it does azahar-sa's common config.
 
 if [ "${VULKAN_SUPPORT}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" ${VULKAN}"
@@ -36,6 +36,7 @@ makeinstall_target() {
     # its own name, so it runs beside Azahar and Home tells them apart (kill data, pause)
     cp -a ${PKG_BUILD}/.${TARGET_NAME}/bin/Release/azahar ${INSTALL}/usr/bin/azahar-rf
     cp -a ${PKG_DIR}/scripts/start_azahar-rf.sh ${INSTALL}/usr/bin
+    cp -a ${PKG_DIR}/../azahar-sa/scripts/start_azahar.sh ${INSTALL}/usr/bin
 
   mkdir -p ${INSTALL}/usr/config/azahar-rf
     cp -a ${PKG_DIR}/../azahar-sa/config/common/* ${INSTALL}/usr/config/azahar-rf

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # spec: OVR-5
 """Run: python -I test_azahar_shader_jit.py  (no Thor). Azahar's shader JIT is a game and system setting: es_features.cfg
-offers "shader jit" (off/on) for azahar-sa, so it becomes a settings row with no code of its own, and start_azahar.sh
+offers "shader jit" (off/on) for azahar-rf-sa (the 3DS default, run by start_azahar.sh), so it becomes a settings row with no code of its own, and start_azahar.sh
 turns Azahar's use_shader_jit on only when the setting is on. Unset it stays off, as ROCKNIX shipped it. Whether games
 draw right and run faster with it on is checked on a Thor."""
 import contextlib
@@ -24,9 +24,9 @@ SCRIPT = f"{ROOT}/packages/emulators/standalone/azahar-sa/scripts/start_azahar.s
 
 out = io.StringIO()
 with contextlib.redirect_stdout(out):
-    ts.dump_features("azahar", "azahar-sa")
+    ts.dump_features("azahar-rf", "azahar-rf-sa")
 row = next((f for f in json.loads(out.getvalue()) if f["key"] == "shader_jit"), None)
-assert row, "no shader_jit row for azahar-sa"
+assert row, "no shader_jit row for azahar-rf-sa"
 assert row["label"] == "Shader JIT (CPU vertex shaders)", row
 assert sorted(tuple(c) for c in row["choices"]) == [("off", "0"), ("on", "1")], row
 

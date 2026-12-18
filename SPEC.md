@@ -401,22 +401,17 @@ Asgard's reason to exist is playing games, so the image ships every ROCKNIX syst
 
 | System | Packages |
 |---|---|
-| Nintendo 3DS | **azahar-sa**, azahar-rf-sa |
+| Nintendo 3DS | **azahar-rf-sa** |
 | Nintendo Switch | **eden-sa**, eden-duo-sa, lichii-sa |
 | Nintendo Switch 2 | **lichii-sa** |
 | GameCube, Wii, Triforce | **dolphin-sa** |
-| Wii U | **cemu-sa** |
 | Nintendo DS | **melonds-sa**, drastic-sa, dsperate-sa, skyemu-sa |
-| Game Boy, Color, Advance | nanoboyadvance-sa (GBA), gba-ds-sa (GBA), skyemu-sa, mednafen, ares-sa (default: RetroArch) |
-| Nintendo 64 | gopher64-sa, mupen64plus-sa, daedalusx64-sa, ares-sa (default: RetroArch) |
+| Game Boy, Color, Advance | nanoboyadvance-sa (GBA), gba-ds-sa (GBA), skyemu-sa, mednafen (default: RetroArch) |
+| Nintendo 64 | gopher64-sa, mupen64plus-sa, daedalusx64-sa (default: RetroArch) |
 | PlayStation | duckstation-sa, mednafen (default: RetroArch) |
 | PlayStation 2 | **armsx2-sa**, aethersx2-sa |
-| PlayStation 3 | **rpcs3-sa** |
-| PSP | **ppsspp-sa** |
 | PS Vita | **vita3k-sa** |
-| Dreamcast, Naomi, Atomiswave | **flycast-sa** |
 | Saturn | **yabasanshiro-sa** |
-| Xbox | **xemu-sa** |
 | Sega Model 3 | **supermodel-sa** |
 | Atari Jaguar | bigpemu-sa (default: RetroArch) |
 | Atari ST | hatarisa (default: RetroArch) |
@@ -428,7 +423,8 @@ Asgard's reason to exist is playing games, so the image ships every ROCKNIX syst
 | OpenBOR | **openbor** |
 | iOS | **touchhle-sa** |
 
-mednafen and ares-sa also cover many older systems, as alternatives to RetroArch.
+mednafen also covers many older systems, as an alternative to RetroArch. PSP and Dreamcast, Naomi and Atomiswave run
+on RetroArch (ppsspp, flycast2021). PlayStation 3, Wii U and Xbox stay as systems (EMU-1) with no emulator in the image.
 
 ### Platforms, apps and players
 
@@ -450,13 +446,13 @@ with its ROM directory, extensions and cores. The image's cores are:
 81, a5200, arduous, atari800, b2, beetle-gba, beetle-lynx, beetle-ngp, beetle-pce, beetle-pce-fast, beetle-pcfx,
 beetle-psx, beetle-saturn, beetle-supafaust, beetle-supergrafx, beetle-vb, beetle-wswan, bk, bluemsx, bsnes, bsnes-hd,
 bsnes-mercury-accuracy, bsnes-mercury-balanced, bsnes-mercury-performance, bsnes2014-accuracy, bsnes2014-balanced,
-bsnes2014-performance, cap32, crocods, daphne, dolphin, dosbox-core, dosbox-pure, doublecherrygb, duckstation,
-easyrpg, emuscv, fbalpha2012, fbalpha2019, fbneo, fceumm, flycast, flycast2021, fmsx, freechaf, freeintv, freej2me,
+bsnes2014-performance, cap32, crocods, daphne, dosbox-core, dosbox-pure, doublecherrygb, duckstation,
+easyrpg, emuscv, fbalpha2012, fbalpha2019, fbneo, fceumm, flycast2021, fmsx, freechaf, freeintv, freej2me,
 fuse, gambatte, gearboy, gearcoleco, geargrafx, gearlynx, gearsystem, genesis-plus-gx, genesis-plus-gx-wide, geolith,
-gw, handy, hatari, idtech, jaxe, kronos, mame, mame2003-plus, mame2010, mame2015, melonds, melonds-ds, mesen, mesen-s,
+gw, handy, hatari, idtech, jaxe, kronos, mame2003-plus, mame2010, mame2015, melonds, melonds-ds, mesen, mesen-s,
 mgba, minivmac, mojozork, mu, mupen64plus, mupen64plus-nx, neocd, nestopia, np2kai, o2em, opera, parallel-n64,
 pcsx_rearmed, picodrive, pokemini, potator, ppsspp, prboom, prosystem, puae, puae2021, px68k, quasi88, quicknes, race,
-same_cdi, sameboy, sameduck, scummvm, skyemu, smsplus-gx, snes9x, snes9x2002, snes9x2005_plus, snes9x2010, stella,
+same_cdi, sameboy, sameduck, skyemu, smsplus-gx, snes9x, snes9x2002, snes9x2005_plus, snes9x2010, stella,
 supersnes9x, swanstation, tgbdual, theodore, tic80, uae4arm, uzem, vba-next, vbam, vecx, vice, vircon32,
 virtualjaguar, wasm4, xmil, yabasanshiro.
 

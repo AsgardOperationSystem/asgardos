@@ -105,7 +105,7 @@ light = VALUE % (json.dumps(LIGHT), json.dumps(GAME), json.dumps(SYSTEM))
 assert node({"display.brightness2": "45"}, [LIGHT], {"s": light})[0]["s"] == "OS (45%)"
 assert node({"display.brightness2": "40"}, [LIGHT], {"s": light})[0]["s"] == "OS (40%)"
 assert node({"3ds.ratio": "16/10"}, [PLAIN], {"s": VALUE % (json.dumps(PLAIN), json.dumps(GAME), json.dumps(SYSTEM))})[0]["s"] == "Emulator settings (16/10)"
-assert next(f for f in features("azahar", "azahar-sa") if f["key"] == "sleep_bt")["osKey"] == "asgard.sleep_bt"
+assert next(f for f in features("azahar-rf", "azahar-rf-sa") if f["key"] == "sleep_bt")["osKey"] == "asgard.sleep_bt"
 
 # OVR-2: every emulator add_emu_core registers, whether es_features.cfg knows it or not, offers the same hardware rows.
 HARDWARE = {"cpu_cap_little", "cpu_cap_mid", "cpu_cap_prime", "gpu_cap", "fan_mode", "motion", "eq_speaker", "eq_headphones", "sleep_mode", "sleep_wifi", "sleep_bt",
@@ -121,7 +121,7 @@ for emulator, core in sorted(registered):
 ts.load_features = real_load
 # At both levels, reached through the same pages, each with its own key.
 walked = "walk(optionsPage(%s, 'x', 'y', %s)).map(r => r.title)"
-feats = features("azahar", "azahar-sa")
+feats = features("azahar-rf", "azahar-rf-sa")
 titles = [f["label"] for f in feats]
 out, _, _ = node({}, feats, {"game": walked % (json.dumps(GAME), json.dumps(SYSTEM)), "system": walked % (json.dumps(SYSTEM), '""')})
 assert out["game"] == out["system"] and set(out["game"]) == set(titles), out
@@ -141,7 +141,7 @@ assert 'get_setting "asgard.sleep_${r%%:*}"' in screens_off
 assert 'value=$(get_setting "$key" "$platform" "$game")' in profile
 table = dict(line.split()[:2] for line in re.search(r'SCREEN_KEYS="(.*?)"', open(f"{HERE}/asgard-perf-profile.sh").read(), re.S).group(1).splitlines())
 assert set(table) == {k for k in HARDWARE if k.startswith(("top_", "bottom_"))}
-for f in features("azahar", "azahar-sa"):
+for f in features("azahar-rf", "azahar-rf-sa"):
     if f["key"] in table:
         assert f["osKey"] == table[f["key"]], f
         assert f["osDefault"] in [v for _, v in f["choices"]], f
@@ -158,7 +158,7 @@ by_key = {f["key"]: f for f in feats}
 assert by_key["turbo_mode"]["choices"] == [["Fast", "fast"], ["Slow", "slow"]] and "ratio" in by_key, by_key.keys()
 out, cfg, _ = node({}, feats, {"titles": walked % (json.dumps(GAME), json.dumps(SYSTEM))})
 assert "Turbo mode" in out["titles"] and "Aspect ratio" in out["titles"], out
-real = {f["key"] for f in features("azahar", "azahar-sa")}
+real = {f["key"] for f in features("azahar-rf", "azahar-rf-sa")}
 assert {"screen_layout"} <= real and any("resolution" in k for k in real), sorted(real)
 assert "shaderset" in {f["key"] for f in features("retroarch", "mgba")} and "ratio" in {f["key"] for f in features("retroarch", "mgba")}
 
@@ -288,7 +288,7 @@ with tempfile.TemporaryDirectory() as d:
     open(f"{d}/user/mine/icd.json", "w").close()
     ts.GPU_DRIVERS = (f"{d}/user", f"{d}/image", f"{d}/not-there")
     ts.open = lambda path, *a, **k: io.StringIO("mesa-26.2.6\n") if path == "/usr/share/mesa/version" else open(path, *a, **k)
-    row = next(f for f in features("azahar", "azahar-sa") if f["key"] == "gpu_driver")
+    row = next(f for f in features("azahar-rf", "azahar-rf-sa") if f["key"] == "gpu_driver")
     assert row["choices"] == [["Image's Mesa", "image"], ["mesa-25.3.6", "mesa-25.3.6"], ["mine", "mine"]], row
     assert row["osKey"] == "asgard.gpu_driver", row   # GPU-4: the OS's choice, read live
     assert row["default"] == "mesa-26.2.6", row
@@ -321,6 +321,6 @@ assert ("/storage/.config/gpu-drivers", "/usr/lib/gpu-drivers") == tuple(
     re.search(r'^GPU_DRIVERS = \("(.*?)", "(.*?)"\)', open(f"{HERE}/thor_settings.py").read(), re.M).groups())
 
 # GPU-3: OpenGL's row offers the native driver, with Zink for a system's game to go back to, and unset names Zink.
-row = next(f for f in features("azahar", "azahar-sa") if f["key"] == "gl_driver")
+row = next(f for f in features("azahar-rf", "azahar-rf-sa") if f["key"] == "gl_driver")
 assert ["freedreno", "zink"] == [c[1] for c in row["choices"]] and row["default"] == "Zink", row
 print("ok")
