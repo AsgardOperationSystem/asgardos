@@ -407,9 +407,9 @@ Asgard's reason to exist is playing games, so the image ships every ROCKNIX syst
 | GameCube, Wii, Triforce | **dolphin-sa** |
 | Nintendo DS | **melonds-sa**, drastic-sa, dsperate-sa, skyemu-sa |
 | Game Boy, Color, Advance | nanoboyadvance-sa (GBA), gba-ds-sa (GBA), skyemu-sa, mednafen (default: RetroArch) |
-| Nintendo 64 | gopher64-sa, mupen64plus-sa, daedalusx64-sa (default: RetroArch) |
+| Nintendo 64 | gopher64-sa, daedalusx64-sa (default: RetroArch) |
 | PlayStation | duckstation-sa, mednafen (default: RetroArch) |
-| PlayStation 2 | **armsx2-sa**, aethersx2-sa |
+| PlayStation 2 | **armsx2-sa** |
 | PS Vita | **vita3k-sa** |
 | Saturn | **yabasanshiro-sa** |
 | Sega Model 3 | **supermodel-sa** |
@@ -444,17 +444,14 @@ RetroArch is the default for every other system. `docs/supported-emulators.md` l
 with its ROM directory, extensions and cores. The image's cores are:
 
 81, a5200, arduous, atari800, b2, beetle-gba, beetle-lynx, beetle-ngp, beetle-pce, beetle-pce-fast, beetle-pcfx,
-beetle-psx, beetle-saturn, beetle-supafaust, beetle-supergrafx, beetle-vb, beetle-wswan, bk, bluemsx, bsnes, bsnes-hd,
-bsnes-mercury-accuracy, bsnes-mercury-balanced, bsnes-mercury-performance, bsnes2014-accuracy, bsnes2014-balanced,
-bsnes2014-performance, cap32, crocods, daphne, dosbox-core, dosbox-pure, doublecherrygb, duckstation,
-easyrpg, emuscv, fbalpha2012, fbalpha2019, fbneo, fceumm, flycast2021, fmsx, freechaf, freeintv, freej2me,
-fuse, gambatte, gearboy, gearcoleco, geargrafx, gearlynx, gearsystem, genesis-plus-gx, genesis-plus-gx-wide, geolith,
-gw, handy, hatari, idtech, jaxe, kronos, mame2003-plus, mame2010, mame2015, melonds, melonds-ds, mesen, mesen-s,
-mgba, minivmac, mojozork, mu, mupen64plus, mupen64plus-nx, neocd, nestopia, np2kai, o2em, opera, parallel-n64,
-pcsx_rearmed, picodrive, pokemini, potator, ppsspp, prboom, prosystem, puae, puae2021, px68k, quasi88, quicknes, race,
-same_cdi, sameboy, sameduck, skyemu, smsplus-gx, snes9x, snes9x2002, snes9x2005_plus, snes9x2010, stella,
-supersnes9x, swanstation, tgbdual, theodore, tic80, uae4arm, uzem, vba-next, vbam, vecx, vice, vircon32,
-virtualjaguar, wasm4, xmil, yabasanshiro.
+beetle-psx, beetle-saturn, beetle-supafaust, beetle-supergrafx, beetle-vb, beetle-wswan, bk, bluemsx, bsnes, cap32,
+crocods, daphne, dosbox-core, dosbox-pure, doublecherrygb, easyrpg, emuscv, fbneo, fceumm, flycast2021, fmsx,
+freechaf, freeintv, freej2me, fuse, gambatte, gearboy, gearcoleco, geargrafx, gearlynx, gearsystem, genesis-plus-gx,
+geolith, gw, handy, hatari, idtech, jaxe, kronos, mame2003-plus, melonds-ds, mesen, mesen-s, mgba, minivmac, mojozork,
+mu, mupen64plus-nx, neocd, nestopia, np2kai, o2em, opera, pcsx_rearmed, picodrive, pokemini, potator, ppsspp, prboom,
+prosystem, puae2021, px68k, quasi88, quicknes, race, same_cdi, sameboy, sameduck, smsplus-gx, snes9x, stella,
+supersnes9x, tgbdual, theodore, tic80, uae4arm, uzem, vba-next, vbam, vecx, vice, vircon32, virtualjaguar, wasm4,
+xmil.
 
 - **EMU-1** Every ROCKNIX system stays in the image. Changing a system's default emulator is a deliberate change, recorded in `docs/emulators.md`. Asgard adds the Switch 2 (`switch2`, games in `/storage/roms/switch2`, Lichii), its art made from the theme's Switch art; Home lists neither a Switch nor a Switch 2 game's updates and DLC as games.
 

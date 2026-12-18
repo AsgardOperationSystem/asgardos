@@ -11,7 +11,7 @@ Each standalone emulator is a package `packages/emulators/standalone/<name>/pack
 
 Exceptions:
 - `duckstation-sa` downloads upstream's AppImage from the rolling `latest` release (the numbered tags no longer carry Linux AppImages): `PKG_VERSION` is the build it held when pinned (`0.1-13173`, read from the AppImage), and its sha256 breaks when upstream replaces the file, so a clean build then needs a bump.
-- `aethersx2-sa`, `drastic-sa`: prebuilt, closed source, tarballs from `ROCKNIX/packages` (see `rocknix-sources.md`).
+- `aethersx2-sa` (not in the image since 2026-12-18), `drastic-sa`: prebuilt, closed source, tarballs from `ROCKNIX/packages` (see `rocknix-sources.md`).
 - `eden-sa`: upstream is Forgejo (`git.eden-emu.dev`), not GitHub.
 - Libretro cores (`packages/emulators/libretro/`) are not covered here.
 
