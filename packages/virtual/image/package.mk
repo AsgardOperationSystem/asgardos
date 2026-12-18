@@ -17,13 +17,11 @@ PKG_DEPENDS_TARGET="toolchain squashfs-tools:host dosfstools:host fakeroot:host 
 
 PKG_UI="textviewer lowerdeck"
 
-PKG_UI_TOOLS="fbgrab grim"
-
-PKG_GRAPHICS="imagemagick"
+PKG_UI_TOOLS="grim"
 
 PKG_FONTS="corefonts noto-sans-cjk"
 
-PKG_MULTIMEDIA="ffmpeg vlc mpv gmu m8c"
+PKG_MULTIMEDIA="ffmpeg mpv gmu"
 
 PKG_SOUND="espeak libao"
 
@@ -39,16 +37,7 @@ then
   ENABLE_32BIT=no
   PKG_DEPENDS_TARGET+=" ${PKG_TOOLS} ${PKG_FONTS} misc-packages"
 else
-  PKG_DEPENDS_TARGET+=" ${PKG_TOOLS} ${PKG_FONTS} ${PKG_SOUND} ${PKG_SYNC} ${PKG_GRAPHICS} ${PKG_UI} ${PKG_UI_TOOLS} ${PKG_MULTIMEDIA} misc-packages"
-
-  # GL demos and tools
-  [[ ! -z "${OPENGL_SUPPORT}" ]] && PKG_DEPENDS_TARGET+=" mesa-demos"
-
-  # GLmark2
-  [[ ! -z "${OPENGLES_SUPPORT}" ]] && PKG_DEPENDS_TARGET+=" glmark2"
-
-  # Vulkan demos and tools
-  [ "${VULKAN_SUPPORT}" = "yes" ] && PKG_DEPENDS_TARGET+=" vkmark"
+  PKG_DEPENDS_TARGET+=" ${PKG_TOOLS} ${PKG_FONTS} ${PKG_SOUND} ${PKG_SYNC} ${PKG_UI} ${PKG_UI_TOOLS} ${PKG_MULTIMEDIA} misc-packages"
 
   # Weston kiosk shell dpms support.
   [ "${WINDOWMANAGER}" = "weston" ] && PKG_DEPENDS_TARGET+=" weston-kiosk-shell-dpms"
@@ -105,9 +94,8 @@ fi
 # Batteryplus voltage-based battery percentage daemon
 [ "${BATTERYPLUS_SUPPORT}" = "yes" ] && PKG_DEPENDS_TARGET+=" batteryplus"
 
-# Entware support
+# /opt lives on /storage (it was Entware's; Entware itself left the image)
 mkdir -p ${INSTALL}
 ln -sf /storage/.opt ${INSTALL}/opt
-PKG_DEPENDS_TARGET+=" entware"
 
 true
