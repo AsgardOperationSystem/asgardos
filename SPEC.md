@@ -122,7 +122,7 @@ Puts the second screen to use during a game: for a second display, controls or a
 - **COMP-3** RetroArch games can have save-state and brightness controls on the bottom screen (ROCKNIX's lowerdeck), with focus kept on the top. The setting `asgardos.bottomscreen.type` turns them on (`vc`, the default) or off.
 - **COMP-4** Asgard has window rules for ports the user installs in `/storage`, which aren't in the image: the Wind Waker HD GamePad window, Dusklight's second screen, Gen1 Recomp's secondary display, Pocket Native's bottom screen (3DS games recompiled), and Lumi-Dex, a Pokédex companion that opens with Brilliant Diamond.
 - **COMP-6** GBA DS (gba-ds-sa) shows a GBA game's map or HUD on the bottom screen, in its second window "GBA DS map", with focus kept on the game window. Games it has no map support for play on the top screen.
-- **COMP-5** A DS game in RetroArch (melonDS, melonDS DS or DeSmuME) uses both screens: RetroArch's one window spans them, with the bottom panel placed below the top one (ROCKNIX's `vertical-check`), so the DS's top screen is on the top panel and its touch screen on the bottom one. These games don't get COMP-3's controls. Each launch sets the core to match: melonDS DS's viewport by ROCKNIX, and for melonDS and DeSmuME top/bottom, a 31 px gap and touch input, with RetroArch's aspect from the core and no integer scaling.
+- **COMP-5** A DS game in RetroArch (melonDS DS) uses both screens: RetroArch's one window spans them, with the bottom panel placed below the top one (ROCKNIX's `vertical-check`), so the DS's top screen is on the top panel and its touch screen on the bottom one. These games don't get COMP-3's controls. Each launch sets the core to match: melonDS DS's viewport by ROCKNIX, and for melonDS and DeSmuME top/bottom, a 31 px gap and touch input, with RetroArch's aspect from the core and no integer scaling.
 
 ### Text prompts
 
@@ -407,7 +407,7 @@ Asgard's reason to exist is playing games, so the image ships every ROCKNIX syst
 | GameCube, Wii, Triforce | **dolphin-sa** |
 | Nintendo DS | **melonds-sa**, drastic-sa, dsperate-sa, skyemu-sa |
 | Game Boy, Color, Advance | nanoboyadvance-sa (GBA), gba-ds-sa (GBA), skyemu-sa, mednafen (default: RetroArch) |
-| Nintendo 64 | gopher64-sa, daedalusx64-sa (default: RetroArch) |
+| Nintendo 64 | gopher64-sa (default: RetroArch) |
 | PlayStation | duckstation-sa, mednafen (default: RetroArch) |
 | PlayStation 2 | **armsx2-sa** |
 | PS Vita | **vita3k-sa** |
@@ -528,7 +528,7 @@ Where the tree doesn't meet this spec today. These aren't precedents. When one i
 | BAT-5 | The report gives every activity an average current, even one a single sample long. | `docs/plans/open-gaps.md` |
 | EMU-1 | `pico-8` was dropped from the metapackage, and no doc records it. | `docs/plans/open-gaps.md` |
 | EMU-3 | `dolphin-sa`, `heroic`, `hypseus-singe`, `mupen64plus-sa` and `openbor` name or place their start script differently, and `neocd_lr` isn't `neocd-lr`. | `docs/plans/open-gaps.md` |
-| EMU-4 | `cps1`, `cps2` and `cps3` register `AdvanceMame`, which has no package. The image also ships `desmume` and `gpsp`, which section 14's core list omits. | `docs/plans/open-gaps.md` |
+| EMU-4 | `cps1`, `cps2` and `cps3` register `AdvanceMame`, which has no package. | `docs/plans/open-gaps.md` |
 | EMU-6 | `docs/plans/emulator-versions.md` tracks 18 standalone packages, and 16 aren't tracked. | `docs/plans/open-gaps.md` |
 | KERN-1 | No Thor device tree has an SY7758 node, only the Ayaneo Pocket trees, so nothing on a Thor binds that driver. The rule may be what's wrong. | `docs/plans/open-gaps.md` |
 | DEV-2 | 87 other devices' quirks in `packages/hardware/quirks/devices`, and about 45 files naming other SoCs. | `docs/plans/open-gaps.md` |

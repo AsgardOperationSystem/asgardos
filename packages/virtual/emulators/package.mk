@@ -36,7 +36,8 @@ if [ "${ARCH}" = "aarch64" ]; then
 fi
 
 ### Emulators or cores for specific devices
-[ "${ENABLE_32BIT}" == "true" ] && EMUS_32BIT="box86 daedalusx64-sa desmume-lr gpsp-lr pcsx_rearmed-lr"
+# 32-bit (lib32): box86 only, for 32-bit x86 ports; every 32-bit emulator had a 64-bit alternative and left (2026-12-18)
+[ "${ENABLE_32BIT}" == "true" ] && EMUS_32BIT="box86"
 PKG_EMUS+=" azahar-rf-sa bigpemu-sa dolphin-sa drastic-sa eden-sa eden-duo-sa gba-ds-sa lichii-sa gopher64-sa heroic mednafen melonds-sa nanoboyadvance-sa supermodel-sa \
             skyemu-sa steam vita3k-sa armsx2-sa"
 LIBRETRO_CORES+=" beetle-psx-lr beetle-saturn-lr bsnes-lr kronos-lr uae4arm-lr"
@@ -308,7 +309,6 @@ makeinstall_target() {
   add_emu_core gba retroarch vbam false
   add_emu_core gba retroarch vba_next false
   add_emu_core gba retroarch beetle_gba false
-  add_emu_core gba retroarch gpsp false
   add_emu_core gba nanoboyadvance nanoboyadvance-sa false
   add_emu_core gba mednafen gba false
   add_emu_core gba skyemu skyemu-sa false
@@ -320,7 +320,6 @@ makeinstall_target() {
   add_emu_core gbah retroarch vbam false
   add_emu_core gbah retroarch vba_next false
   add_emu_core gbah retroarch beetle_gba false
-  add_emu_core gbah retroarch gpsp false
   add_emu_core gbah mednafen gba false
   add_emu_core gbah skyemu skyemu-sa false
   add_es_system gbah
@@ -330,7 +329,6 @@ makeinstall_target() {
   add_emu_core gbav retroarch vbam false
   add_emu_core gbav retroarch vba_next false
   add_emu_core gbav retroarch beetle_gba false
-  add_emu_core gbav retroarch gpsp false
   add_emu_core gbav mednafen gba false
   add_emu_core gbav skyemu skyemu-sa false
   add_es_system gbav
@@ -519,9 +517,7 @@ makeinstall_target() {
 
   ### Nintendo 64
   add_emu_core n64 retroarch mupen64plus_next true
-  add_emu_core n64 daedalusx64 daedalusx64-sa false
   add_emu_core n64 gopher64 gopher64-sa false
-  install_script "Start DaedalusX64.sh"
   add_es_system n64
 
   ### Nintendo 64 Disk Drive
@@ -533,7 +529,6 @@ makeinstall_target() {
   add_emu_core nds drastic drastic-sa false
   add_emu_core nds skyemu skyemu-sa false
   add_emu_core nds retroarch melondsds false
-  add_emu_core nds retroarch desmume false
   add_emu_core nds dsperate dsperate-sa false
   install_script "Start MelonDS.sh"
   add_es_system nds
@@ -600,8 +595,7 @@ makeinstall_target() {
   add_es_system pcfx
 
   ### Sony Playstation
-   add_emu_core psx retroarch pcsx_rearmed32 true
-   add_emu_core psx retroarch pcsx_rearmed false
+  add_emu_core psx retroarch pcsx_rearmed true
    add_emu_core psx retroarch beetle_psx false
    add_emu_core psx mednafen psx false
   add_emu_core psx duckstation duckstation-sa false

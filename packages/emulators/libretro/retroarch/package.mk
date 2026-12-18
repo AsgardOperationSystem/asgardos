@@ -100,15 +100,7 @@ makeinstall_target() {
   cp ${PKG_BUILD}/retroarch ${INSTALL}/usr/bin
   mkdir -p ${INSTALL}/usr/share/retroarch/filters
 
-  case ${ARCH} in
-    aarch64)
-      if [ -f ${BUILD_ROOT}/${BUILD_BASE}-${DEVICE}.arm/install_pkg/retroarch-*/usr/bin/retroarch ]; then
-        cp -vP ${BUILD_ROOT}/${BUILD_BASE}-${DEVICE}.arm/install_pkg/retroarch-*/usr/bin/retroarch ${INSTALL}/usr/bin/retroarch32
-        mkdir -p ${INSTALL}/usr/share/retroarch/filters/32bit
-        cp -rvP ${BUILD_ROOT}/${BUILD_BASE}-${DEVICE}.arm/install_pkg/retroarch-*/usr/share/retroarch/filters/64bit/* ${INSTALL}/usr/share/retroarch/filters/32bit/
-      fi
-      ;;
-  esac
+  # No retroarch32: the image has no 32-bit cores since 2026-12-18 (an old 32-bit build's output can still be on disk)
 
   mkdir -p ${INSTALL}/etc
     cp -a ${PKG_BUILD}/retroarch.cfg ${INSTALL}/etc

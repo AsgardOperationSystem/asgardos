@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # spec: EMU-4
-# gap: the metapackage ships desmume and gpsp (EMUS_32BIT), but SPEC.md's list of the image's cores doesn't name them.
 # Tree check: every core the metapackage lists is in SPEC.md's list. The other direction is in test_emulator_tree.py.
 import os
 import re

@@ -19,7 +19,7 @@ Small, and the rule is right.
 | CFG-9 | Make `optionRow` follow `get_setting`'s order. Display only: the game already gets the right value, and the row misnames it. | `test_option_row_scope.py` |
 | LOOK-3 | Run the grid's scroll and the card's settle off `Theme`, so the Animations setting stops them. | `test_look_motion.py` |
 | BAT-5 | Leave out the average current for an activity too short to mean anything. The rule doesn't set a length: a few minutes fits its wording. | `test_battery_short_activity.py` |
-| EMU-4 | Remove the `AdvanceMame` registration from `cps1`, `cps2` and `cps3`, since picking it can't start. Add `desmume` and `gpsp` to section 14's core list, because the image ships them. | `test_emulator_start_scripts.py`, `test_emulator_core_list.py` |
+| EMU-4 | Remove the `AdvanceMame` registration from `cps1`, `cps2` and `cps3`, since picking it can't start. | `test_emulator_start_scripts.py`, `test_emulator_core_list.py` |
 | DEV-7 | Delete the four unused files in `packages/linux/patches/mainline`. | `test_gap_kernel_patch_files.sh` |
 | DEV-11 | Build the release under `build/`, not `target/`. | `test_gap_release_dir.sh` |
 | EMU-6 | Add the other 16 standalone packages to `docs/plans/emulator-versions.md`. Documentation only. | `test_emulator_versions_plan.py` |
