@@ -62,7 +62,7 @@ for out in eq.OUTPUTS:
 v = eq.values({"speaker": "joey"}, "speaker")
 assert [v[f"selL:Gain {i}"] for i in (1, 2, 3, 4)] == [0.0, 0.0, 1.5, -0.5] and v["s0L:b0"] == 1.0 and v["s0L:a1"] == 0.0
 # Joey, soft treble: Joey's FIR and widener, with a -12 dB shelf at 8 kHz in the treble tone, on top of the user's treble;
-# the bass and mid tones stay the user's. It cuts the 10..18 kHz that Joey lifts 12-15 dB (the hiss of 8-bit game audio).
+# the bass and mid tones stay the user's. It cuts the 10..18 kHz that Joey lifts 12-15 dB (games' steady high sounds, as Golden Sun's outdoor ambience).
 tones = lambda v, c="L": [tuple(v[f"t{i}{c}:{k}"] for k in ("b0", "b1", "b2", "a1", "a2")) for i in range(len(eq.TONE))]
 soft, joey = eq.values({"speaker": "joey-soft"}, "speaker"), eq.values({"speaker": "joey"}, "speaker")
 assert [soft[f"selR:Gain {i}"] for i in (1, 2, 3, 4)] == [0.0, 0.0, 1.5, -0.5] and soft["s0L:b0"] == 1.0

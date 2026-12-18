@@ -45,8 +45,8 @@ JOEY_IR = "/usr/share/asgard/eq/joey-speaker.wav"
 # Joey's Retro Handhelds JamesDSP speaker preset: GraphicEQ with its +15 dB output gain (eq/joey-speaker.wav, from
 # eq/gen-speaker-ir.py), its stereo widener (width 2: L' = 1.5 L - 0.5 R), then the limiter.
 # "joey-soft" is the same with a fixed -12 dB shelf at 8 kHz added to the treble tone (the user's treble still adds):
-# Joey lifts 8..18 kHz by 12-15 dB, which turns the steady high-frequency noise of 8-bit game audio (GBA recomps, ports)
-# into a loud hiss on the speaker. The shelf brings 10..18 kHz back to 0..+6 dB and keeps Joey's 5 kHz.
+# Joey lifts 8..18 kHz by 12-15 dB, which turns games' steady high-frequency sounds (Golden Sun's outdoor ambience, which
+# a GBA's own speaker played much softer) into a loud hiss on the speaker. The shelf brings 10..18 kHz back to 0..+6 dB and keeps Joey's 5 kHz.
 JOEY_SOFT_TREBLE = -12.0
 # The Thor's own: the Android JamesDSP "Thor Speakers" preset (15-band EQ 25 Hz..16 kHz: -8,-7,-5,-2,+1.5,+1.5,0,-0.5,0,
 # +0.5,+1.5,+2,+1,+0.5,0 dB) as 2/3-octave peaking filters, -2 dB headroom; headphones: loudness EQ + light widening.
