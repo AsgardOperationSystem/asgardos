@@ -42,7 +42,7 @@ let stack = [], row = 0, zone = "side", cat = 0, opened = 0, scanned = 0, btScan
 const categories = [{ title: "General" }, { title: "Hardware" }, { title: "Power" }]
 const show = () => { opened++; stack = []; zone = "side" }
 const scan = () => { scanned++ }, btScanStart = () => { btScan++ }, sh = () => {}, note = () => {}
-const btScanPage = () => [], batteryPage = () => []
+const btScanPage = () => [], batteryPage = () => [], wifiCountryPage = () => [], loadCountries = () => {}
 const section = t => t === "Network" ? [[{ kind: "link", title: "Wi-Fi", page: wifiPage },
                                          { kind: "link", title: "Bluetooth", page: btPage }], [{ kind: "choice", title: "USB connection" }]] : []
 %s

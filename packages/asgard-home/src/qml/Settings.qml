@@ -588,7 +588,9 @@ Item {
         const on = get("wifi.enabled", "1") === "1"
         const rows = [[{ kind: "toggle", icon: "wifi", title: "Wi-Fi", sub: live.wifiMsg || (live.ssid ? "Connected to " + live.ssid : "Not connected"),
                          on: on, activate: () => { set("wifi.enabled", on ? "0" : "1"); note("wifiMsg", on ? "Turning off…" : "Turning on…")
-                                                   backend.exec("wifictl " + (on ? "disable" : "enable"), () => { note("wifiMsg", ""); refresh() }) } }]]
+                                                   backend.exec("wifictl " + (on ? "disable" : "enable"), () => { note("wifiMsg", ""); refresh() }) } },
+                      link("wifi", "Country", countryName(get("wifi.country")) || "Not set: 5 GHz networks are found slowly",
+                           wifiCountryPage)]]
         if (!on) return rows
         rows[0].push(action("refresh", "Scan for networks", live.scanning ? "Scanning…" : (live.nets || []).length + " found", scan))
         if (live.ssid) rows[0].push(action("wifi", "Disconnect", live.ssid,
@@ -596,6 +598,31 @@ Item {
         if ((live.nets || []).length)
             rows.push(live.nets.map(n => action("wifi", n, n === live.ssid ? "Connected" : n === get("wifi.ssid") ? "Saved" : "", () => join(n))))
         return rows
+    }
+    // NET-4: wifi.country, which wifictl sets (iw reg set) before each scan and join. Unset is the world domain, 00, where
+    // the radio may only listen on 5 GHz channels, so it finds those networks slowly and never a hidden one.
+    // The list is tzdata's iso3166.tab ("CC<tab>Name" lines).
+    function countryName(cc) {
+        if (!cc) return ""
+        const c = (live.countries || []).find(x => x[0] === cc)
+        return c ? c[1] + " (" + cc + ")" : cc
+    }
+    function loadCountries() {
+        if (!live.countries)
+            sh("countries", "grep -v '^#' /usr/share/zoneinfo/iso3166.tab | sort -t'\t' -k2",
+               o => o.split("\n").map(l => l.split("\t")).filter(c => /^[A-Z]{2}$/.test(c[0]) && c[1]))
+    }
+    function wifiCountryPage() {
+        const cur = get("wifi.country")
+        const rows = [[action("wifi", "Not set", (cur ? "" : "Current  ·  ") + "World rules: 5 GHz networks are found slowly",
+                              () => setCountry(""))]]
+        if (!live.countries) rows.push([info("refresh", "Loading…", "")])
+        else rows.push(live.countries.map(c => action("wifi", c[1], c[0] === cur ? "Current" : c[0], () => setCountry(c[0]))))
+        return rows
+    }
+    function setCountry(cc) {
+        set("wifi.country", cc)
+        backend.exec("iw reg set " + (cc ? q(cc) : "00"), () => { stack = stack.filter(p => p.build !== wifiCountryPage); row = 0; rev++ })
     }
     function scan() {
         note("scanning", true)
@@ -1237,7 +1264,8 @@ Item {
             if (build) {
                 stack = stack.concat([{ title: r.title, build: build, poll: r.poll }]); row = 0
                 if (r.poll) r.poll()
-                if (build === wifiPage) scan()
+                if (build === wifiPage) { scan(); loadCountries() }
+                if (build === wifiCountryPage) loadCountries()
                 if (build === btScanPage) btScanStart()
                 if (build === batteryPage) { note("battery", null); sh("battery", "python3 /usr/share/asgard/battery-report.py", JSON.parse) }
             }

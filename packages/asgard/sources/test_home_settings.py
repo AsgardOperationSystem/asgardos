@@ -1,4 +1,4 @@
-# spec: SET-1 SET-6 SET-3 SET-4 SET-5 NET-1 NET-2 NET-3 LOOK-2 LOOK-3 OLED-2 SND-4 XFER-3
+# spec: SET-1 SET-6 SET-3 SET-4 SET-5 NET-1 NET-2 NET-3 NET-4 LOOK-2 LOOK-3 OLED-2 SND-4 XFER-3
 # requires: file:build/AsgardOS-SM8550.aarch64/toolchain/usr/local/qt6/lib/libQt6Quick.so cmd:cmake
 """Run: python -I test_home_settings.py  (no Thor): Settings on the host, offscreen, driven by pad presses. On a host commands
 are logged, not run, and a QML copy answers backend.exec with canned output, so this checks what is offered and what it
@@ -192,7 +192,7 @@ assert re.search(r"asgard\\\.ultra_black=.*\n.*> /sys/module/panel_chipone_icna3
 with Root() as r:
     r.library()
     r.write(CFG, "system.hostname=TEST\nbluetooth.enabled=1\nwifi.enabled=1\n")
-    answers = {"wifictl list": "HomeNet\nCafe",
+    answers = {"wifictl list": "HomeNet\nCafe", "iso3166": "DE\tGermany\nIL\tIsrael",
                "asgardos-bluetooth list": '<device id="AA:BB" name="Pad" connected="no"/>', "^usbgadget$": "disabled",
                "asgardos-bluetooth scan_list": '<device id="AA:BB" name="Pad" type="joystick"/>\n'
                                                '<device id="CC:DD" name="Headphones" type="audio"/>'}
@@ -203,11 +203,20 @@ with Root() as r:
         assert title in shown, title
     wifi = keys(network, "a")
     assert "HomeNet" in press(r, wifi, answers).window("Asgard Home")  # scanned on opening
-    assert "exec: wifictl list" in press(r, keys(wifi, row(1)), answers).log
-    typing = press(r, keys(wifi, row(2)), answers)                     # the first network: its password, on the keyboard
+    assert "exec: wifictl list" in press(r, keys(wifi, row(2)), answers).log   # the switch, Country, then Scan
+    typing = press(r, keys(wifi, row(3)), answers)                     # the first network: its password, on the keyboard
     assert typing.shows("Password for HomeNet")
-    joined = press(r, keys(wifi, row(2), "a", "start"), answers)
+    joined = press(r, keys(wifi, row(3), "a", "start"), answers)
     assert "exec: wifictl connect 'HomeNet' 'q'" in joined.log and cfg(r, "wifi.ssid") == "HomeNet"
+    # NET-4: the country, from tzdata's list; unset says what it costs. Picking one saves it and applies it at once.
+    assert press(r, wifi, answers).shows("Not set: 5 GHz networks are found slowly")
+    countries = press(r, keys(wifi, row(1)), answers)                  # Not set, then the countries by name
+    assert countries.shows("Germany") and countries.shows("Israel")
+    picked = press(r, keys(wifi, row(1), row(2)), answers)             # Israel
+    assert "exec: iw reg set 'IL'" in picked.log and cfg(r, "wifi.country") == "IL"
+    assert press(r, wifi, answers).shows("Israel (IL)")
+    cleared = press(r, keys(wifi, row(1), row(0)), answers)            # Not set: the world domain again
+    assert "exec: iw reg set 00" in cleared.log and cfg(r, "wifi.country") in ("", None)
     bt = keys(network, row(1))
     pairing = keys(bt, row(1))                                         # a list of what's nearby, already paired left out
     found = press(r, pairing, answers)

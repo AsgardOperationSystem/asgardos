@@ -146,6 +146,7 @@ are what's defined to come from outside: `asgard.yml`, WireGuard `.conf` files a
 - **NET-1** Wi-Fi scan and join with the on-screen keyboard; Bluetooth pairing and forgetting, and a connected device's battery when it reports one and its audio codec while it plays, which can be switched to another the device offers; USB mode; SSH, Samba and Syncthing; and the Library Manager (LIB-1).
 - **NET-2** VPN offers Tailscale (sign-in link on screen), ZeroTier (join by network ID) and WireGuard (`.conf` files).
 - **NET-3** A WireGuard tunnel that doesn't carry all traffic doesn't take all DNS: its DNS server is asked beside the network's, so the Thor still resolves names, the tunnel's own endpoint among them, while the tunnel is down or not yet connected.
+- **NET-4** The Wi-Fi page sets the Wi-Fi country (`wifi.country`), picked from tzdata's country list, and applies it at once with `iw reg set`; `wifictl` sets it again before each scan and join. Unset is the world domain, `00`, where the radio only listens on 5 GHz channels, so it finds those networks slowly and never a hidden one. The page says so. Asgard doesn't guess the country.
 
 ### Personal configuration: asgard.yml
 

@@ -15,7 +15,7 @@ PACKAGES = os.path.abspath(os.path.join(HERE, "../.."))
 ROCKNIX = """
 analogsticks.led audio.volume bluetooth.enabled cooling.profile display.brightness2 global.retroachievements
 global.retroachievements.hardcore global.retroachievements.password global.retroachievements.username led.color
-root.password system.hostname system.suspendmode system.timezone tailscale.up wifi.enabled wifi.key wifi.ssid zerotier.up
+root.password system.hostname system.suspendmode system.timezone tailscale.up wifi.country wifi.enabled wifi.key wifi.ssid zerotier.up
 """.split()
 # Known not to follow CFG-5: test_setting_names.py holds them to it, so they don't fail here too.
 KNOWN = """
