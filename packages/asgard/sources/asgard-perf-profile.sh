@@ -10,7 +10,7 @@
 #   fan_mode           as Settings > Performance > Fan: quiet|moderate|aggressive, or a fixed 0-255 speed
 #   motion             "on": the gyro (asgard-motiond, a DSU server) while the game runs; unset/"off" = stopped.
 #                      Outside games the menu's asgard.motion=1 (Settings > Hardware > Performance > Gyro) decides.
-#   eq_speaker         thor|joey|off, eq_headphones thor|autoeq|off: the sound EQ while the game runs (asgard-eq.py
+#   eq_speaker         thor|joey|joey-soft|off, eq_headphones thor|autoeq|off: the sound EQ while the game runs (asgard-eq.py
 #                      game); unset = Settings > Hardware > Audio's. Set on the running EQ, with no gap (SND-7).
 #   top_* / bottom_*   each screen's refresh, brightness, warmth, tint and contrast, and the top's ultra_black, while the
 #                      game runs: screens(). Unset = Settings > Hardware > Display's, which they never change.

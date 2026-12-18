@@ -49,7 +49,7 @@ assert all(abs(response(flat, x)) < 1e-6 for x in (20, 1000, 15000))
 
 # --- One shape for every EQ: the same controls and the same graph, only the values differ (what makes a live change
 # possible). Every chain ends in the limiter (AUD-2).
-STATES = [{}, {"speaker": "joey"}, {"speaker": "off"}, {"headphones": "off"},
+STATES = [{}, {"speaker": "joey"}, {"speaker": "joey-soft"}, {"speaker": "off"}, {"headphones": "off"},
           {"headphones": "autoeq", "headphones_name": "HD 600", "peq": PEQ}, {"tone": {"speaker": [3, -2, 6], "headphones": [-6, 0, 1]}}]
 shape = lambda st, out: re.sub(r"-?\d+(\.\d+)?(e-?\d+)?", "N", "\n".join(sum((list(x) for x in eq.graph(st, out)), [])))
 for out in eq.OUTPUTS:
@@ -61,6 +61,17 @@ for out in eq.OUTPUTS:
 
 v = eq.values({"speaker": "joey"}, "speaker")
 assert [v[f"selL:Gain {i}"] for i in (1, 2, 3, 4)] == [0.0, 0.0, 1.5, -0.5] and v["s0L:b0"] == 1.0 and v["s0L:a1"] == 0.0
+# Joey, soft treble: Joey's FIR and widener, with a -12 dB shelf at 8 kHz in the treble tone, on top of the user's treble;
+# the bass and mid tones stay the user's. It cuts the 10..18 kHz that Joey lifts 12-15 dB (the hiss of 8-bit game audio).
+tones = lambda v, c="L": [tuple(v[f"t{i}{c}:{k}"] for k in ("b0", "b1", "b2", "a1", "a2")) for i in range(len(eq.TONE))]
+soft, joey = eq.values({"speaker": "joey-soft"}, "speaker"), eq.values({"speaker": "joey"}, "speaker")
+assert [soft[f"selR:Gain {i}"] for i in (1, 2, 3, 4)] == [0.0, 0.0, 1.5, -0.5] and soft["s0L:b0"] == 1.0
+cut = lambda x: response(tones(soft), x) - response(tones(joey), x)
+assert cut(12000) < -9 and cut(16000) < -11 and -2 < cut(5000) < 0 and abs(cut(1000)) < 0.3, [cut(x) for x in (1000, 5000, 12000, 16000)]
+user = eq.values({"speaker": "joey-soft", "tone": {"speaker": [2, 0, 4]}}, "speaker")
+assert abs(response(tones(user), 16000) - response(tones(soft), 16000) - 4) < 0.3 and abs(response(tones(user), 30) - 2) < 0.3
+assert tones(eq.values({"headphones": "joey-soft"}, "headphones")) == tones(eq.values({}, "headphones")), "soft treble leaked onto the headphones"
+assert tones(joey) == tones(eq.values({}, "speaker")), "plain Joey has a treble cut"
 v = eq.values({}, "speaker")
 assert v["selL:Gain 1"] == 0.7943 and abs(v["s0L:b0"] - eq.biquad("bq_peaking", 25, 2.15, -8)[0]) < 1e-12
 v = eq.values({"headphones": "autoeq", "peq": PEQ}, "headphones")

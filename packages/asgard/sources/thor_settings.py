@@ -235,7 +235,7 @@ PERF_FEATURES = [("cpu cap little", CPU), ("cpu cap mid", CPU), ("cpu cap prime"
                  ("fan mode", [("Quiet", "quiet"), ("Smart", "moderate"), ("Sport", "aggressive"),
                                ("30%", "77"), ("50%", "128"), ("75%", "191"), ("100%", "255")]),
                  ("motion", ON_OFF),
-                 ("eq speaker", [("Thor's own", "thor"), ("Joey's", "joey"), ("Off", "off")]),
+                 ("eq speaker", [("Thor's own", "thor"), ("Joey's", "joey"), ("Joey's, soft treble", "joey-soft"), ("Off", "off")]),
                  ("eq headphones", [("Thor's own", "thor"), ("AutoEQ profile", "autoeq"), ("Off", "off")]),
                  ("sleep mode", [("Suspend", "suspend"), ("Screens off, keep running", "screen")]),
                  ("sleep wifi", ON_OFF), ("sleep bt", ON_OFF),

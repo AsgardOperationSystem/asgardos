@@ -102,7 +102,7 @@ assert log == [f"set-sink-volume {eq.SPEAKER_SINK} 40%"], log
 applied = []
 eq.apply = lambda st, save=True: applied.append(dict(st))
 eq.load_state = lambda: {}
-for out, modes, others in (("speaker", ("thor", "joey", "off"), ("autoeq",)), ("headphones", ("thor", "off"), ("joey",))):
+for out, modes, others in (("speaker", ("thor", "joey", "joey-soft", "off"), ("autoeq",)), ("headphones", ("thor", "off"), ("joey", "joey-soft"))):
     for mode in modes:
         assert eq.main(["", "set", out, mode]) == {"ok": True}, (out, mode)
         assert applied.pop()[out] == mode

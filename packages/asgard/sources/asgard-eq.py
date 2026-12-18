@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # Speaker / headphone EQ for Settings > Hardware > Audio and the in-game menu's Sound page. Prints JSON.
-#   asgard-eq.py status                  {"speaker": "thor"|"joey"|"off", "headphones": "thor"|"off"|"autoeq", "headphones_name": ...,
+#   asgard-eq.py status                  {"speaker": "thor"|"joey"|"joey-soft"|"off", "headphones": "thor"|"off"|"autoeq", "headphones_name": ...,
 #                                         "saved": [...], "tone": {output: [bass, mid, treble]}, "game": {output: mode}, "output": ...}
-#   asgard-eq.py set speaker thor|joey|off, set headphones thor|off|autoeq
+#   asgard-eq.py set speaker thor|joey|joey-soft|off, set headphones thor|off|autoeq
 #   asgard-eq.py tone <speaker|headphones> <bass> <mid> <treble>   dB, each -6..6: a shelf at 100 Hz, a peak at 1 kHz, a shelf at 8 kHz
 #   asgard-eq.py search <text>           AutoEQ profiles whose name has every word (needs internet)
 #   asgard-eq.py autoeq <path> <name>    download that profile's ParametricEQ.txt and use it for the headphones
 #   asgard-eq.py use <name>              use a headphone profile downloaded before (eq.json "profiles", no internet)
-#   asgard-eq.py game <speaker> <headphones>   a game's override (each thor|joey|off|autoeq, or "default" = the saved
+#   asgard-eq.py game <speaker> <headphones>   a game's override (each thor|joey|joey-soft|off|autoeq, or "default" = the saved
 #                                        setting) until the next call; eq.json stays. "game default default" = back to it.
 #                                        asgard-perf-profile.sh calls it around every game (Hardware overrides > Sound EQ)
 #   asgard-eq.py regen                   rewrite 60-asgard-eq.conf from eq.json; restart PipeWire if it changed (post-update, at boot)
@@ -32,7 +32,7 @@ HEADPHONES_SINK = "alsa_output._sys_devices_platform_sound_sound_card0.HiFi__Hea
 SPEAKER_SINK = "alsa_output._sys_devices_platform_sound_sound_card0.HiFi__Speaker__sink"
 SINKS = {"speaker": SPEAKER_SINK, "headphones": HEADPHONES_SINK}
 OUTPUTS = ("speaker", "headphones")
-MODES = {"speaker": ("thor", "joey", "off"), "headphones": ("thor", "off", "autoeq")}
+MODES = {"speaker": ("thor", "joey", "joey-soft", "off"), "headphones": ("thor", "off", "autoeq")}
 TYPES = {"PK": "bq_peaking", "PEQ": "bq_peaking", "LSC": "bq_lowshelf", "LS": "bq_lowshelf",
          "HSC": "bq_highshelf", "HS": "bq_highshelf"}
 # Sources by measurement quality, for the result order (AutoEQ lists one entry per source and rig).
@@ -44,6 +44,10 @@ TONE_MAX = 6
 JOEY_IR = "/usr/share/asgard/eq/joey-speaker.wav"
 # Joey's Retro Handhelds JamesDSP speaker preset: GraphicEQ with its +15 dB output gain (eq/joey-speaker.wav, from
 # eq/gen-speaker-ir.py), its stereo widener (width 2: L' = 1.5 L - 0.5 R), then the limiter.
+# "joey-soft" is the same with a fixed -12 dB shelf at 8 kHz added to the treble tone (the user's treble still adds):
+# Joey lifts 8..18 kHz by 12-15 dB, which turns the steady high-frequency noise of 8-bit game audio (GBA recomps, ports)
+# into a loud hiss on the speaker. The shelf brings 10..18 kHz back to 0..+6 dB and keeps Joey's 5 kHz.
+JOEY_SOFT_TREBLE = -12.0
 # The Thor's own: the Android JamesDSP "Thor Speakers" preset (15-band EQ 25 Hz..16 kHz: -8,-7,-5,-2,+1.5,+1.5,0,-0.5,0,
 # +0.5,+1.5,+2,+1,+0.5,0 dB) as 2/3-octave peaking filters, -2 dB headroom; headphones: loudness EQ + light widening.
 THOR = {
@@ -132,13 +136,16 @@ def values(st, out):
     if mode == "thor":
         filters, (g, x) = THOR[out]
         gains = (g, x, 0.0, 0.0)
-    elif mode == "joey" and out == "speaker":
+    elif mode in ("joey", "joey-soft") and out == "speaker":
         gains = (0.0, 0.0, 1.5, -0.5)
     elif mode == "autoeq" and out == "headphones" and st.get("peq"):
         pre, filters = parse_peq(st["peq"])
         gains = (10 ** (pre / 20), 0.0, 0.0, 0.0)
     coefs = [biquad(*f) for f in filters[:SLOTS]] + [IDENTITY] * max(0, SLOTS - len(filters))
-    tones = [biquad(lab, fc, q, g) for (lab, fc, q), g in zip(TONE, tone_of(st, out))]
+    tone = tone_of(st, out)
+    if mode == "joey-soft" and out == "speaker":
+        tone[2] += JOEY_SOFT_TREBLE          # the same shelf as the treble tone, so the two gains just add
+    tones = [biquad(lab, fc, q, g) for (lab, fc, q), g in zip(TONE, tone)]
     v = {}
     for c in "LR":
         for prefix, bqs in (("s", coefs), ("t", tones)):
@@ -186,7 +193,7 @@ def graph(st, out):
 
 def description(st, out):
     mode = st.get(out, "thor")
-    name = {"thor": "Thor DSP", "joey": "Thor DSP, Joey", "off": "EQ off"}.get(mode, "AutoEQ: " + st.get("headphones_name", ""))
+    name = {"thor": "Thor DSP", "joey": "Thor DSP, Joey", "joey-soft": "Thor DSP, Joey soft treble", "off": "EQ off"}.get(mode, "AutoEQ: " + st.get("headphones_name", ""))
     return f"{name} ({out.capitalize()})"
 
 

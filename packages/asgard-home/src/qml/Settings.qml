@@ -262,7 +262,7 @@ Item {
                     [["Quiet", "25"], ["Medium", "50"], ["Loud", "100"]], () => backend.sound("select"))],
             [choice("speaker", "Volume", "Speaker and headphones", "audio.volume", "50",
                     [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(v => [v + "%", "" + v]), v => backend.shell("volume " + v))],
-            [eqRow("speaker", "Speaker EQ", "Joey's: louder, fuller bass and wider (community JamesDSP tuning)"),
+            [eqRow("speaker", "Speaker EQ", "Joey's: louder, fuller bass and wider (community JamesDSP tuning); soft treble hides game hiss"),
              eqRow("headphones", "Headphone EQ", live.eqMsg || (live.eq && live.eq.headphones_name ? "AutoEQ profile: " + live.eq.headphones_name
                                                                                                : "Follows the headphone jack")),
              live.eq && live.eq.saved && live.eq.saved.length
@@ -747,7 +747,8 @@ Item {
     // Headphones cycle through Thor tuning, Off and every saved AutoEQ profile (by name); each step applies at once.
     // While a game overrides that output's EQ (its Sound EQ option, SND-3), the row shows it and doesn't step.
     function eqRow(which, title, sub) {
-        const modes = which === "speaker" ? [["Thor tuning", "set speaker thor"], ["Joey (Retro Handhelds)", "set speaker joey"], ["Off", "set speaker off"]]
+        const modes = which === "speaker" ? [["Thor tuning", "set speaker thor"], ["Joey (Retro Handhelds)", "set speaker joey"],
+                                             ["Joey, soft treble", "set speaker joey-soft"], ["Off", "set speaker off"]]
                                           : [["Thor tuning", "set headphones thor"], ["Off", "set headphones off"]]
         if (which === "headphones" && live.eq)
             for (const n of live.eq.saved || []) modes.push([n, "use " + q(n)])
@@ -757,7 +758,7 @@ Item {
         const game = e && e.game && e.game[which]
         if (game)
             return { kind: "choice", icon: "speaker", title: title, sub: "Set by this game's Sound EQ option",
-                     value: ({ thor: "Thor tuning", joey: "Joey (Retro Handhelds)", off: "Off", autoeq: e.headphones_name || "AutoEQ" })[game] || game,
+                     value: ({ thor: "Thor tuning", joey: "Joey (Retro Handhelds)", "joey-soft": "Joey, soft treble", off: "Off", autoeq: e.headphones_name || "AutoEQ" })[game] || game,
                      step: d => {} }
         return { kind: "choice", icon: "speaker", title: title, sub: sub, value: e ? modes[i][0] : "…",
                  step: d => eqRun(modes[(i + d + modes.length) % modes.length][1]) }

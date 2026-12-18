@@ -78,6 +78,7 @@ User guides for each feature are in the [wiki](https://github.com/AsgardOperatio
 | Output follows the headphone jack | ✅ | |
 | One volume on every output | 🧪 | Bluetooth headphones, the jack and boot come up at the volume the keys step from, not a level saved for that output (AUD-3, 2026-11-17). Until 2026-12-16 it did nothing on a Thor: its WirePlumber script failed on every output change (fixed, not yet built). Host-tested; not checked on a Thor. |
 | Speaker EQ | ✅ | Thor tuning (Android's preset), Joey's preset, or off. |
+| Speaker EQ: Joey, soft treble | 🧪 | Joey's preset with 10–18 kHz cut by 9–12 dB, against the hiss Joey brings out in 8-bit game audio (ports, GBA recomps) (SND-1, 2026-12-18). Host-tested; not yet built or heard on a Thor. |
 | Headphone EQ (AutoEQ) | ✅ | Pick a profile by headphone model (~8,850); saved per headphone. |
 | Sound in the game menu, bass / mid / treble | 🧪 | EQ profile and ±6 dB tone per output, changed live from the menu or Settings with no gap (SND-7). Built, host-tested; not checked on a Thor. |
 | Menu sounds, charger chimes | ✅ | No lag after a pause: outputs stay open 60 s after a sound (checked 2026-11-06). |

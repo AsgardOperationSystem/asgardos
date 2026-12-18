@@ -14,7 +14,7 @@ spec.loader.exec_module(eq)
 
 PEQ = "Preamp: -3 dB\nFilter 1: ON PK Fc 100 Hz Gain 3 dB Q 1\n"
 CONFS = {"shipped": open(os.path.join(HERE, "../pipewire/50-thor-dsp.conf")).read()}
-for name, st in {"joey": {"speaker": "joey"}, "off": {"speaker": "off", "headphones": "off"},
+for name, st in {"joey": {"speaker": "joey"}, "joey-soft": {"speaker": "joey-soft"}, "off": {"speaker": "off", "headphones": "off"},
                  "autoeq": {"headphones": "autoeq", "headphones_name": "X", "peq": PEQ},
                  "tone": {"tone": {"speaker": [6, 6, 6], "headphones": [6, 6, 6]}}}.items():
     CONFS[name] = eq.conf_text(st)

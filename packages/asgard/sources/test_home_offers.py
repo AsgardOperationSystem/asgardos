@@ -119,7 +119,7 @@ with Root() as r:
     assert v.get("analogsticks.led", "").split(" ")[1:4] != ["0", "0", "255"], v
     assert "shell: analog_sticks_ledcontrol " in res.log
 
-    # --- SND-1: the speaker's three. Right and left from each, so the cycle's order shows.
+    # --- SND-1: the speaker's four. Right and left from each, so the cycle's order shows.
     env = eq_qml(r, {"speaker": "thor", "headphones": "thor", "headphones_name": "", "saved": []})
     res = press(r, keys(AUDIO, SPEAKER_EQ, "right"), env=env)[1]
     assert eq_commands(res) == ["set speaker joey"] and res.shows("Thor tuning"), eq_commands(res)
@@ -127,7 +127,12 @@ with Root() as r:
     assert eq_commands(res) == ["set speaker off"], eq_commands(res)
     env = eq_qml(r, {"speaker": "joey", "headphones": "thor", "headphones_name": "", "saved": []})
     res = press(r, keys(AUDIO, SPEAKER_EQ, "right"), env=env)[1]
-    assert eq_commands(res) == ["set speaker off"] and res.shows("Joey"), eq_commands(res)
+    assert eq_commands(res) == ["set speaker joey-soft"] and res.shows("Joey (Retro Handhelds)"), eq_commands(res)
+    env = eq_qml(r, {"speaker": "joey-soft", "headphones": "thor", "headphones_name": "", "saved": []})
+    res = press(r, keys(AUDIO, SPEAKER_EQ, "right"), env=env)[1]
+    assert eq_commands(res) == ["set speaker off"] and res.shows("Joey, soft treble"), eq_commands(res)
+    res = press(r, keys(AUDIO, SPEAKER_EQ, "left"), env=env)[1]
+    assert eq_commands(res) == ["set speaker joey"], eq_commands(res)
     # The headphones' Thor tuning, Off, and AutoEQ: a saved profile by name, or a row to find one.
     env = eq_qml(r, {"speaker": "thor", "headphones": "thor", "headphones_name": "", "saved": []})
     res = press(r, keys(AUDIO, HEADPHONE_EQ, "right"), env=env)[1]
