@@ -12,9 +12,9 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 KERNEL = os.path.join(ROOT, "packages", "linux", "src")
 FORK_POINT = "7cffc96"
-# Against the rule, and in SPEC's known gaps: these lists stop new ones, and test_gap_kernel_debug_branch.sh and
-# test_gap_kernel_patch_files.sh hold the rule itself.
-KERNEL_BRANCHES_NOT_IN_SPEC = {"debug/disp-rsc-dump"}
+# Against the rule, and in SPEC's known gaps: these lists stop new ones, and test_gap_kernel_patch_files.sh holds the rule
+# itself. The kernel repo's last extra branch (debug/disp-rsc-dump) went on 2026-12-18, with GitHub's copies of Linux's own.
+KERNEL_BRANCHES_NOT_IN_SPEC = set()
 KERNEL_PATCH_FILES_NOT_IN_SPEC = {
     "packages/linux/patches/mainline/0002-input-add-input-polldev-driver.patch",
     "packages/linux/patches/mainline/0003-pwm-add-pwm_set_period.patch",

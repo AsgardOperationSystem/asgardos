@@ -47,7 +47,6 @@ Check these before fixing the tree, because the rule itself looks wrong or too s
 | Rule | Decision | Test |
 |---|---|---|
 | EMU-1 | Bring `pico-8` back, or record that it's an exception. No doc says why it went. | `test_emulator_fork_systems.py` |
-| DEV-3 | Delete `debug/disp-rsc-dump` from the kernel repo. That's a remote change, and this was read from a local ref that may be stale. | `test_gap_kernel_debug_branch.sh` |
 | DEV-2 | Remove 87 other devices' quirks and the branches for other SoCs in one pass, or as each is touched. A bulk removal needs care: some SM8550 files are symlinks into other platforms' directories, such as `095-force_zink` into `SM8750`. | `test_gap_other_devices.sh`, `test_gap_other_devices_recipes.sh` |
 | DEV-11 | Whether `docs/supported-emulators.md` stays tracked, since a build regenerates it. | `test_gap_emulators_doc.sh` |
 

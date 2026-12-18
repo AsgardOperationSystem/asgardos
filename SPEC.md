@@ -535,7 +535,6 @@ Where the tree doesn't meet this spec today. These aren't precedents. When one i
 | EMU-6 | `docs/plans/emulator-versions.md` tracks 18 standalone packages, and 16 aren't tracked. | `docs/plans/open-gaps.md` |
 | KERN-1 | No Thor device tree has an SY7758 node, only the Ayaneo Pocket trees, so nothing on a Thor binds that driver. The rule may be what's wrong. | `docs/plans/open-gaps.md` |
 | DEV-2 | 87 other devices' quirks in `packages/hardware/quirks/devices`, and about 45 files naming other SoCs. | `docs/plans/open-gaps.md` |
-| DEV-3 | The kernel repo has `origin/debug/disp-rsc-dump`, as of the last fetch. | `docs/plans/open-gaps.md` |
 | DEV-7 | `packages/linux/patches/mainline` holds four patch files, not applied because `PKG_PATCH_DIRS` is empty. | `docs/plans/open-gaps.md` |
 | DEV-11 | `scripts/image` leaves an empty `target/` at the tree root. | `docs/plans/open-gaps.md` |
 | DEV-17 | `asgard-motiond.py` imports `dbussy`, a recipe's package, and `asgard-gamma` is C. | `docs/plans/open-gaps.md` |
