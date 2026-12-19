@@ -1,3 +1,5 @@
+> **Archived on 2026-12-19.** Asgard OS moved off GitHub to its developer's own server, and this repository no longer gets updates. Thors don't get updates from here after 0.0.20; the images up to 0.0.20 stay on Releases.
+
 # Asgard OS
 
 A Linux gaming OS for the **AYN Thor**, the dual-screen SM8550 handheld. It's a fork of [ROCKNIX](https://rocknix.org)
